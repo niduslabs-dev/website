@@ -12,7 +12,7 @@
     "binding": "ASSETS",
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/drop/releases", "/drop/releases/", "/pane/releases", "/pane/releases/"]
+    "run_worker_first": ["/drop/releases", "/drop/releases/", "/pane/releases", "/pane/releases/", "/splito/releases", "/splito/releases/"]
   },
   // The deployed version's id keys the rendered-page cache, so a deploy that
   // changes the markup renders each page afresh.

@@ -1,10 +1,12 @@
 /**
- * niduslabs.dev's Worker. Static assets answer every path except the two
- * live releases pages, which wrangler.jsonc's `run_worker_first` sends here.
+ * niduslabs.dev's Worker. Static assets answer every path except the live
+ * releases pages, which wrangler.jsonc's `run_worker_first` sends here.
+ * `UPDATES_ORIGIN` (unset in production; `.dev.vars` sets it for `pnpm dev`)
+ * points Splito's page at another update server.
  */
 import { APPS, serveReleases } from "./releases.js";
 
-const RELEASES_PATH = /^\/(drop|pane)\/releases(\/?)$/;
+const RELEASES_PATH = /^\/(drop|pane|splito)\/releases(\/?)$/;
 
 export default {
   async fetch(request, env, ctx) {
@@ -18,6 +20,7 @@ export default {
     return serveReleases(match[1], {
       method: request.method,
       build: env.CF_VERSION_METADATA?.id ?? "dev",
+      updatesOrigin: env.UPDATES_ORIGIN,
       fetch: (input, init) => fetch(input, init),
       cache: caches.default,
       waitUntil: (promise) => ctx.waitUntil(promise),

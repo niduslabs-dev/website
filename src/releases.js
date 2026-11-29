@@ -1,27 +1,62 @@
 /**
- * The live release-notes pages, /drop/releases and /pane/releases.
+ * The live release-notes pages: /drop/releases, /pane/releases and /splito/releases.
  *
- * Each request finds the app's latest release tag from GitHub's
- * `releases/latest` redirect (a plain web request, not the API, so no token
- * and no rate limit), fetches RELEASE_NOTES.md at that tag, and renders every
- * `## X.Y.Z` section newest first. A file at a tag never changes, so the page
- * rendered for a tag is cached with no expiry; only the tag lookup is
- * repeated, at most once a minute per Cloudflare location. The notes are
- * untrusted input: every piece of text is escaped.
+ * Each request finds the app's latest release tag, fetches RELEASE_NOTES.md at
+ * that tag, and renders every `## X.Y.Z` section newest first. Where both come
+ * from depends on the app's `source`:
  *
- * When GitHub can't be reached, the last page rendered is served, and failing
- * that a short page that links to the GitHub releases. Never an error.
+ * - `github` (Drop, Pane: public repos): the tag from GitHub's
+ *   `releases/latest` redirect (a plain web request, not the API, so no token
+ *   and no rate limit), the file from raw.githubusercontent.com.
+ * - `updates` (Splito: a private repo): the update server's
+ *   `/<app>/releases/latest` and `/<app>/releases/<tag>/RELEASE_NOTES.md`,
+ *   which serve the copy each production ship writes.
+ *
+ * A file at a tag never changes, so the page rendered for a tag is cached with
+ * no expiry; only the tag lookup is repeated, at most once a minute per
+ * Cloudflare location. The notes are untrusted input: every piece of text is
+ * escaped.
+ *
+ * When the source can't be reached, or has no release yet, the last page
+ * rendered is served, and failing that a short fallback page. Never an error.
  */
-
-/** The apps with a releases page, by URL slug: the name and the icon the app bar shows, as on the app's own page. */
-export const APPS = {
-  drop: { name: "Drop", icon: "/drop/icon.png" },
-  pane: { name: "Pane", icon: "/pane/icon.png" },
-};
 
 const ORIGIN = "https://niduslabs.dev";
 const GITHUB = "https://github.com/niduslabs-dev";
 const RAW = "https://raw.githubusercontent.com/niduslabs-dev";
+/** The update server in production; `pnpm dev` points elsewhere with `UPDATES_ORIGIN` in `.dev.vars`. */
+export const UPDATES_ORIGIN = "https://updates.niduslabs.dev";
+
+/** Splito's store listings, the same app id and package the stores know it by. */
+const SPLITO_STORES = [
+  { name: "App Store", href: "https://apps.apple.com/app/id6820949431" },
+  {
+    name: "Google Play",
+    href: "https://play.google.com/store/apps/details?id=dev.niduslabs.splito",
+  },
+];
+
+/**
+ * The apps with a releases page, by URL slug.
+ *
+ * - `name`, `icon`, `iconClass`: what the app bar shows, as on the app's own page
+ *   (`mac-icon` for a Mac icon's transparent margin, `phone-icon` for a full-bleed one).
+ * - `source`: where the tag and notes come from (`github` or `updates`, above).
+ * - `stores`: a phone app's store links, which replace the Mac apps' Download.
+ * - `noindex`: kept out of search engines (Splito's page, until launch).
+ */
+export const APPS = {
+  drop: { name: "Drop", icon: "/drop/icon.png", iconClass: "mac-icon", source: "github" },
+  pane: { name: "Pane", icon: "/pane/icon.png", iconClass: "mac-icon", source: "github" },
+  splito: {
+    name: "Splito",
+    icon: "/splito/icon.png",
+    iconClass: "phone-icon",
+    source: "updates",
+    stores: SPLITO_STORES,
+    noindex: true,
+  },
+};
 
 /** How long one tag lookup stands, so a new release shows within about a minute. */
 export const TAG_TTL_SECONDS = 60;
@@ -29,8 +64,10 @@ export const TAG_TTL_SECONDS = 60;
 export const BROWSER_MAX_AGE_SECONDS = 60;
 /** A rendered page at a tag never changes; the Cache API needs some lifetime, so a year. */
 const FOREVER_SECONDS = 365 * 24 * 60 * 60;
-/** Each GitHub request gives up after this long, so an outage still answers quickly. */
-export const GITHUB_TIMEOUT_MS = 5000;
+/** Each request to a source gives up after this long, so an outage still answers quickly. */
+export const SOURCE_TIMEOUT_MS = 5000;
+/** Keeps a page out of search engines, as a header and as a meta tag. */
+const NOINDEX = "noindex";
 
 /**
  * Must match the default `/*` policy in public/_headers (a test checks):
@@ -104,13 +141,14 @@ export function compareVersions(a, b) {
 }
 
 function head(slug, { title, description, canonical }) {
+  const robots = APPS[slug].noindex ? `\n<meta name="robots" content="${NOINDEX}">` : "";
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)} · Nidus Labs</title>
-<meta name="description" content="${escapeHtml(description)}">
+<meta name="description" content="${escapeHtml(description)}">${robots}
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:image" content="${ORIGIN}/og-image.png">
@@ -132,14 +170,35 @@ function head(slug, { title, description, canonical }) {
 
 const MENU_CHEVRON = `<svg class="menu-chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
+/** A Mac app's download, the DMG of its latest GitHub release. */
+function dmgUrl(slug) {
+  return `${GITHUB}/${slug}/releases/latest/download/${APPS[slug].name}.dmg`;
+}
+
+/** The app bar's action: a Mac app's Download, or a phone app's Get the app, which opens its page's store links. */
+function barAction(slug) {
+  return APPS[slug].stores
+    ? { href: `/${slug}#get`, label: "Get the app", menuLabel: "Get the app" }
+    : { href: dmgUrl(slug), label: "Download", menuLabel: "Download for Mac" };
+}
+
+/** The hero's buttons: the store links for a phone app, else the latest version's download. */
+function heroActions(slug, latest) {
+  const { stores } = APPS[slug];
+  const buttons = stores
+    ? stores.map(({ name, href }) => `<a class="button" href="${href}">${name}</a>`).join("")
+    : `<a class="button" href="${dmgUrl(slug)}">Download ${escapeHtml(latest)}</a>`;
+  return `<div class="actions">${buttons}</div>`;
+}
+
 /**
  * The top of a releases page: the skip link, the global header, then the app's sticky bar with Release notes
  * marked current (its Overview is the way back), as public/drop/index.html has it. On phones the bar's links and
- * Download fold into a popover menu; no script.
+ * its action fold into a popover menu; no script.
  */
 function heroStart(slug) {
-  const { name, icon } = APPS[slug];
-  const dmg = `${GITHUB}/${slug}/releases/latest/download/${name}.dmg`;
+  const { name, icon, iconClass } = APPS[slug];
+  const action = barAction(slug);
   const links = `<a href="/${slug}">Overview</a><a href="/${slug}/releases" aria-current="page">Release notes</a>`;
   return `<a class="skip" href="#content">Skip to content</a>
 <div class="page">
@@ -149,10 +208,10 @@ function heroStart(slug) {
 </header>
 </div>
 <nav class="appbar" aria-label="${name}"><div class="appbar-inner">
-<span class="app-title"><img class="app-icon mac-icon" src="${icon}" width="28" height="28" alt="">${name}</span>
+<span class="app-title"><img class="app-icon ${iconClass}" src="${icon}" width="28" height="28" alt="">${name}</span>
 <span class="app-links">${links}</span>
-<div class="app-menu"><button type="button" class="app-menu-btn" popovertarget="app-pages"><span class="vh">${name} pages, </span>Release notes${MENU_CHEVRON}</button><div class="app-menu-panel" id="app-pages" popover>${links}<hr><a class="menu-download" href="${dmg}">Download for Mac</a></div></div>
-<a class="button button-small" href="${dmg}">Download</a>
+<div class="app-menu"><button type="button" class="app-menu-btn" popovertarget="app-pages"><span class="vh">${name} pages, </span>Release notes${MENU_CHEVRON}</button><div class="app-menu-panel" id="app-pages" popover>${links}<hr><a class="menu-download" href="${action.href}">${action.menuLabel}</a></div></div>
+<a class="button button-small" href="${action.href}">${action.label}</a>
 </div></nav>
 <div class="page">
 <main id="content">
@@ -177,7 +236,7 @@ const FOOT = `</main>
  * The full releases page for one app.
  *
  * @param {keyof APPS} slug
- * @param {string} tag the latest release tag, `vX.Y.Z`; its version gets the Latest pill and the download button
+ * @param {string} tag the latest release tag, `vX.Y.Z`; its version gets the Latest pill (and a Mac app's download button)
  * @param {{ version: string, lines: string[] }[]} releases newest first, from parseReleaseNotes
  */
 export function renderReleasesPage(slug, tag, releases) {
@@ -200,7 +259,7 @@ export function renderReleasesPage(slug, tag, releases) {
     }) +
     heroStart(slug) +
     `<p class="sub">Every version of ${name}, newest first.</p>
-<div class="actions"><a class="button" href="${GITHUB}/${slug}/releases/latest/download/${name}.dmg">Download ${escapeHtml(latest)}</a></div>
+${heroActions(slug, latest)}
 </section>
 <div class="releases">
 ${sections}</div>
@@ -209,9 +268,18 @@ ${sections}</div>
   );
 }
 
-/** The page served when GitHub can't be reached and nothing is cached yet. */
+/**
+ * The page served when the source can't be reached, or has no release yet, and nothing is cached. A Mac app's
+ * links to its GitHub releases; Splito's repo is private, so its page says only that and keeps the store links.
+ */
 export function renderFallbackPage(slug) {
-  const { name } = APPS[slug];
+  const { name, source } = APPS[slug];
+  const body =
+    source === "github"
+      ? `<p class="sub">The release notes can't be loaded right now. They're also on GitHub.</p>
+<div class="actions"><a class="button" href="${GITHUB}/${slug}/releases">Release notes on GitHub</a></div>`
+      : `<p class="sub">The release notes can't be loaded right now. Try again in a minute.</p>
+${heroActions(slug)}`;
   return (
     head(slug, {
       title: `${name} release notes`,
@@ -219,8 +287,7 @@ export function renderFallbackPage(slug) {
       canonical: `${ORIGIN}/${slug}/releases`,
     }) +
     heroStart(slug) +
-    `<p class="sub">The release notes can't be loaded right now. They're also on GitHub.</p>
-<div class="actions"><a class="button" href="${GITHUB}/${slug}/releases">Release notes on GitHub</a></div>
+    `${body}
 </section>
 ` +
     FOOT
@@ -234,28 +301,47 @@ function cacheKey(slug, ...parts) {
   );
 }
 
+/** The tag in the 302 that github.com/…/releases/latest answers, or null. */
+async function githubLatestTag(slug, { fetch }) {
+  const response = await fetch(`${GITHUB}/${slug}/releases/latest`, {
+    method: "HEAD",
+    redirect: "manual",
+    headers: { "User-Agent": "niduslabs.dev" },
+    signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS),
+  });
+  const location = response.headers.get("location") ?? "";
+  const tag = /\/releases\/tag\/([^/?#]+)$/.exec(location)?.[1];
+  return response.status === 302 && tag ? tag : null;
+}
+
+/** The production version the update server answers as `vX.Y.Z` text, or null (404 before the first ship). */
+async function updatesLatestTag(slug, { fetch, updatesOrigin }) {
+  const response = await fetch(`${updatesOrigin}/${slug}/releases/latest`, {
+    headers: { "User-Agent": "niduslabs.dev" },
+    signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS),
+  });
+  return response.ok ? (await response.text()).trim() : null;
+}
+
 /**
- * The app's latest release tag, from the 302 that github.com/…/releases/latest answers.
- * Remembered for TAG_TTL_SECONDS. Returns null when GitHub can't be reached or answers oddly.
+ * The app's latest release tag, from its source. Remembered for TAG_TTL_SECONDS.
+ * Returns null when the source can't be reached, has none, or answers oddly.
  */
-async function latestTag(slug, { fetch, cache, waitUntil }) {
+async function latestTag(slug, deps) {
+  const { cache, waitUntil } = deps;
   const key = cacheKey(slug, "latest-tag");
   const hit = await cache.match(key);
   if (hit) return hit.text();
-  let response;
+  let tag;
   try {
-    response = await fetch(`${GITHUB}/${slug}/releases/latest`, {
-      method: "HEAD",
-      redirect: "manual",
-      headers: { "User-Agent": "niduslabs.dev" },
-      signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
-    });
+    tag =
+      APPS[slug].source === "updates"
+        ? await updatesLatestTag(slug, deps)
+        : await githubLatestTag(slug, deps);
   } catch {
     return null;
   }
-  const location = response.headers.get("location") ?? "";
-  const tag = /\/releases\/tag\/([^/?#]+)$/.exec(location)?.[1];
-  if (response.status !== 302 || !tag || !TAG_PATTERN.test(tag)) return null;
+  if (!tag || !TAG_PATTERN.test(tag)) return null;
   waitUntil(
     cache.put(
       key,
@@ -265,12 +351,16 @@ async function latestTag(slug, { fetch, cache, waitUntil }) {
   return tag;
 }
 
-/** RELEASE_NOTES.md at a tag, or null when it can't be fetched. */
-async function releaseNotesAt(slug, tag, { fetch }) {
+/** RELEASE_NOTES.md at a tag, from the app's source, or null when it can't be fetched. */
+async function releaseNotesAt(slug, tag, { fetch, updatesOrigin }) {
+  const url =
+    APPS[slug].source === "updates"
+      ? `${updatesOrigin}/${slug}/releases/${tag}/RELEASE_NOTES.md`
+      : `${RAW}/${slug}/${tag}/RELEASE_NOTES.md`;
   try {
-    const response = await fetch(`${RAW}/${slug}/${tag}/RELEASE_NOTES.md`, {
+    const response = await fetch(url, {
       headers: { "User-Agent": "niduslabs.dev" },
-      signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
+      signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS),
     });
     return response.ok ? await response.text() : null;
   } catch {
@@ -287,20 +377,21 @@ function forever(html) {
   });
 }
 
-function page(body, status, cacheControl, method) {
+function page(slug, body, status, cacheControl, method) {
   return new Response(method === "HEAD" ? null : body, {
     status,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": cacheControl,
       ...SECURITY_HEADERS,
+      ...(APPS[slug].noindex ? { "X-Robots-Tag": NOINDEX } : {}),
     },
   });
 }
 
 /**
  * Renders the HTML for an app's releases page: from the per-tag cache, else
- * from GitHub, else the last page rendered. Null when there's nothing to show.
+ * from the app's source, else the last page rendered. Null when there's nothing to show.
  *
  * @param {string} build identifies the deployed Worker version, so a deploy that changes the markup renders afresh
  */
@@ -330,20 +421,24 @@ async function releasesHtml(slug, build, deps) {
  * Answers GET or HEAD for /<slug>/releases.
  *
  * @param {keyof APPS} slug
- * @param {{ method: string, build: string, fetch: typeof fetch, cache: Cache, waitUntil: (p: Promise<unknown>) => void }} deps
+ * @param {{ method: string, build: string, fetch: typeof fetch, cache: Cache, waitUntil: (p: Promise<unknown>) => void, updatesOrigin?: string }} deps
+ *   `updatesOrigin` is the update server an `updates` app reads, UPDATES_ORIGIN unless given
  */
-export async function serveReleases(slug, { method, build, ...deps }) {
+export async function serveReleases(
+  slug,
+  { method, build, updatesOrigin = UPDATES_ORIGIN, ...deps },
+) {
   let html = null;
   try {
-    html = await releasesHtml(slug, build, deps);
+    html = await releasesHtml(slug, build, { ...deps, updatesOrigin });
   } catch {
     html = null;
   }
   if (html !== null) {
-    return page(html, 200, `public, max-age=${BROWSER_MAX_AGE_SECONDS}`, method);
+    return page(slug, html, 200, `public, max-age=${BROWSER_MAX_AGE_SECONDS}`, method);
   }
   // A 503 tells crawlers and caches this is temporary; the page itself is a normal, working page.
-  const fallback = page(renderFallbackPage(slug), 503, "no-store", method);
+  const fallback = page(slug, renderFallbackPage(slug), 503, "no-store", method);
   fallback.headers.set("Retry-After", String(TAG_TTL_SECONDS));
   return fallback;
 }

@@ -14,6 +14,8 @@ pnpm check    # build, then wrangler's dry-run deploy: reads the config and publ
 pnpm test     # the release-notes Worker's tests (node --test)
 ```
 
+`/splito/releases` reads the update server. To point `pnpm dev` at a local one (the update server's own `pnpm dev`, :8795), put `UPDATES_ORIGIN=http://127.0.0.1:8795` in `.dev.vars` (gitignored). Splito's API also uses :8787, so run this site on another port then (`pnpm build && npx wrangler dev --port 8796`).
+
 ## Deploying
 
 Production changes ship only through CI; never `wrangler deploy` from a laptop.

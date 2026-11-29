@@ -101,8 +101,16 @@ describe("renderReleasesPage", () => {
       assert.ok(page.includes('<a class="skip" href="#content">Skip to content</a>'));
       assert.ok(page.includes('<main id="content">'));
       assert.ok(page.includes('<nav class="appbar" aria-label="Pane">'));
-      assert.ok(page.includes('<a href="/pane">Overview</a><a href="/pane/releases" aria-current="page">Release notes</a>'));
-      assert.ok(page.includes('popovertarget="app-pages"><span class="vh">Pane pages, </span>Release notes'));
+      assert.ok(
+        page.includes(
+          '<a href="/pane">Overview</a><a href="/pane/releases" aria-current="page">Release notes</a>',
+        ),
+      );
+      assert.ok(
+        page.includes(
+          'popovertarget="app-pages"><span class="vh">Pane pages, </span>Release notes',
+        ),
+      );
       assert.ok(page.includes('id="app-pages" popover>'));
       assert.ok(!page.includes('class="crumb"'));
       assert.equal((page.match(/<nav /g) ?? []).length, 2);
@@ -110,7 +118,9 @@ describe("renderReleasesPage", () => {
   });
 
   it("ends with the app's support address", () => {
-    assert.ok(html.includes('<a href="mailto:support@niduslabs.dev">support@niduslabs.dev</a>\n</footer>'));
+    assert.ok(
+      html.includes('<a href="mailto:support@niduslabs.dev">support@niduslabs.dev</a>\n</footer>'),
+    );
   });
 
   it("has no inline styles or scripts", () => {
@@ -290,5 +300,152 @@ describe("serveReleases", () => {
     const response = await serve("HEAD");
     assert.equal(response.status, 200);
     assert.equal(await response.text(), "");
+  });
+});
+
+/** The update server as seen by the Worker: Splito's production tag and its notes by tag. */
+function fakeUpdates({ tag, files = {}, down = false, origin = "https://updates.niduslabs.dev" }) {
+  const calls = [];
+  const fetch = async (url, init = {}) => {
+    calls.push(`${init.method ?? "GET"} ${url}`);
+    if (down) throw new TypeError("fetch failed");
+    if (url === `${origin}/splito/releases/latest`) {
+      return tag ? new Response(tag) : new Response("No production release yet", { status: 404 });
+    }
+    const notes = new RegExp(`^${origin}/splito/releases/([^/]+)/RELEASE_NOTES\\.md$`).exec(url);
+    if (notes && files[notes[1]]) return new Response(files[notes[1]]);
+    return new Response("Not found", { status: 404 });
+  };
+  return { fetch, calls };
+}
+
+describe("Splito's releases page", () => {
+  const notes =
+    "# Release notes\n\n## 0.13.4\n\n- Pages no longer jump as they open\n\n## 0.13.2\n\n- Avatar faces show properly (Android)\n";
+  const html = renderReleasesPage("splito", "v0.13.4", parseReleaseNotes(notes));
+
+  it("has Splito's bar, title and intro, with the store links instead of a download", () => {
+    assert.ok(html.includes("<title>Splito release notes · Nidus Labs</title>"));
+    assert.ok(html.includes('<nav class="appbar" aria-label="Splito">'));
+    assert.ok(html.includes('<img class="app-icon phone-icon" src="/splito/icon.png"'));
+    assert.ok(
+      html.includes(
+        '<a href="/splito">Overview</a><a href="/splito/releases" aria-current="page">Release notes</a>',
+      ),
+    );
+    assert.ok(html.includes('<a class="button button-small" href="/splito#get">Get the app</a>'));
+    assert.ok(html.includes('<a class="menu-download" href="/splito#get">Get the app</a>'));
+    assert.ok(html.includes('<p class="sub">Every version of Splito, newest first.</p>'));
+    assert.ok(
+      html.includes(
+        '<a class="button" href="https://apps.apple.com/app/id6820949431">App Store</a>',
+      ),
+    );
+    assert.ok(
+      html.includes(
+        '<a class="button" href="https://play.google.com/store/apps/details?id=dev.niduslabs.splito">Google Play</a>',
+      ),
+    );
+    assert.ok(!html.includes(".dmg"));
+    assert.ok(!html.includes("github.com"));
+  });
+
+  it("keeps a line's platform marker and marks the production version Latest", () => {
+    assert.ok(html.includes('<h2 id="v0-13-4">0.13.4 <span class="pill">Latest</span></h2>'));
+    assert.ok(html.includes("<li>Avatar faces show properly (Android)</li>"));
+  });
+
+  it("is noindex until launch, and the Mac apps' pages aren't", () => {
+    for (const page of [html, renderFallbackPage("splito")]) {
+      assert.ok(page.includes('<meta name="robots" content="noindex">'));
+    }
+    assert.ok(!renderReleasesPage("drop", "v1.0.0", []).includes('name="robots"'));
+  });
+
+  it("falls back without linking to the private repo", () => {
+    const page = renderFallbackPage("splito");
+    assert.ok(page.includes("The release notes can't be loaded right now. Try again in a minute."));
+    assert.ok(page.includes(">App Store</a>"));
+    assert.ok(!page.includes("github.com"));
+    assert.ok(!/<script|<style|\sstyle=/i.test(page + html));
+  });
+
+  /** One Worker location for Splito, as for Drop above. */
+  function splitoLocation(updates, updatesOrigin) {
+    const clock = { now: 0 };
+    const cache = fakeCache(clock);
+    const state = { updates };
+    const serve = async (method = "GET") => {
+      const pending = [];
+      const response = await serveReleases("splito", {
+        method,
+        build: "b1",
+        ...(updatesOrigin ? { updatesOrigin } : {}),
+        fetch: (url, init) => state.updates.fetch(url, init),
+        cache,
+        waitUntil: (p) => pending.push(p),
+      });
+      await Promise.all(pending);
+      return response;
+    };
+    return { clock, state, serve };
+  }
+
+  it("reads the update server's production tag and notes, the tag at most once a minute", async () => {
+    const updates = fakeUpdates({ tag: "v0.13.4\n", files: { "v0.13.4": notes } });
+    const { clock, serve } = splitoLocation(updates);
+
+    const first = await serve();
+    assert.equal(first.status, 200);
+    assert.equal(first.headers.get("X-Robots-Tag"), "noindex");
+    assert.equal(first.headers.get("Cache-Control"), "public, max-age=60");
+    assert.ok((await first.text()).includes('0.13.4 <span class="pill">Latest</span>'));
+    assert.deepEqual(updates.calls, [
+      "GET https://updates.niduslabs.dev/splito/releases/latest",
+      "GET https://updates.niduslabs.dev/splito/releases/v0.13.4/RELEASE_NOTES.md",
+    ]);
+
+    clock.now += 30_000;
+    await serve();
+    assert.equal(updates.calls.length, 2);
+    clock.now += 31_000;
+    await serve();
+    assert.deepEqual(updates.calls.slice(2), [
+      "GET https://updates.niduslabs.dev/splito/releases/latest",
+    ]);
+  });
+
+  it("reads another update server when given one", async () => {
+    const origin = "http://127.0.0.1:8795";
+    const updates = fakeUpdates({ tag: "v0.13.4", files: { "v0.13.4": notes }, origin });
+    const { serve } = splitoLocation(updates, origin);
+    assert.equal((await serve()).status, 200);
+    assert.ok(updates.calls.every((call) => call.startsWith(`GET ${origin}/`)));
+  });
+
+  it("serves the fallback page before the first production release", async () => {
+    const { serve } = splitoLocation(fakeUpdates({}));
+    const response = await serve();
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get("Cache-Control"), "no-store");
+    assert.equal(response.headers.get("X-Robots-Tag"), "noindex");
+    assert.ok((await response.text()).includes("can't be loaded right now"));
+  });
+
+  it("serves the last page rendered when the update server is down", async () => {
+    const { clock, state, serve } = splitoLocation(
+      fakeUpdates({ tag: "v0.13.4", files: { "v0.13.4": notes } }),
+    );
+    const html = await (await serve()).text();
+    state.updates = fakeUpdates({ down: true });
+    clock.now += 61_000;
+    const response = await serve();
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), html);
+  });
+
+  it("ignores an answer that isn't a release tag", async () => {
+    const { serve } = splitoLocation(fakeUpdates({ tag: "../../evil", files: {} }));
+    assert.equal((await serve()).status, 503);
   });
 });

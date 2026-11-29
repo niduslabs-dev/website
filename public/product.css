@@ -88,6 +88,8 @@ html { scroll-padding-top: calc(var(--bar) + 1px); }
 .app-icon { width: 24px; height: 24px; }
 /* A Mac icon carries Apple's transparent margin: draw it larger and pull it back into the same box. */
 .app-icon.mac-icon { width: 28px; height: 28px; margin: -2px; }
+/* A phone icon fills its square: it keeps the box and rounds its corners like the home-screen icon. */
+.app-icon.phone-icon { border-radius: var(--icon-radius); }
 .app-links { display: flex; align-items: center; gap: 0 2px; margin-left: auto; font-size: 15px; font-weight: 600; }
 .app-links a {
   display: inline-flex; align-items: center; min-height: var(--hit); padding: 0 10px;

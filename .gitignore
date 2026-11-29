@@ -1,5 +1,7 @@
 node_modules/
 .wrangler/
+# Local Worker variables for pnpm dev (UPDATES_ORIGIN); never committed.
+.dev.vars
 .DS_Store
 # Built from content/splito by scripts/build-legal.mjs.
 /public/splito/privacy/

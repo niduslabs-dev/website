@@ -17,6 +17,7 @@
   --ring: 2px;                              /* border.focusRing */
   --ring-gap: 2px;                          /* border.focusOffset */
   --control-radius: 8px;                    /* radius.control */
+  --icon-radius: 25%;                       /* a phone app icon's corner, a quarter of its side */
 }
 
 @media (prefers-color-scheme: dark) {
