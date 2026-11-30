@@ -17,8 +17,10 @@
  * Cloudflare location. The notes are untrusted input: every piece of text is
  * escaped.
  *
- * When the source can't be reached, or has no release yet, the last page
- * rendered is served, and failing that a short fallback page. Never an error.
+ * When the source can't be reached, the last page rendered is served, and
+ * failing that a short fallback page. Never an error. An `updates` app with no
+ * production release yet (the update server answers 404) gets a quiet empty
+ * page instead, which is true for weeks before launch, unlike an outage.
  */
 
 const ORIGIN = "https://niduslabs.dev";
@@ -68,6 +70,8 @@ const FOREVER_SECONDS = 365 * 24 * 60 * 60;
 export const SOURCE_TIMEOUT_MS = 5000;
 /** Keeps a page out of search engines, as a header and as a meta tag. */
 const NOINDEX = "noindex";
+/** What `latestTag` answers, and caches, when the update server says there's no production release yet. */
+const NO_RELEASE = "none";
 
 /**
  * Must match the default `/*` policy in public/_headers (a test checks):
@@ -268,18 +272,9 @@ ${sections}</div>
   );
 }
 
-/**
- * The page served when the source can't be reached, or has no release yet, and nothing is cached. A Mac app's
- * links to its GitHub releases; Splito's repo is private, so its page says only that and keeps the store links.
- */
-export function renderFallbackPage(slug) {
-  const { name, source } = APPS[slug];
-  const body =
-    source === "github"
-      ? `<p class="sub">The release notes can't be loaded right now. They're also on GitHub.</p>
-<div class="actions"><a class="button" href="${GITHUB}/${slug}/releases">Release notes on GitHub</a></div>`
-      : `<p class="sub">The release notes can't be loaded right now. Try again in a minute.</p>
-${heroActions(slug)}`;
+/** A releases page with no list: the app bar and hero, then `body` (a line and its buttons). */
+function heroOnlyPage(slug, body) {
+  const { name } = APPS[slug];
   return (
     head(slug, {
       title: `${name} release notes`,
@@ -291,6 +286,30 @@ ${heroActions(slug)}`;
 </section>
 ` +
     FOOT
+  );
+}
+
+/**
+ * The page served when the source can't be reached and nothing is cached. A Mac app's links to its GitHub
+ * releases; Splito's repo is private, so its page says only that and keeps the store links.
+ */
+export function renderFallbackPage(slug) {
+  const body =
+    APPS[slug].source === "github"
+      ? `<p class="sub">The release notes can't be loaded right now. They're also on GitHub.</p>
+<div class="actions"><a class="button" href="${GITHUB}/${slug}/releases">Release notes on GitHub</a></div>`
+      : `<p class="sub">The release notes can't be loaded right now. Try again in a minute.</p>
+${heroActions(slug)}`;
+  return heroOnlyPage(slug, body);
+}
+
+/** The page an `updates` app serves before its first production release: one quiet line and the store links. */
+export function renderEmptyPage(slug) {
+  const { name } = APPS[slug];
+  return heroOnlyPage(
+    slug,
+    `<p class="sub">Release notes appear here once ${name} is out.</p>
+${heroActions(slug)}`,
   );
 }
 
@@ -314,18 +333,22 @@ async function githubLatestTag(slug, { fetch }) {
   return response.status === 302 && tag ? tag : null;
 }
 
-/** The production version the update server answers as `vX.Y.Z` text, or null (404 before the first ship). */
+/**
+ * The production version the update server answers as `vX.Y.Z` text, NO_RELEASE when it answers 404 (before
+ * the first production ship), or null for any other answer.
+ */
 async function updatesLatestTag(slug, { fetch, updatesOrigin }) {
   const response = await fetch(`${updatesOrigin}/${slug}/releases/latest`, {
     headers: { "User-Agent": "niduslabs.dev" },
     signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS),
   });
+  if (response.status === 404) return NO_RELEASE;
   return response.ok ? (await response.text()).trim() : null;
 }
 
 /**
- * The app's latest release tag, from its source. Remembered for TAG_TTL_SECONDS.
- * Returns null when the source can't be reached, has none, or answers oddly.
+ * The app's latest release tag, from its source, or NO_RELEASE when an `updates` app has none yet. Either is
+ * remembered for TAG_TTL_SECONDS. Returns null when the source can't be reached or answers oddly.
  */
 async function latestTag(slug, deps) {
   const { cache, waitUntil } = deps;
@@ -341,7 +364,8 @@ async function latestTag(slug, deps) {
   } catch {
     return null;
   }
-  if (!tag || !TAG_PATTERN.test(tag)) return null;
+  const noRelease = tag === NO_RELEASE && APPS[slug].source === "updates";
+  if (!tag || !(noRelease || TAG_PATTERN.test(tag))) return null;
   waitUntil(
     cache.put(
       key,
@@ -391,12 +415,14 @@ function page(slug, body, status, cacheControl, method) {
 
 /**
  * Renders the HTML for an app's releases page: from the per-tag cache, else
- * from the app's source, else the last page rendered. Null when there's nothing to show.
+ * from the app's source, else the last page rendered. The empty page when the
+ * source has no release yet; null when it can't be reached and nothing is cached.
  *
  * @param {string} build identifies the deployed Worker version, so a deploy that changes the markup renders afresh
  */
 async function releasesHtml(slug, build, deps) {
   const tag = await latestTag(slug, deps);
+  if (tag === NO_RELEASE) return renderEmptyPage(slug);
   if (tag) {
     const key = cacheKey(slug, "page", build, tag);
     const hit = await deps.cache.match(key);

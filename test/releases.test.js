@@ -6,6 +6,7 @@ import {
   SECURITY_HEADERS,
   escapeHtml,
   parseReleaseNotes,
+  renderEmptyPage,
   renderFallbackPage,
   renderReleasesPage,
   serveReleases,
@@ -295,6 +296,16 @@ describe("serveReleases", () => {
     );
   });
 
+  it("never serves the empty page, even when GitHub answers 404", async () => {
+    const notFound = { fetch: async () => new Response("Not found", { status: 404 }), calls: [] };
+    const { serve } = location(notFound);
+    const response = await serve();
+    assert.equal(response.status, 503);
+    const text = await response.text();
+    assert.ok(text.includes("They're also on GitHub."));
+    assert.ok(!text.includes("appear here once"));
+  });
+
   it("answers HEAD without a body", async () => {
     const { serve } = location(fakeGitHub({ tag: "v1.0.5", files: { "v1.0.5": v105 } }));
     const response = await serve("HEAD");
@@ -304,11 +315,18 @@ describe("serveReleases", () => {
 });
 
 /** The update server as seen by the Worker: Splito's production tag and its notes by tag. */
-function fakeUpdates({ tag, files = {}, down = false, origin = "https://updates.niduslabs.dev" }) {
+function fakeUpdates({
+  tag,
+  files = {},
+  down = false,
+  status,
+  origin = "https://updates.niduslabs.dev",
+}) {
   const calls = [];
   const fetch = async (url, init = {}) => {
     calls.push(`${init.method ?? "GET"} ${url}`);
     if (down) throw new TypeError("fetch failed");
+    if (status) return new Response("Server error", { status });
     if (url === `${origin}/splito/releases/latest`) {
       return tag ? new Response(tag) : new Response("No production release yet", { status: 404 });
     }
@@ -356,7 +374,7 @@ describe("Splito's releases page", () => {
   });
 
   it("is noindex until launch, and the Mac apps' pages aren't", () => {
-    for (const page of [html, renderFallbackPage("splito")]) {
+    for (const page of [html, renderFallbackPage("splito"), renderEmptyPage("splito")]) {
       assert.ok(page.includes('<meta name="robots" content="noindex">'));
     }
     assert.ok(!renderReleasesPage("drop", "v1.0.0", []).includes('name="robots"'));
@@ -423,13 +441,71 @@ describe("Splito's releases page", () => {
     assert.ok(updates.calls.every((call) => call.startsWith(`GET ${origin}/`)));
   });
 
-  it("serves the fallback page before the first production release", async () => {
-    const { serve } = splitoLocation(fakeUpdates({}));
+  it("has a quiet empty page with the bar and store links", () => {
+    const page = renderEmptyPage("splito");
+    assert.ok(page.includes('<p class="sub">Release notes appear here once Splito is out.</p>'));
+    assert.ok(page.includes('<nav class="appbar" aria-label="Splito">'));
+    assert.ok(page.includes(">App Store</a>") && page.includes(">Google Play</a>"));
+    assert.ok(!page.includes("can't be loaded"));
+    assert.ok(!page.includes("github.com"));
+    assert.ok(!/<script|<style|\sstyle=/i.test(page));
+  });
+
+  it("serves the empty page before the first production release, checked once a minute", async () => {
+    const updates = fakeUpdates({});
+    const { clock, serve } = splitoLocation(updates);
     const response = await serve();
-    assert.equal(response.status, 503);
-    assert.equal(response.headers.get("Cache-Control"), "no-store");
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("Cache-Control"), "public, max-age=60");
     assert.equal(response.headers.get("X-Robots-Tag"), "noindex");
-    assert.ok((await response.text()).includes("can't be loaded right now"));
+    assert.equal(response.headers.get("Retry-After"), null);
+    assert.equal(await response.text(), renderEmptyPage("splito"));
+
+    clock.now += 30_000;
+    assert.equal((await serve()).status, 200);
+    assert.equal(updates.calls.length, 1, "no update server request within the minute");
+    clock.now += 31_000;
+    await serve();
+    assert.equal(updates.calls.length, 2);
+  });
+
+  it("shows the first release once the no-release answer expires", async () => {
+    const { clock, state, serve } = splitoLocation(fakeUpdates({}));
+    await serve();
+    state.updates = fakeUpdates({ tag: "v0.13.4", files: { "v0.13.4": notes } });
+    clock.now += 61_000;
+    assert.ok((await (await serve()).text()).includes('0.13.4 <span class="pill">Latest</span>'));
+  });
+
+  for (const [what, updates] of [
+    ["unreachable", fakeUpdates({ down: true })],
+    ["answering 503", fakeUpdates({ status: 503 })],
+    ["answering 500", fakeUpdates({ status: 500 })],
+  ]) {
+    it(`serves the outage fallback when the update server is ${what} and nothing is cached`, async () => {
+      const { serve } = splitoLocation(updates);
+      const response = await serve();
+      assert.equal(response.status, 503);
+      assert.equal(response.headers.get("Cache-Control"), "no-store");
+      assert.equal(response.headers.get("X-Robots-Tag"), "noindex");
+      const text = await response.text();
+      assert.ok(
+        text.includes("The release notes can't be loaded right now. Try again in a minute."),
+      );
+      assert.ok(!text.includes("once Splito is out"));
+    });
+  }
+
+  it("serves the last page rendered when the update server answers 5xx", async () => {
+    const { clock, state, serve } = splitoLocation(
+      fakeUpdates({ tag: "v0.13.4", files: { "v0.13.4": notes } }),
+    );
+    const html = await (await serve()).text();
+    state.updates = fakeUpdates({ status: 502 });
+    clock.now += 61_000;
+    const response = await serve();
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), html);
   });
 
   it("serves the last page rendered when the update server is down", async () => {
