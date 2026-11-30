@@ -4,9 +4,11 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import {
+  APPS,
   SECURITY_HEADERS,
   SPECULATION_RULES,
   escapeHtml,
+  formatDay,
   parseReleaseNotes,
   renderEmptyPage,
   renderFallbackPage,
@@ -157,11 +159,12 @@ describe("SECURITY_HEADERS", () => {
     const json = SPECULATION_RULES.replace(/^<script[^>]*>/, "").replace(/<\/script>$/, "");
     const hash = `'sha256-${createHash("sha256").update(json).digest("base64")}'`;
     const policies = [...headers.matchAll(/Content-Security-Policy: (.+)/g)].map((m) => m[1]);
-    assert.equal(policies.length, 2);
+    assert.equal(policies.length, 1, "one policy for every page, /splito included");
     for (const policy of [SECURITY_HEADERS["Content-Security-Policy"], ...policies]) {
       assert.ok(policy.includes(`script-src ${hash};`), policy);
       assert.ok(policy.includes("font-src 'self';"), policy);
-      assert.ok(/style-src 'self'( 'unsafe-inline')?;/.test(policy), policy);
+      assert.ok(policy.includes("style-src 'self';"), policy);
+      assert.ok(!policy.includes("unsafe-inline"), policy);
       assert.ok(!policy.includes("google"), policy);
     }
   });
@@ -182,6 +185,12 @@ describe("static pages", () => {
     }
     const legal = readFileSync(new URL("../scripts/build-legal.mjs", import.meta.url), "utf8");
     assert.ok(legal.includes("${SPECULATION_RULES}\n</head>"));
+  });
+
+  it("have no inline styles, and no scripts but the speculation rules", () => {
+    for (const [path, html] of pages) {
+      assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(html)), path);
+    }
   });
 
   it("load fonts from /fonts/ only, preloading one", () => {
@@ -437,6 +446,7 @@ function fakeUpdates({
   files = {},
   down = false,
   status,
+  index,
   origin = "https://updates.niduslabs.dev",
 }) {
   const calls = [];
@@ -446,6 +456,11 @@ function fakeUpdates({
     if (status) return new Response("Server error", { status });
     if (url === `${origin}/splito/releases/latest`) {
       return tag ? new Response(tag) : new Response("No production release yet", { status: 404 });
+    }
+    if (url === `${origin}/splito/releases/index.json`) {
+      if (index === undefined) return new Response("No release index yet", { status: 404 });
+      if (typeof index === "number") return new Response("Server error", { status: index });
+      return new Response(typeof index === "string" ? index : JSON.stringify(index));
     }
     const notes = new RegExp(`^${origin}/splito/releases/([^/]+)/RELEASE_NOTES\\.md$`).exec(url);
     if (notes && files[notes[1]]) return new Response(files[notes[1]]);
@@ -457,37 +472,133 @@ function fakeUpdates({
 describe("Splito's releases page", () => {
   const notes =
     "# Release notes\n\n## 0.13.4\n\n- Pages no longer jump as they open\n\n## 0.13.2\n\n- Avatar faces show properly (Android)\n";
-  const html = renderReleasesPage("splito", "v0.13.4", parseReleaseNotes(notes));
 
-  it("has Splito's bar, title and intro, with the store links instead of a download", () => {
-    assert.ok(html.includes("<title>Splito release notes · Nidus Labs</title>"));
-    assert.ok(html.includes('<nav class="appbar" aria-label="Splito">'));
-    assert.ok(html.includes('<img class="app-icon phone-icon" src="/splito/icon.png"'));
+  const days = { "0.13.4": "2026-11-28", "0.13.2": "2026-11-20" };
+  const html = renderReleasesPage("splito", "v0.13.4", parseReleaseNotes(notes), days);
+  const LATEST =
+    '<h2 id="v0-13-4">0.13.4</h2><time class="date" datetime="2026-11-28">28 Nov 2026</time><span class="chip latest">Latest</span>';
+
+  it("is in Splito's own design: its header, back link, serif title, band and footer", () => {
+    assert.ok(html.includes("<title>Splito release notes</title>"));
+    assert.ok(html.includes('<link rel="stylesheet" href="/splito/splito.css">'));
+    assert.ok(!html.includes("/styles.css") && !html.includes("/product.css"));
+    assert.ok(!html.includes('class="appbar"') && !html.includes('class="site"'));
+    assert.ok(html.includes('<a class="brand" href="/splito" aria-label="Splito home">'));
+    assert.ok(html.includes('<a href="/splito#how">How it works</a>'));
+    assert.ok(html.includes('<a class="btn btn-primary" href="#get">Get the app</a>'));
+    assert.ok(html.includes('<a class="back" href="/splito" aria-label="Back to Splito">'));
+    assert.ok(html.includes('<h1 id="title">Release <em>notes.</em></h1>'));
+    assert.ok(html.includes('<p class="lede">Every version of Splito, newest first.</p>'));
+    assert.ok(html.includes('<h2 id="get-title">Start the <em>tab.</em></h2>'));
     assert.ok(
-      html.includes(
-        '<a href="/splito">Overview</a><a href="/splito/releases" aria-current="page">Release notes</a>',
-      ),
+      html.includes('A <a href="/">Nidus Labs</a> app · <a href="/splito/privacy">Privacy</a>'),
     );
-    assert.ok(html.includes('<a class="button button-small" href="/splito#get">Get the app</a>'));
-    assert.ok(html.includes('<a class="menu-download" href="/splito#get">Get the app</a>'));
-    assert.ok(html.includes('<p class="sub">Every version of Splito, newest first.</p>'));
-    assert.ok(
-      html.includes(
-        '<a class="button" href="https://apps.apple.com/app/id6820949431">App Store</a>',
-      ),
-    );
-    assert.ok(
-      html.includes(
-        '<a class="button" href="https://play.google.com/store/apps/details?id=dev.niduslabs.splito">Google Play</a>',
-      ),
-    );
+    assert.ok(!html.includes("support@"));
     assert.ok(!html.includes(".dmg"));
     assert.ok(!html.includes("github.com"));
   });
 
-  it("keeps a line's platform marker and marks the production version Latest", () => {
-    assert.ok(html.includes('<h2 id="v0-13-4">0.13.4 <span class="pill">Latest</span></h2>'));
-    assert.ok(html.includes("<li>Avatar faces show properly (Android)</li>"));
+  it("starts with Skip to content and preloads Splito's body font", () => {
+    assert.ok(html.includes('<a class="skip" href="#content">Skip to content</a>'));
+    assert.ok(html.includes('<main id="content">'));
+    assert.ok(
+      html.includes(
+        '<link rel="preload" href="/fonts/plus-jakarta-sans-v12-latin.woff2" as="font" type="font/woff2" crossorigin>',
+      ),
+    );
+  });
+
+  it("puts the versions on a timeline, the production version filled and marked Latest, with dates", () => {
+    assert.ok(html.includes('<section class="timeline" aria-label="Versions">'));
+    assert.ok(
+      html.includes(
+        `<article class="rel is-latest" aria-labelledby="v0-13-4">\n<div class="head">${LATEST}</div>`,
+      ),
+    );
+    assert.ok(
+      html.includes(
+        '<h2 id="v0-13-2">0.13.2</h2><time class="date" datetime="2026-11-20">20 Nov 2026</time></div>',
+      ),
+    );
+    assert.equal(html.split("is-latest").length, 2);
+    assert.ok(html.indexOf("0.13.4") < html.indexOf("0.13.2"));
+  });
+
+  it("leaves out a date it doesn't know, or that isn't a day", () => {
+    const page = renderReleasesPage("splito", "v0.13.4", parseReleaseNotes(notes), {
+      "0.13.4": "28 Nov",
+    });
+    assert.ok(
+      page.includes(
+        '<div class="head"><h2 id="v0-13-4">0.13.4</h2><span class="chip latest">Latest</span></div>',
+      ),
+    );
+    assert.ok(page.includes('<div class="head"><h2 id="v0-13-2">0.13.2</h2></div>'));
+    assert.ok(!page.includes("<time"));
+  });
+
+  it("formats days", () => {
+    assert.equal(formatDay("2026-11-05"), "5 Nov 2026");
+    assert.equal(formatDay("2027-01-31"), "31 Jan 2027");
+    for (const bad of ["2026-13-01", "2026-00-01", "26-11-05", "", undefined, "2026-11-05x"]) {
+      assert.equal(formatDay(bad), null, String(bad));
+    }
+  });
+
+  it("turns a line's platform marker into a grey chip", () => {
+    assert.ok(
+      html.includes('<li>Avatar faces show properly<span class="chip">Android only</span></li>'),
+    );
+    const ios = renderReleasesPage(
+      "splito",
+      "v1.0.0",
+      parseReleaseNotes("## 1.0.0\n- Keys (iOS).\n- Plain (iOS) in the middle\n"),
+    );
+    assert.ok(ios.includes('<li>Keys<span class="chip">iOS only</span></li>'));
+    assert.ok(ios.includes("<li>Plain (iOS) in the middle</li>"));
+  });
+
+  it("escapes the notes", () => {
+    const page = renderReleasesPage(
+      "splito",
+      "v1.0.0",
+      parseReleaseNotes('## 1.0.0\n- <script>alert("x")</script> (iOS)\n'),
+    );
+    assert.ok(!page.includes("<script>alert"));
+    assert.ok(
+      page.includes(
+        '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;<span class="chip">iOS only</span>',
+      ),
+    );
+  });
+
+  it("keeps the store tiles in the band, Coming soon until launch", () => {
+    for (const page of [html, renderEmptyPage("splito"), renderFallbackPage("splito")]) {
+      assert.ok(page.includes('<span class="store" aria-label="App Store, coming soon">'));
+      assert.ok(page.includes('<span class="store" aria-label="Google Play, coming soon">'));
+      assert.ok(!page.includes("apps.apple.com") && !page.includes("play.google.com"));
+      assert.equal(page.split('class="store"').length, 3);
+    }
+  });
+
+  it("links the stores once they're live", () => {
+    APPS.splito.storesLive = true;
+    try {
+      const page = renderFallbackPage("splito");
+      assert.ok(
+        page.includes(
+          '<a class="store" href="https://apps.apple.com/app/id6820949431"><small>Download on the</small><b>App Store</b></a>',
+        ),
+      );
+      assert.ok(
+        page.includes(
+          '<a class="store" href="https://play.google.com/store/apps/details?id=dev.niduslabs.splito"><small>Get it on</small><b>Google Play</b></a>',
+        ),
+      );
+      assert.ok(!page.includes("coming soon"));
+    } finally {
+      APPS.splito.storesLive = false;
+    }
   });
 
   it("is noindex until launch, and the Mac apps' pages aren't", () => {
@@ -499,10 +610,15 @@ describe("Splito's releases page", () => {
 
   it("falls back without linking to the private repo", () => {
     const page = renderFallbackPage("splito");
-    assert.ok(page.includes("The release notes can't be loaded right now. Try again in a minute."));
-    assert.ok(page.includes(">App Store</a>"));
+    assert.ok(
+      page.includes(
+        '<p class="lede">The release notes can’t be loaded right now. Try again in a minute.</p>',
+      ),
+    );
+    assert.ok(!page.includes('class="timeline"'));
     assert.ok(!page.includes("github.com"));
     assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(page) + withoutRules(html)));
+    assert.equal(page.split(SPECULATION_RULES).length, 2);
   });
 
   /** One Worker location for Splito, as for Drop above. */
@@ -534,18 +650,21 @@ describe("Splito's releases page", () => {
     assert.equal(first.status, 200);
     assert.equal(first.headers.get("X-Robots-Tag"), "noindex");
     assert.equal(first.headers.get("Cache-Control"), "public, max-age=60");
-    assert.ok((await first.text()).includes('0.13.4 <span class="pill">Latest</span>'));
+    assert.ok(
+      (await first.text()).includes('<h2 id="v0-13-4">0.13.4</h2><span class="chip latest">'),
+    );
     assert.deepEqual(updates.calls, [
       "GET https://updates.niduslabs.dev/splito/releases/latest",
       "GET https://updates.niduslabs.dev/splito/releases/v0.13.4/RELEASE_NOTES.md",
+      "GET https://updates.niduslabs.dev/splito/releases/index.json",
     ]);
 
     clock.now += 30_000;
     await serve();
-    assert.equal(updates.calls.length, 2);
+    assert.equal(updates.calls.length, 3);
     clock.now += 31_000;
     await serve();
-    assert.deepEqual(updates.calls.slice(2), [
+    assert.deepEqual(updates.calls.slice(3), [
       "GET https://updates.niduslabs.dev/splito/releases/latest",
     ]);
   });
@@ -558,12 +677,15 @@ describe("Splito's releases page", () => {
     assert.ok(updates.calls.every((call) => call.startsWith(`GET ${origin}/`)));
   });
 
-  it("has a quiet empty page with the bar and store links", () => {
+  it("has a quiet empty page: the timeline's first dot, dashed, beside one line", () => {
     const page = renderEmptyPage("splito");
-    assert.ok(page.includes('<p class="sub">Release notes appear here once Splito is out.</p>'));
-    assert.ok(page.includes('<nav class="appbar" aria-label="Splito">'));
-    assert.ok(page.includes(">App Store</a>") && page.includes(">Google Play</a>"));
-    assert.ok(!page.includes("can't be loaded"));
+    assert.ok(page.includes('<p class="lede">Every version of Splito, newest first.</p>'));
+    assert.ok(
+      page.includes(
+        '<article class="rel is-soon"><p class="state-line">Release notes appear here once Splito is out.</p></article>',
+      ),
+    );
+    assert.ok(!page.includes("can’t be loaded"));
     assert.ok(!page.includes("github.com"));
     assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(page)));
   });
@@ -592,7 +714,7 @@ describe("Splito's releases page", () => {
     state.updates = fakeUpdates({ tag: "v0.13.4", files: { "v0.13.4": notes } });
     clock.now += 61_000;
     assert.equal(await (await serve()).text(), renderEmptyPage("splito"));
-    assert.ok((await (await serve()).text()).includes('0.13.4 <span class="pill">Latest</span>'));
+    assert.ok((await (await serve()).text()).includes('<h2 id="v0-13-4">0.13.4</h2>'));
   });
 
   for (const [what, updates] of [
@@ -608,7 +730,7 @@ describe("Splito's releases page", () => {
       assert.equal(response.headers.get("X-Robots-Tag"), "noindex");
       const text = await response.text();
       assert.ok(
-        text.includes("The release notes can't be loaded right now. Try again in a minute."),
+        text.includes("The release notes can’t be loaded right now. Try again in a minute."),
       );
       assert.ok(!text.includes("once Splito is out"));
     });
@@ -637,6 +759,53 @@ describe("Splito's releases page", () => {
     assert.equal(response.status, 200);
     assert.equal(await response.text(), html);
   });
+
+  it("shows each version's day from the update server's index", async () => {
+    const updates = fakeUpdates({
+      tag: "v0.13.4",
+      files: { "v0.13.4": notes },
+      index: { "0.13.4": "2026-11-28", "0.13.2": "not a day" },
+    });
+    const { serve } = splitoLocation(updates);
+    const text = await (await serve()).text();
+    assert.ok(text.includes(LATEST));
+    assert.ok(text.includes('<div class="head"><h2 id="v0-13-2">0.13.2</h2></div>'));
+  });
+
+  it("renders without dates before there's an index, and keeps that page", async () => {
+    const updates = fakeUpdates({ tag: "v0.13.4", files: { "v0.13.4": notes } });
+    const { clock, serve } = splitoLocation(updates);
+    assert.ok(!(await (await serve()).text()).includes("<time"));
+    clock.now += 61_000;
+    await serve();
+    assert.ok(!updates.calls.slice(3).some((call) => call.includes("RELEASE_NOTES.md")));
+  });
+
+  for (const [what, index] of [
+    ["answers 500", 500],
+    ["answers something that isn't an object", "[1]"],
+    ["answers something that isn't JSON", "{"],
+  ]) {
+    it(`renders without dates when the index ${what}, and tries again after a minute`, async () => {
+      const { clock, state, serve } = splitoLocation(
+        fakeUpdates({ tag: "v0.13.4", files: { "v0.13.4": notes }, index }),
+      );
+      const response = await serve();
+      assert.equal(response.status, 200);
+      const text = await response.text();
+      assert.ok(text.includes('<h2 id="v0-13-4">0.13.4</h2><span class="chip latest">'));
+      assert.ok(!text.includes("<time"));
+
+      state.updates = fakeUpdates({
+        tag: "v0.13.4",
+        files: { "v0.13.4": notes },
+        index: { "0.13.4": "2026-11-28" },
+      });
+      clock.now += 61_000;
+      await serve();
+      assert.ok((await (await serve()).text()).includes(LATEST));
+    });
+  }
 
   it("ignores an answer that isn't a release tag", async () => {
     const { serve } = splitoLocation(fakeUpdates({ tag: "../../evil", files: {} }));

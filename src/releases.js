@@ -10,7 +10,12 @@
  *   and no rate limit), the file from raw.githubusercontent.com.
  * - `updates` (Splito: a private repo): the update server's
  *   `/<app>/releases/latest` and `/<app>/releases/<tag>/RELEASE_NOTES.md`,
- *   which serve the copy each production ship writes.
+ *   which serve the copy each production ship writes, and
+ *   `/<app>/releases/index.json`, the day each version first shipped.
+ *
+ * Drop and Pane use the studio's layout (the site header, the app bar);
+ * Splito's page is its own (`layout: "splito"`): /splito's header, type,
+ * closing band and footer, with the versions on a timeline.
  *
  * A file at a tag never changes, so the page rendered for a tag is cached with
  * no expiry; only the tag lookup is repeated, at most once a minute per
@@ -49,6 +54,9 @@ const SPLITO_STORES = [
  * - `source`: where the tag and notes come from (`github` or `updates`, above).
  * - `stores`: a phone app's store links, which replace the Mac apps' Download.
  * - `noindex`: kept out of search engines (Splito's page, until launch).
+ * - `layout`: `"splito"` renders the page in Splito's own design (public/splito/splito.css) instead of the studio's.
+ * - `storesLive`: whether the store links are live; until launch Splito's tiles say Coming soon and aren't links,
+ *   as on /splito. Launch turns it on with `noindex` off (studio/splito/launch.md).
  */
 export const APPS = {
   drop: { name: "Drop", icon: "/drop/icon.png", iconClass: "mac-icon", source: "github" },
@@ -60,6 +68,8 @@ export const APPS = {
     source: "updates",
     stores: SPLITO_STORES,
     noindex: true,
+    layout: "splito",
+    storesLive: false,
   },
 };
 
@@ -255,8 +265,10 @@ const FOOT = `</main>
  * @param {keyof APPS} slug
  * @param {string} tag the latest release tag, `vX.Y.Z`; its version gets the Latest pill (and a Mac app's download button)
  * @param {{ version: string, lines: string[] }[]} releases newest first, from parseReleaseNotes
+ * @param {Record<string, string>} [days] each version's first production day, `YYYY-MM-DD`, where known
  */
-export function renderReleasesPage(slug, tag, releases) {
+export function renderReleasesPage(slug, tag, releases, days = {}) {
+  if (APPS[slug].layout === "splito") return splitoReleasesPage(tag, releases, days);
   const { name } = APPS[slug];
   const latest = tag.replace(/^v/, "");
   const description = `Every version of ${name}, newest first, with what changed in each.`;
@@ -307,6 +319,11 @@ function heroOnlyPage(slug, body) {
  * releases; Splito's repo is private, so its page says only that and keeps the store links.
  */
 export function renderFallbackPage(slug) {
+  if (APPS[slug].layout === "splito") {
+    return splitoPage(
+      splitoHero("The release notes can’t be loaded right now. Try again in a minute."),
+    );
+  }
   const body =
     APPS[slug].source === "github"
       ? `<p class="sub">The release notes can't be loaded right now. They're also on GitHub.</p>
@@ -319,11 +336,169 @@ ${heroActions(slug)}`;
 /** The page an `updates` app serves before its first production release: one quiet line and the store links. */
 export function renderEmptyPage(slug) {
   const { name } = APPS[slug];
+  if (APPS[slug].layout === "splito") {
+    return splitoPage(
+      `${splitoHero(SPLITO_LEDE)}
+<section class="timeline" aria-label="Versions"><div class="wrap"><div class="rel-col"><div class="line">
+<article class="rel is-soon"><p class="state-line">Release notes appear here once ${name} is out.</p></article>
+</div></div></div></section>
+`,
+    );
+  }
   return heroOnlyPage(
     slug,
     `<p class="sub">Release notes appear here once ${name} is out.</p>
 ${heroActions(slug)}`,
   );
+}
+
+/* Splito's page, in /splito's own design. */
+
+const SPLITO_LEDE = "Every version of Splito, newest first.";
+const SPLITO_MARK = `<svg viewBox="12 12 76 76" aria-hidden="true"><path class="lead" d="M46 12 A34 34 0 0 0 46 80 Z"/><path class="trail" d="M54 20 A34 34 0 0 1 54 88 Z"/></svg>`;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+/** A line that's true on one platform only ends in " (iOS)" or " (Android)" (Splito's RELEASE_NOTES.md). */
+const PLATFORM_SUFFIX = / \((iOS|Android)\)$/;
+
+/** `YYYY-MM-DD` as "28 Nov 2026", or null for anything else. */
+export function formatDay(day) {
+  const match = DAY_PATTERN.exec(day ?? "");
+  const month = match ? MONTHS[Number(match[2]) - 1] : undefined;
+  if (!match || !month) return null;
+  return `${Number(match[3])} ${month} ${match[1]}`;
+}
+
+/** The head and header of a Splito page: /splito's own, its section links pointing back there. */
+function splitoTop() {
+  const description = `Every version of Splito, newest first, with what changed in each.`;
+  const canonical = `${ORIGIN}/splito/releases`;
+  const robots = APPS.splito.noindex ? `\n<meta name="robots" content="${NOINDEX}">` : "";
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Splito release notes</title>
+<meta name="description" content="${description}">${robots}
+<meta property="og:site_name" content="Splito">
+<meta property="og:title" content="Splito release notes">
+<meta property="og:description" content="${description}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${canonical}">
+<meta property="og:image" content="${ORIGIN}/splito/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#6559B3">
+<link rel="canonical" href="${canonical}">
+<link rel="icon" href="/splito/favicon.ico" sizes="any">
+<link rel="icon" href="/splito/favicon-32.png" type="image/png">
+<link rel="apple-touch-icon" href="/splito/apple-touch-icon.png">
+<link rel="preload" href="/fonts/plus-jakarta-sans-v12-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/splito/splito.css">
+${SPECULATION_RULES}
+</head>
+<body>
+
+<a class="skip" href="#content">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/splito" aria-label="Splito home">
+      ${SPLITO_MARK}
+      Splito
+    </a>
+    <nav aria-label="Sections">
+      <a href="/splito#how">How it works</a>
+      <a href="/splito#groups">Groups</a>
+      <a href="/splito#settle">Settle up</a>
+      <a href="/splito#privacy">Privacy</a>
+    </nav>
+    <a class="btn btn-primary" href="#get">Get the app</a>
+  </div>
+</header>
+
+<main id="content">
+`;
+}
+
+/** The title block: the back link, "Release notes." and one line under it. */
+function splitoHero(lede) {
+  return `<section class="rel-hero" aria-labelledby="title">
+<div class="wrap"><div class="rel-col">
+<a class="back" href="/splito" aria-label="Back to Splito"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Splito</a>
+<h1 id="title">Release <em>notes.</em></h1>
+<p class="lede">${escapeHtml(lede)}</p>
+</div></div>
+</section>
+`;
+}
+
+/** The store tiles: links once the stores are live, else Coming soon and not links, as on /splito. */
+function splitoStores() {
+  const [appStore, play] = APPS.splito.stores;
+  const tiles = APPS.splito.storesLive
+    ? `<a class="store" href="${appStore.href}"><small>Download on the</small><b>App Store</b></a>
+<a class="store" href="${play.href}"><small>Get it on</small><b>Google Play</b></a>`
+    : `<span class="store" aria-label="App Store, coming soon"><small>Coming soon to the</small><b>App Store</b></span>
+<span class="store" aria-label="Google Play, coming soon"><small>Coming soon on</small><b>Google Play</b></span>`;
+  return `<div class="stores">
+${tiles}
+</div>`;
+}
+
+/** A whole Splito page around `main`: /splito's header, then `main`, its closing band and its footer. */
+function splitoPage(main) {
+  return `${splitoTop()}${main}<section id="get" class="band" aria-labelledby="get-title">
+<div class="wrap">
+<svg class="mark-lg" viewBox="12 12 76 76" aria-hidden="true"><path class="lead" d="M46 12 A34 34 0 0 0 46 80 Z"/><path class="trail" d="M54 20 A34 34 0 0 1 54 88 Z"/></svg>
+<h2 id="get-title">Start the <em>tab.</em></h2>
+<p>Free to use. No ads between you and your friends.</p>
+${splitoStores()}
+</div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand">${SPLITO_MARK}Splito</span>
+    <span>A <a href="/">Nidus Labs</a> app · <a href="/splito/privacy">Privacy</a> · <a href="/splito/terms">Terms</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
+`;
+}
+
+/** One line of notes; a one-platform line loses its " (iOS)" or " (Android)" and gets a grey "iOS only" chip. */
+function splitoLine(line) {
+  const platform = PLATFORM_SUFFIX.exec(line);
+  const text = platform ? line.slice(0, platform.index) : line;
+  const chip = platform ? `<span class="chip">${platform[1]} only</span>` : "";
+  return `<li>${escapeHtml(text)}${chip}</li>`;
+}
+
+/** Splito's releases page: the versions on a timeline, the newest dot filled, each with its date when known. */
+function splitoReleasesPage(tag, releases, days) {
+  const latest = tag.replace(/^v/, "");
+  const items = releases
+    .map(({ version, lines }) => {
+      const id = escapeHtml(`v${version.replaceAll(".", "-")}`);
+      const isLatest = version === latest;
+      const shown = Object.hasOwn(days, version) ? formatDay(days[version]) : null;
+      const date = shown
+        ? `<time class="date" datetime="${escapeHtml(days[version])}">${shown}</time>`
+        : "";
+      const pill = isLatest ? `<span class="chip latest">Latest</span>` : "";
+      return `<article class="rel${isLatest ? " is-latest" : ""}" aria-labelledby="${id}">
+<div class="head"><h2 id="${id}">${escapeHtml(version)}</h2>${date}${pill}</div>
+<ul class="notes" role="list">${lines.map(splitoLine).join("")}</ul>
+</article>
+`;
+    })
+    .join("");
+  return splitoPage(`${splitoHero(SPLITO_LEDE)}<section class="timeline" aria-label="Versions"><div class="wrap"><div class="rel-col"><div class="line">
+${items}</div></div></div></section>
+`);
 }
 
 /** Cache API keys. They live on the site's own origin but are never served directly. */
@@ -405,6 +580,45 @@ async function releaseNotesAt(slug, tag, { fetch, updatesOrigin }) {
   }
 }
 
+/**
+ * The day each version first shipped, from an `updates` app's `/<app>/releases/index.json`. `complete` is false
+ * when the index couldn't be read (an outage or an odd answer), so the page rendered without dates isn't kept for
+ * good; a 404 (no index yet) is complete and empty. A Mac app has no dates.
+ *
+ * @returns {Promise<{ days: Record<string, string>, complete: boolean }>}
+ */
+async function releaseDays(slug, { fetch, updatesOrigin }) {
+  if (APPS[slug].source !== "updates") return { days: {}, complete: true };
+  try {
+    const response = await fetch(`${updatesOrigin}/${slug}/releases/index.json`, {
+      headers: { "User-Agent": "niduslabs.dev" },
+      signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS),
+    });
+    if (response.status === 404) return { days: {}, complete: true };
+    if (!response.ok) return { days: {}, complete: false };
+    const value = await response.json();
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+      return { days: {}, complete: false };
+    }
+    const days = Object.fromEntries(
+      Object.entries(value).filter(([, day]) => typeof day === "string" && formatDay(day)),
+    );
+    return { days, complete: true };
+  } catch {
+    return { days: {}, complete: false };
+  }
+}
+
+/** A rendered page kept for a minute only: it lacks the dates, so the next render after that tries again. */
+function briefly(html) {
+  return new Response(html, {
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": `max-age=${TAG_TTL_SECONDS}`,
+    },
+  });
+}
+
 function forever(html) {
   return new Response(html, {
     headers: {
@@ -457,12 +671,15 @@ async function freshHtml(slug, build, deps) {
       deps.waitUntil(deps.cache.put(known, forever(tag)));
       return cached;
     }
-    const markdown = await releaseNotesAt(slug, tag, deps);
+    const [markdown, { days, complete }] = await Promise.all([
+      releaseNotesAt(slug, tag, deps),
+      releaseDays(slug, deps),
+    ]);
     if (markdown !== null) {
-      const html = renderReleasesPage(slug, tag, parseReleaseNotes(markdown));
+      const html = renderReleasesPage(slug, tag, parseReleaseNotes(markdown), days);
       deps.waitUntil(
         Promise.all([
-          deps.cache.put(cacheKey(slug, "page", build, tag), forever(html)),
+          deps.cache.put(cacheKey(slug, "page", build, tag), (complete ? forever : briefly)(html)),
           deps.cache.put(cacheKey(slug, "last"), forever(html)),
         ]).then(() => deps.cache.put(known, forever(tag))),
       );
