@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'sha256-847EZdFsX2cco7+bqj5pOFUdrNS1p98vdmlYxGOZNig='; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), microphone=(), geolocation=()
@@ -7,7 +7,11 @@
 # The Splito page keeps its styles inline.
 /splito
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'sha256-847EZdFsX2cco7+bqj5pOFUdrNS1p98vdmlYxGOZNig='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+# Self-hosted fonts (AGENTS.md, Fonts). A changed font gets a new file name, so a file never changes.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
 
 # The legal pages' Markdown, which the Splito app reads and shows natively.
 /splito/privacy.md

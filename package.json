@@ -1,6 +1,7 @@
 {
   "name": "niduslabs-website",
   "private": true,
+  "type": "module",
   "scripts": {
     "build": "node scripts/build-legal.mjs",
     "dev": "pnpm build && wrangler dev",

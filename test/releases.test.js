@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import {
   SECURITY_HEADERS,
+  SPECULATION_RULES,
   escapeHtml,
   parseReleaseNotes,
   renderEmptyPage,
@@ -124,22 +126,81 @@ describe("renderReleasesPage", () => {
     );
   });
 
-  it("has no inline styles or scripts", () => {
+  it("has no inline styles, and no scripts but the speculation rules", () => {
     for (const page of [html, renderFallbackPage("drop")]) {
-      assert.ok(!/<script|<style|\sstyle=/i.test(page));
+      assert.equal(page.split(SPECULATION_RULES).length, 2);
+      assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(page)));
     }
+  });
+
+  it("uses the self-hosted fonts, preloading the body font", () => {
+    assert.ok(
+      html.includes(
+        '<link rel="preload" href="/fonts/manrope-v23-latin.woff2" as="font" type="font/woff2" crossorigin>',
+      ),
+    );
+    assert.ok(!/fonts\.googleapis|fonts\.gstatic/.test(html));
   });
 });
 
 describe("SECURITY_HEADERS", () => {
+  const headers = readFileSync(new URL("../public/_headers", import.meta.url), "utf8");
+
   it("matches the default policy in public/_headers", () => {
-    const headers = readFileSync(new URL("../public/_headers", import.meta.url), "utf8");
     const defaults = headers.split(/\n\S/)[0];
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
       assert.ok(defaults.includes(`  ${name}: ${value}\n`), `${name} differs from public/_headers`);
     }
   });
+
+  it("allows the speculation rules by their hash, fonts and styles only from the site", () => {
+    const json = SPECULATION_RULES.replace(/^<script[^>]*>/, "").replace(/<\/script>$/, "");
+    const hash = `'sha256-${createHash("sha256").update(json).digest("base64")}'`;
+    const policies = [...headers.matchAll(/Content-Security-Policy: (.+)/g)].map((m) => m[1]);
+    assert.equal(policies.length, 2);
+    for (const policy of [SECURITY_HEADERS["Content-Security-Policy"], ...policies]) {
+      assert.ok(policy.includes(`script-src ${hash};`), policy);
+      assert.ok(policy.includes("font-src 'self';"), policy);
+      assert.ok(/style-src 'self'( 'unsafe-inline')?;/.test(policy), policy);
+      assert.ok(!policy.includes("google"), policy);
+    }
+  });
 });
+
+describe("static pages", () => {
+  const pages = [
+    "index.html",
+    "404.html",
+    "drop/index.html",
+    "pane/index.html",
+    "splito/index.html",
+  ].map((path) => [path, readFileSync(new URL(`../public/${path}`, import.meta.url), "utf8")]);
+
+  it("carry the speculation rules exactly, so the policy's hash matches", () => {
+    for (const [path, html] of pages) {
+      assert.equal(html.split(SPECULATION_RULES).length, 2, path);
+    }
+    const legal = readFileSync(new URL("../scripts/build-legal.mjs", import.meta.url), "utf8");
+    assert.ok(legal.includes("${SPECULATION_RULES}\n</head>"));
+  });
+
+  it("load fonts from /fonts/ only, preloading one", () => {
+    for (const [path, html] of pages) {
+      assert.ok(!/fonts\.googleapis|fonts\.gstatic/.test(html), path);
+      assert.equal((html.match(/rel="preload" href="\/fonts\//g) ?? []).length, 1, path);
+    }
+  });
+});
+
+/** A page without its speculation rules, for checks that it has no other script. */
+function withoutRules(page) {
+  return page.replace(SPECULATION_RULES, "");
+}
+
+/** Hands `waitUntil` work to a test, which drains it, including work queued by work already running. */
+async function drain(pending) {
+  while (pending.length) await pending.shift();
+}
 
 /** A Cache API stand-in that honours max-age against a fake clock. */
 function fakeCache(clock) {
@@ -190,7 +251,7 @@ describe("serveReleases", () => {
   function location(github) {
     const clock = { now: 0 };
     const cache = fakeCache(clock);
-    const state = { github };
+    const state = { github, cache };
     const serve = async (method = "GET") => {
       const pending = [];
       const response = await serveReleases("drop", {
@@ -200,7 +261,7 @@ describe("serveReleases", () => {
         cache,
         waitUntil: (p) => pending.push(p),
       });
-      await Promise.all(pending);
+      await drain(pending);
       return response;
     };
     return { clock, state, serve };
@@ -250,9 +311,65 @@ describe("serveReleases", () => {
     assert.ok(!(await (await serve()).text()).includes("1.0.6"));
 
     clock.now += 31_000;
+    assert.ok(
+      !(await (await serve()).text()).includes("1.0.6"),
+      "the request that finds the new tag still gets the page it already had",
+    );
     const html = await (await serve()).text();
     assert.ok(html.includes('1.0.6 <span class="pill">Latest</span>'));
     assert.ok(html.includes("Download 1.0.6"));
+  });
+
+  it("answers from the known tag's page without waiting for GitHub", async () => {
+    const files = { "v1.0.5": v105 };
+    const { clock, state, serve } = location(fakeGitHub({ tag: "v1.0.5", files }));
+    const html = await (await serve()).text();
+    let release;
+    const slow = fakeGitHub({ tag: "v1.0.5", files });
+    state.github = {
+      fetch: async (url, init) => {
+        await new Promise((resolve) => (release = resolve));
+        return slow.fetch(url, init);
+      },
+    };
+    clock.now += 61_000;
+    const pending = [];
+    const response = await serveReleases("drop", {
+      method: "GET",
+      build: "b1",
+      fetch: (url, init) => state.github.fetch(url, init),
+      cache: state.cache,
+      waitUntil: (p) => pending.push(p),
+    });
+    assert.equal(await response.text(), html, "answered while GitHub hasn't replied");
+    assert.equal(typeof release, "function", "the tag lookup started after the response");
+    release();
+    await drain(pending);
+    assert.deepEqual(slow.calls, ["HEAD https://github.com/niduslabs-dev/drop/releases/latest"]);
+  });
+
+  it("waits for the source after a deploy, which renders the page afresh", async () => {
+    const github = fakeGitHub({ tag: "v1.0.5", files: { "v1.0.5": v105 } });
+    const { state } = location(github);
+    const serveBuild = async (build) => {
+      const pending = [];
+      const response = await serveReleases("drop", {
+        method: "GET",
+        build,
+        fetch: (url, init) => state.github.fetch(url, init),
+        cache: state.cache,
+        waitUntil: (p) => pending.push(p),
+      });
+      await drain(pending);
+      return response;
+    };
+    await serveBuild("b1");
+    await serveBuild("b2");
+    assert.equal(
+      github.calls.filter((call) => call.includes("RELEASE_NOTES.md")).length,
+      2,
+      "the new build fetches the notes again",
+    );
   });
 
   it("serves the last page rendered when GitHub is unreachable", async () => {
@@ -385,7 +502,7 @@ describe("Splito's releases page", () => {
     assert.ok(page.includes("The release notes can't be loaded right now. Try again in a minute."));
     assert.ok(page.includes(">App Store</a>"));
     assert.ok(!page.includes("github.com"));
-    assert.ok(!/<script|<style|\sstyle=/i.test(page + html));
+    assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(page) + withoutRules(html)));
   });
 
   /** One Worker location for Splito, as for Drop above. */
@@ -403,7 +520,7 @@ describe("Splito's releases page", () => {
         cache,
         waitUntil: (p) => pending.push(p),
       });
-      await Promise.all(pending);
+      await drain(pending);
       return response;
     };
     return { clock, state, serve };
@@ -448,7 +565,7 @@ describe("Splito's releases page", () => {
     assert.ok(page.includes(">App Store</a>") && page.includes(">Google Play</a>"));
     assert.ok(!page.includes("can't be loaded"));
     assert.ok(!page.includes("github.com"));
-    assert.ok(!/<script|<style|\sstyle=/i.test(page));
+    assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(page)));
   });
 
   it("serves the empty page before the first production release, checked once a minute", async () => {
@@ -474,6 +591,7 @@ describe("Splito's releases page", () => {
     await serve();
     state.updates = fakeUpdates({ tag: "v0.13.4", files: { "v0.13.4": notes } });
     clock.now += 61_000;
+    assert.equal(await (await serve()).text(), renderEmptyPage("splito"));
     assert.ok((await (await serve()).text()).includes('0.13.4 <span class="pill">Latest</span>'));
   });
 

@@ -14,8 +14,11 @@
  *
  * A file at a tag never changes, so the page rendered for a tag is cached with
  * no expiry; only the tag lookup is repeated, at most once a minute per
- * Cloudflare location. The notes are untrusted input: every piece of text is
- * escaped.
+ * Cloudflare location. That lookup never holds up a visitor once a page exists:
+ * the page for the last known tag is answered at once and the lookup runs after
+ * the response (stale-while-revalidate), so a new release shows on the request
+ * after the one that finds it. The notes are untrusted input: every piece of
+ * text is escaped.
  *
  * When the source can't be reached, the last page rendered is served, and
  * failing that a short fallback page. Never an error. An `updates` app with no
@@ -74,12 +77,23 @@ const NOINDEX = "noindex";
 const NO_RELEASE = "none";
 
 /**
+ * Prerenders a same-origin page when a visitor hovers or presses a link to it (Chromium only; Safari and
+ * Firefox ignore it). Leaves out the Markdown the Splito app reads, `download` links, and every other origin
+ * and scheme (store links, DMGs, mailto), which `/*` never matches. Every page carries this exact block: the
+ * Content-Security-Policy allows it by its hash, and a test checks each page and the policies against it.
+ */
+export const SPECULATION_RULES = `<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.md"}},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>`;
+
+/** The body font, preloaded so text paints in it straight away. Its `@font-face` is in public/styles.css. */
+const FONT_PRELOAD = `<link rel="preload" href="/fonts/manrope-v23-latin.woff2" as="font" type="font/woff2" crossorigin>`;
+
+/**
  * Must match the default `/*` policy in public/_headers (a test checks):
  * `_headers` applies only to static assets, never to the Worker's own responses.
  */
 export const SECURITY_HEADERS = {
   "Content-Security-Policy":
-    "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "default-src 'self'; script-src 'sha256-847EZdFsX2cco7+bqj5pOFUdrNS1p98vdmlYxGOZNig='; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "X-Content-Type-Options": "nosniff",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
@@ -161,12 +175,11 @@ function head(slug, { title, description, canonical }) {
 <link rel="canonical" href="${canonical}">
 <link rel="icon" href="/${slug}/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/${slug}/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+${FONT_PRELOAD}
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/product.css">
 <link rel="stylesheet" href="/releases.css">
+${SPECULATION_RULES}
 </head>
 <body>
 `;
@@ -414,33 +427,64 @@ function page(slug, body, status, cacheControl, method) {
 }
 
 /**
- * Renders the HTML for an app's releases page: from the per-tag cache, else
- * from the app's source, else the last page rendered. The empty page when the
- * source has no release yet; null when it can't be reached and nothing is cached.
+ * The page for one tag, or for NO_RELEASE, as long as it's already rendered for this build; else null.
+ * Never fetches.
+ */
+async function renderedPage(slug, build, tag, { cache }) {
+  if (tag === NO_RELEASE) return renderEmptyPage(slug);
+  const hit = await cache.match(cacheKey(slug, "page", build, tag));
+  return hit ? hit.text() : null;
+}
+
+/**
+ * Renders the HTML for an app's releases page from its source: the tag (cached for a minute), then the
+ * per-tag page or the notes at that tag, else the last page rendered. The empty page when the source has no
+ * release yet; null when it can't be reached and nothing is cached. Whatever it renders becomes the
+ * "known" tag, which `releasesHtml` answers from without waiting on the source.
  *
  * @param {string} build identifies the deployed Worker version, so a deploy that changes the markup renders afresh
  */
-async function releasesHtml(slug, build, deps) {
+async function freshHtml(slug, build, deps) {
   const tag = await latestTag(slug, deps);
-  if (tag === NO_RELEASE) return renderEmptyPage(slug);
+  const known = cacheKey(slug, "known-tag");
+  if (tag === NO_RELEASE) {
+    deps.waitUntil(deps.cache.put(known, forever(NO_RELEASE)));
+    return renderEmptyPage(slug);
+  }
   if (tag) {
-    const key = cacheKey(slug, "page", build, tag);
-    const hit = await deps.cache.match(key);
-    if (hit) return hit.text();
+    const cached = await renderedPage(slug, build, tag, deps);
+    if (cached !== null) {
+      deps.waitUntil(deps.cache.put(known, forever(tag)));
+      return cached;
+    }
     const markdown = await releaseNotesAt(slug, tag, deps);
     if (markdown !== null) {
       const html = renderReleasesPage(slug, tag, parseReleaseNotes(markdown));
       deps.waitUntil(
         Promise.all([
-          deps.cache.put(key, forever(html)),
+          deps.cache.put(cacheKey(slug, "page", build, tag), forever(html)),
           deps.cache.put(cacheKey(slug, "last"), forever(html)),
-        ]),
+        ]).then(() => deps.cache.put(known, forever(tag))),
       );
       return html;
     }
   }
   const last = await deps.cache.match(cacheKey(slug, "last"));
   return last ? last.text() : null;
+}
+
+/**
+ * The HTML for an app's releases page, stale-while-revalidate: when the page for the last known tag is
+ * rendered for this build, it's answered at once and `freshHtml` runs after the response, so the visitor
+ * never waits on the source; a new release then shows from the next request. With no such page (a first
+ * visit, or a new deploy), it waits for `freshHtml` as before.
+ */
+async function releasesHtml(slug, build, deps) {
+  const known = await deps.cache.match(cacheKey(slug, "known-tag"));
+  const stale = known ? await renderedPage(slug, build, await known.text(), deps) : null;
+  if (stale === null) return freshHtml(slug, build, deps);
+  deps.waitUntil(freshHtml(slug, build, deps).catch(() => null));
+  return stale;
 }
 
 /**
