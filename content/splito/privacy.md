@@ -1,6 +1,6 @@
 # Splito privacy policy
 
-Last updated 3 December 2026
+Last updated 4 December 2026
 
 Splito helps you keep track of shared expenses with friends and groups. It's made by Nidus Labs, the studio of Jatin, an independent developer in India. This policy explains what Splito collects, why, who it's shared with, and what you can do about it. Questions go to [support@niduslabs.dev](mailto:support@niduslabs.dev).
 
@@ -10,24 +10,25 @@ The short version: Splito collects only what it needs to split expenses with the
 
 | What | Why |
 | --- | --- |
-| **Your sign-in account**: your name, email address and account ID from Google or Apple | To create your account and sign you in. Splito never sees your Google or Apple password. |
+| **Your sign-in account**: your name, email address (with Apple, this can be a private relay address) and account ID from Google or Apple | To create your account and sign you in. Splito never sees your Google or Apple password. |
 | **An Apple sign-in token**, if you sign in with Apple | So Splito can revoke its access to your Apple ID when you delete your account or remove Apple as a sign-in method. It's deleted, and revoked with Apple, when you do. |
 | **Passkeys**: the public half of each passkey you add, its name and when it was last used | To sign you in with Face ID, Touch ID or your device's lock. The private key never leaves your device. |
 | **What you record**: groups, expenses, amounts, notes, categories, payments, and the edit history of each | This is the app. It's shared with the people in each expense, payment or group. |
 | **Bill items**: the items and charges of a bill you scan, pick or paste (names and amounts), once you save them | To split a bill by what each person had. They're shared with the people on the bill, like the rest of an expense. |
-| **Your UPI ID**, if you add one | So friends who owe you can pay you from their UPI app. |
+| **Your UPI ID**, if you add one | So people you share with can pay you in their own UPI app. Splito only shows the ID. It never starts, sees or handles a payment. |
 | **Sessions**: your device's name and platform, and when it was last used | So you can see where you're signed in and sign out a device. |
 | **A push token** for each device, if you allow notifications | To tell you when someone adds an expense or a payment. |
-| **Crash and error reports**: what went wrong, your device model and OS, and your Splito account ID | To find and fix bugs. What you've recorded, email addresses, phone numbers and sign-in tokens are removed before a report leaves your device or our server. |
-| **Your IP address** | To limit abuse (such as too many sign-in attempts). It appears in server logs, which are kept for a few days. |
+| **Reminders**: who sent a reminder to whom, and when | To limit reminders to one a day per friend. Deleted after 48 hours. |
+| **Crash, error and performance reports**: what went wrong or was slow, your device model and OS, and your Splito account ID | To find and fix bugs. Splito strips what you've recorded, email addresses and sign-in tokens before a report is sent, though an error message can occasionally still contain a name or a description. Performance timings come from about 1 in 10 sessions. |
+| **Your IP address and request details**: the page or action, your app version and your network provider | To keep Splito running and limit abuse, such as too many sign-in attempts. They're in server logs, kept for 7 days. |
 
 ## Phone numbers and contacts
 
-Splito doesn't ask for, store, match or verify phone numbers, and doesn't read your contacts. Earlier versions asked for your number and for the numbers of friends you added; those were all deleted on 3 December 2026.
+Splito doesn't ask for, store, match or verify phone numbers, and doesn't read your contacts. Earlier versions asked for your number and for the numbers of friends you added; those were deleted on 3 December 2026, and the last backup copies expire by 18 December 2026.
 
 ## Scanning a bill
 
-Splito reads a bill you scan, or a screenshot you pick or share to it, on your phone. The photo never leaves your phone and isn't kept anywhere, by Splito or anyone else. Only the text read from it is sent to Splito's server, which uses Cloudflare's AI service (Workers AI) to find the items and sends them back. That text is processed and not retained: it isn't stored or logged, and nothing is saved until you check the items and tap Save. No image of a bill is stored or sent anywhere. Splito keeps only the time of each read, to limit how many a day one person can do.
+Splito reads a bill you scan, or a screenshot you pick or share to it, on your phone. The photo never leaves your phone and isn't kept anywhere, by Splito or anyone else. Only the text read from it is sent to Splito's server, which uses Cloudflare's AI service (Workers AI) to find the items and sends them back. That text is processed and not retained: it isn't stored or logged, and nothing is saved until you check the items and tap Save. No image of a bill is stored or sent anywhere. Splito keeps only who did each read and when, for 48 hours, to limit how many a day one person can do.
 
 ## How people connect
 
@@ -37,6 +38,8 @@ Nobody can find you in Splito: there's no search by name, email or phone number.
 - **Friend links.** Anyone who opens your friend link can become your friend after a short confirm. You see everyone who joined through it, and you can block any of them or reset the link so it stops working.
 - **Group links.** Anyone who opens a group's link can join the group and see its expenses. If the group has people added by name only, the joiner can say which one they are, and the group sees it.
 
+A link shows a preview in the app you share it in. For an invite link that's your name, the name you gave them and how many expenses and groups are under it. For a friend link it's your name, and for a group link the group's name. The chat app and anyone the link is forwarded to can see that preview, so share links only with the people they're for.
+
 When you tap a button on an invite page to get the app, the page copies the invite link to your clipboard. If you then install Splito, the app reads that invite once: on Android from Google Play's install referrer, on iPhone from your clipboard only when you tap Paste. It's used only to open that invite.
 
 ## Information about people who haven't joined
@@ -45,32 +48,34 @@ You can add a friend by name before they use Splito. Only that name is stored, p
 
 ## Who can see your information
 
-- **People you share with.** The people in an expense, payment or group see your name, your part in it, and its notes and history. Your friends see your UPI ID if you've added one.
-- **The Nidus Labs team.** To help you with support and keep Splito running, the Nidus Labs team can look up your account details. Only staff can do this, and every lookup in our support tools is logged.
+- **People you share with.** The people in an expense, payment or group see your name, your part in it, and its notes and history. Your friends and the people in your groups see your UPI ID if you've added one, including anyone who joins a group through its link.
+- **Nidus Labs.** To answer support requests and keep Splito running, the developer can look up your account and what you've recorded. Every lookup in the support tools is logged.
 - **Nobody else.** Splito has no public profiles and no search for strangers.
 
 ## Services Splito relies on
 
 Splito uses these companies to run. Each handles data only to provide its service:
 
-- **Cloudflare**: runs Splito's server and keeps its short-lived logs, and reads the text of a bill you scan or paste to find its items (Workers AI). It doesn't keep that text or train on it.
+- **Cloudflare**: runs Splito's server, keeps its logs for 7 days and its encrypted backups for 14 days, and reads the text of a bill you scan or paste to find its items (Workers AI). It doesn't keep that text or train on it.
 - **Google ML Kit** (Android): reads bills on your phone. The photo stays on your phone; ML Kit sends Google anonymous usage statistics. On iPhone, Apple's on-device text recognition (Vision) is used.
-- **PlanetScale**: hosts Splito's database, in Mumbai.
-- **Google and Apple**: sign-in, and delivering notifications to your device.
-- **Expo**: passes notifications on to Google and Apple.
+- **PlanetScale**: hosts Splito's database, in Mumbai, and keeps its own backups of it for 2 days.
+- **Google and Apple**: sign-in.
+- **Expo, Apple and Google**: deliver notifications. A notification's text (who added what, the description and the amount) passes through Expo and then Apple's or Google's push service to reach your device. When one person makes many changes at once, Splito holds the rest of their notifications on Cloudflare for up to an hour and then sends one summary.
 - **Sentry**: receives the scrubbed crash and error reports, kept for 30 days.
 
 Some of these are outside India, so your data may be processed in other countries. Splito is never shared with advertisers or data brokers.
 
 ## How long it's kept
 
-Your account and what you record are kept while you use Splito. Signed-out sessions, expired sign-in challenges and old rate-limit records are deleted automatically. Server logs last a few days and crash reports 30 days.
+Your account and what you record are kept while you use Splito. Signed-out sessions are deleted after 30 days, sign-in challenges an hour after they expire, and bill-read and reminder records after 48 hours. Server logs last 7 days, crash reports 30 days and backups 14 days.
+
+Encrypted backups of the database are kept for 14 days so Splito can recover from a failure. Something you delete stays in those backups until they expire, and is never restored from them except to recover the whole service.
 
 ## Deleting your account
 
 You can delete your account in the app, under Account › Delete account, or by emailing [support@niduslabs.dev](mailto:support@niduslabs.dev) from the address you sign in with ([how to delete your account](/splito/delete-account)). You need to be settled up with everyone first, so nobody is left with a balance that can't be settled.
 
-Deleting removes your account, your email address, sign-in methods (revoking Splito's access to your Apple ID if you used Apple), passkeys, UPI ID, sessions and devices, personal expenses, friends list and blocks, and your place in every group. Expenses and payments you shared with others stay in their records under the name you had (or the name a friend saved for you), with no link to an account, email address or phone number. Signing up again starts a new account with no history.
+Deleting removes your account, your email address, sign-in methods (revoking Splito's access to your Apple ID if you used Apple), passkeys, UPI ID, sessions and devices, expenses and payments nobody else could see (ones with only you, or only you and people you added by name), friends list and blocks, and your place in every group. It's removed from the live service straight away, and from backups within 14 days. Expenses and payments you shared with others stay in their records under the name you had (or the name a friend saved for you), with no link to an account, email address or phone number. Signing up again starts a new account with no history.
 
 ## Your choices and rights
 
@@ -81,13 +86,15 @@ Deleting removes your account, your email address, sign-in methods (revoking Spl
 
 Depending on where you live (for example under India's Digital Personal Data Protection Act or the EU's GDPR) you may have further rights. Email [support@niduslabs.dev](mailto:support@niduslabs.dev) and you'll get a reply within 30 days.
 
+Questions or complaints about your data go to Jatin, at [support@niduslabs.dev](mailto:support@niduslabs.dev). If you're not happy with the answer, you can complain to the Data Protection Board of India, or to the data protection authority where you live.
+
 ## Security
 
 All connections use HTTPS. Sign-in uses Google, Apple and passkeys, so Splito stores no passwords, and session tokens are stored only as hashes.
 
 ## Children
 
-Splito isn't meant for children under 13, and doesn't knowingly collect their information.
+Splito is for adults. It isn't meant for anyone under 18 and doesn't knowingly collect their information. If you think a child is using it, email [support@niduslabs.dev](mailto:support@niduslabs.dev) and the account will be deleted.
 
 ## Changes
 

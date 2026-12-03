@@ -2,8 +2,8 @@
 <p class="updated">Splito: Split &amp; Track Expenses, by Nidus Labs</p>
 
 <h2>In the app</h2>
-<p>Open Splito and go to Account › Delete account. You'll see what's deleted and what's kept, and you confirm by holding the button. It happens straight away.</p>
-<p>You need to be settled up with everyone first: every friend on Splito, in every group and every currency. If anything is still open, the app lists it, and tapping a balance takes you to the person or group to settle it. People you added by name only don't count. They're deleted with you, except in groups, where they stay so the group still adds up.</p>
+<p>Open Splito and go to Account › Delete account. You'll see what's deleted and what's kept, and you confirm by holding the button. Your data is deleted from the live service straight away, and from backups within 14 days.</p>
+<p>You need to be settled up with everyone first: every friend on Splito, in every group and every currency. If anything is still open, the app lists it, and tapping a balance takes you to the person or group to settle it. People you added by name only don't count. They're deleted with you, unless an expense you shared with someone else still names them.</p>
 
 <h2>By email</h2>
 <p>If you can't use the app, email <a href="mailto:support@niduslabs.dev?subject=Delete%20my%20Splito%20account">support@niduslabs.dev</a> from the email address you sign in to Splito with, with the subject “Delete my Splito account”. If you can't use that address, say which one you signed in with and you'll be asked to confirm it. You'll still need to be settled up with everyone; you'll be told what's open if you aren't. Your account is deleted within 30 days, and you'll get an email when it's done.</p>
@@ -14,15 +14,17 @@
 <li>Your Google and Apple sign-ins, and your passkeys; if you signed in with Apple, Splito's access to your Apple ID is revoked too</li>
 <li>Your UPI ID</li>
 <li>Your signed-in devices, sessions and notification tokens</li>
-<li>Your personal expenses, which only you could see, and the people you added by name only, outside groups</li>
+<li>Expenses and payments nobody else could see: ones with only you, or only you and people you added by name. Those people go too, unless a shared expense still names them</li>
 <li>Your friends list, blocks, notification settings and activity</li>
 <li>Your place in every group</li>
 </ul>
 
 <h2>What's kept, and why</h2>
 <p>Expenses and payments you shared with other people stay in their records, because they're part of their history too. You were settled up, so no balance is left. They show you by the name you had (or the name a friend saved for you), with no link to an account, email address or phone number. Their amounts can't be changed or deleted any more.</p>
+<p>Other people keep what's theirs: the name they saved for you, and their Activity and History that mention you.</p>
 <p>If you sign up again later, even with the same Google or Apple account, you start a new account with no history. It's never joined to the old one.</p>
-<p>Server logs are deleted after a few days and crash reports after 30 days. Neither is kept longer because of your account.</p>
+<p>Encrypted backups of the database are kept for 14 days so Splito can recover from a failure. What you delete stays in those backups until they expire, and is never restored from them except to recover the whole service.</p>
+<p>Server logs are deleted after 7 days and crash reports after 30 days. Neither is kept longer because of your account.</p>
 
 <h2>Removing just some data</h2>
 <p>You don't have to delete your account to remove things. In Splito you can edit your details under Account, and delete any expense or payment you're part of. To remove anything else, or to ask for a copy of your data, email <a href="mailto:support@niduslabs.dev">support@niduslabs.dev</a>.</p>
