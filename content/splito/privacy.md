@@ -22,17 +22,13 @@ The short version: Splito collects only what it needs to split expenses with the
 | **Crash, error and performance reports**: what went wrong or was slow, your device model and OS, and your Splito account ID | To find and fix bugs. Splito strips what you've recorded, email addresses and sign-in tokens before a report is sent, though an error message can occasionally still contain a name or a description. Performance timings come from about 1 in 10 sessions. |
 | **Your IP address and request details**: the page or action, your app version and your network provider | To keep Splito running and limit abuse, such as too many sign-in attempts. They're in server logs, kept for 7 days. |
 
-## Phone numbers and contacts
-
-Splito doesn't ask for, store, match or verify phone numbers, and doesn't read your contacts. Earlier versions asked for your number and for the numbers of friends you added; those were deleted on 3 December 2026, and the last backup copies expire by 18 December 2026.
-
 ## Scanning a bill
 
 Splito reads a bill you scan, or a screenshot you pick or share to it, on your phone. The photo never leaves your phone and isn't kept anywhere, by Splito or anyone else. Only the text read from it is sent to Splito's server, which uses Cloudflare's AI service (Workers AI) to find the items and sends them back. That text is processed and not retained: it isn't stored or logged, and nothing is saved until you check the items and tap Save. No image of a bill is stored or sent anywhere. Splito keeps only who did each read and when, for 48 hours, to limit how many a day one person can do.
 
 ## How people connect
 
-Nobody can find you in Splito: there's no search by name, email or phone number. People connect only through links someone chose to share:
+Nobody can find you in Splito: there's no search by name or email, and Splito doesn't ask for phone numbers or read your contacts. People connect only through links someone chose to share:
 
 - **Invite links.** Someone who isn't on Splito is just a name, private to whoever added them. They can be sent an invite link for that name. Anyone who opens it sees who sent it, the name they were given, and how many expenses and groups are under it; once signed in, they also see the balances. If they accept, those entries join their account. The link works once and for 30 days, and the sender sees which account used it.
 - **Friend links.** Anyone who opens your friend link can become your friend after a short confirm. You see everyone who joined through it, and you can block any of them or reset the link so it stops working.
@@ -75,7 +71,7 @@ Encrypted backups of the database are kept for 14 days so Splito can recover fro
 
 You can delete your account in the app, under Account › Delete account, or by emailing [support@niduslabs.dev](mailto:support@niduslabs.dev) from the address you sign in with ([how to delete your account](/splito/delete-account)). You need to be settled up with everyone first, so nobody is left with a balance that can't be settled.
 
-Deleting removes your account, your email address, sign-in methods (revoking Splito's access to your Apple ID if you used Apple), passkeys, UPI ID, sessions and devices, expenses and payments nobody else could see (ones with only you, or only you and people you added by name), friends list and blocks, and your place in every group. It's removed from the live service straight away, and from backups within 14 days. Expenses and payments you shared with others stay in their records under the name you had (or the name a friend saved for you), with no link to an account, email address or phone number. Signing up again starts a new account with no history.
+Deleting removes your account, your email address, sign-in methods (revoking Splito's access to your Apple ID if you used Apple), passkeys, UPI ID, sessions and devices, expenses and payments nobody else could see (ones with only you, or only you and people you added by name), friends list and blocks, and your place in every group. It's removed from the live service straight away, and from backups within 14 days. Expenses and payments you shared with others stay in their records under the name you had (or the name a friend saved for you), with no link to an account or email address. Signing up again starts a new account with no history.
 
 ## Your choices and rights
 
