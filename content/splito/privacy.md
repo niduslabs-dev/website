@@ -23,7 +23,7 @@ The short version: Splito collects only what it needs to split expenses with the
 
 ## Phone numbers and contacts
 
-Splito doesn't ask for, store, match or verify phone numbers, and doesn't read your contacts. Earlier versions asked for your number and for the numbers of friends you added. Numbers given then are kept, unused, until 10 December 2026, and then deleted. If you delete your account before then, your number is deleted at once.
+Splito doesn't ask for, store, match or verify phone numbers, and doesn't read your contacts. Earlier versions asked for your number and for the numbers of friends you added; those were all deleted on 3 December 2026.
 
 ## Scanning a bill
 
@@ -70,7 +70,7 @@ Your account and what you record are kept while you use Splito. Signed-out sessi
 
 You can delete your account in the app, under Account › Delete account, or by emailing [support@niduslabs.dev](mailto:support@niduslabs.dev) from the address you sign in with ([how to delete your account](/splito/delete-account)). You need to be settled up with everyone first, so nobody is left with a balance that can't be settled.
 
-Deleting removes your account, your email address, any phone number an earlier version stored, sign-in methods (revoking Splito's access to your Apple ID if you used Apple), passkeys, UPI ID, sessions and devices, personal expenses, friends list and blocks, and your place in every group. Expenses and payments you shared with others stay in their records under the name you had (or the name a friend saved for you), with no link to an account, email address or phone number. Signing up again starts a new account with no history.
+Deleting removes your account, your email address, sign-in methods (revoking Splito's access to your Apple ID if you used Apple), passkeys, UPI ID, sessions and devices, personal expenses, friends list and blocks, and your place in every group. Expenses and payments you shared with others stay in their records under the name you had (or the name a friend saved for you), with no link to an account, email address or phone number. Signing up again starts a new account with no history.
 
 ## Your choices and rights
 
