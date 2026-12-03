@@ -1,6 +1,6 @@
 # Splito privacy policy
 
-Last updated 31 October 2026
+Last updated 3 December 2026
 
 Splito helps you keep track of shared expenses with friends and groups. It's made by Nidus Labs, the studio of Jatin, an independent developer in India. This policy explains what Splito collects, why, who it's shared with, and what you can do about it. Questions go to [support@niduslabs.dev](mailto:support@niduslabs.dev).
 
@@ -13,7 +13,6 @@ The short version: Splito collects only what it needs to split expenses with the
 | **Your sign-in account**: your name, email address and account ID from Google or Apple | To create your account and sign you in. Splito never sees your Google or Apple password. |
 | **An Apple sign-in token**, if you sign in with Apple | So Splito can revoke its access to your Apple ID when you delete your account or remove Apple as a sign-in method. It's deleted, and revoked with Apple, when you do. |
 | **Passkeys**: the public half of each passkey you add, its name and when it was last used | To sign you in with Face ID, Touch ID or your device's lock. The private key never leaves your device. |
-| **Your phone number** | So friends who have your number can add you, and so expenses they added before you joined find you. It isn't verified and is never used for marketing. |
 | **What you record**: groups, expenses, amounts, notes, categories, payments, and the edit history of each | This is the app. It's shared with the people in each expense, payment or group. |
 | **Bill items**: the items and charges of a bill you scan, pick or paste (names and amounts), once you save them | To split a bill by what each person had. They're shared with the people on the bill, like the rest of an expense. |
 | **Your UPI ID**, if you add one | So friends who owe you can pay you from their UPI app. |
@@ -22,25 +21,31 @@ The short version: Splito collects only what it needs to split expenses with the
 | **Crash and error reports**: what went wrong, your device model and OS, and your Splito account ID | To find and fix bugs. What you've recorded, email addresses, phone numbers and sign-in tokens are removed before a report leaves your device or our server. |
 | **Your IP address** | To limit abuse (such as too many sign-in attempts). It appears in server logs, which are kept for a few days. |
 
-## Your contacts
+## Phone numbers and contacts
 
-When you add a friend, Splito can show your phone's contacts so you can pick someone. Your contacts are read on your phone and are never uploaded. Only the number and name of the person you choose to add are sent to Splito.
+Splito doesn't ask for, store, match or verify phone numbers, and doesn't read your contacts. Earlier versions asked for your number and for the numbers of friends you added. Numbers given then are kept, unused, until 10 December 2026, and then deleted. If you delete your account before then, your number is deleted at once.
 
 ## Scanning a bill
 
 Splito reads a bill you scan, or a screenshot you pick or share to it, on your phone. The photo never leaves your phone and isn't kept anywhere, by Splito or anyone else. Only the text read from it is sent to Splito's server, which uses Cloudflare's AI service (Workers AI) to find the items and sends them back. That text is processed and not retained: it isn't stored or logged, and nothing is saved until you check the items and tap Save. No image of a bill is stored or sent anywhere. Splito keeps only the time of each read, to limit how many a day one person can do.
 
-## Invite links
+## How people connect
+
+Nobody can find you in Splito: there's no search by name, email or phone number. People connect only through links someone chose to share:
+
+- **Invite links.** Someone who isn't on Splito is just a name, private to whoever added them. They can be sent an invite link for that name. Anyone who opens it sees who sent it, the name they were given, and how many expenses and groups are under it; once signed in, they also see the balances. If they accept, those entries join their account. The link works once and for 30 days, and the sender sees which account used it.
+- **Friend links.** Anyone who opens your friend link can become your friend after a short confirm. You see everyone who joined through it, and you can block any of them or reset the link so it stops working.
+- **Group links.** Anyone who opens a group's link can join the group and see its expenses. If the group has people added by name only, the joiner can say which one they are, and the group sees it.
 
 When you tap a button on an invite page to get the app, the page copies the invite link to your clipboard. If you then install Splito, the app reads that invite once: on Android from Google Play's install referrer, on iPhone from your clipboard only when you tap Paste. It's used only to open that invite.
 
 ## Information about people who haven't joined
 
-You can add a friend by name and phone number before they use Splito. That number and the name you give them are stored so the expenses you share are waiting for them when they join. If someone added you and you'd like that removed, email [support@niduslabs.dev](mailto:support@niduslabs.dev).
+You can add a friend by name before they use Splito. Only that name is stored, private to you and to any group you add them to, so the expenses you share are waiting if they join through your invite. It isn't linked to anyone's account until they accept. If someone added you and you'd like that removed, ask them, or email [support@niduslabs.dev](mailto:support@niduslabs.dev).
 
 ## Who can see your information
 
-- **People you share with.** The people in an expense, payment or group see your name, your part in it, and its notes and history. People who added you by your number see that number, and your friends see your UPI ID if you've added one.
+- **People you share with.** The people in an expense, payment or group see your name, your part in it, and its notes and history. Your friends see your UPI ID if you've added one.
 - **The Nidus Labs team.** To help you with support and keep Splito running, the Nidus Labs team can look up your account details. Only staff can do this, and every lookup in our support tools is logged.
 - **Nobody else.** Splito has no public profiles and no search for strangers.
 
@@ -50,7 +55,7 @@ Splito uses these companies to run. Each handles data only to provide its servic
 
 - **Cloudflare**: runs Splito's server and keeps its short-lived logs, and reads the text of a bill you scan or paste to find its items (Workers AI). It doesn't keep that text or train on it.
 - **Google ML Kit** (Android): reads bills on your phone. The photo stays on your phone; ML Kit sends Google anonymous usage statistics. On iPhone, Apple's on-device text recognition (Vision) is used.
-- **Neon**: hosts Splito's database, in Singapore.
+- **PlanetScale**: hosts Splito's database, in Mumbai.
 - **Google and Apple**: sign-in, and delivering notifications to your device.
 - **Expo**: passes notifications on to Google and Apple.
 - **Sentry**: receives the scrubbed crash and error reports, kept for 30 days.
@@ -65,7 +70,7 @@ Your account and what you record are kept while you use Splito. Signed-out sessi
 
 You can delete your account in the app, under Account › Delete account, or by emailing [support@niduslabs.dev](mailto:support@niduslabs.dev) from the address you sign in with ([how to delete your account](/splito/delete-account)). You need to be settled up with everyone first, so nobody is left with a balance that can't be settled.
 
-Deleting removes your account, your name, email address and phone number, sign-in methods (revoking Splito's access to your Apple ID if you used Apple), passkeys, UPI ID, sessions and devices, personal expenses, friends list and blocks, and your place in every group. Expenses and payments you shared with others stay in their records, showing you as “Deleted account” (or the name a friend saved for you), with no link to you. Signing up again starts a new account with no history.
+Deleting removes your account, your email address, any phone number an earlier version stored, sign-in methods (revoking Splito's access to your Apple ID if you used Apple), passkeys, UPI ID, sessions and devices, personal expenses, friends list and blocks, and your place in every group. Expenses and payments you shared with others stay in their records under the name you had (or the name a friend saved for you), with no link to an account, email address or phone number. Signing up again starts a new account with no history.
 
 ## Your choices and rights
 

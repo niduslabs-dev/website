@@ -1,6 +1,6 @@
 # Splito terms of service
 
-Last updated 9 October 2026
+Last updated 3 December 2026
 
 These terms are an agreement between you and Nidus Labs, the studio of Jatin, an independent developer in India, for using Splito. By using Splito you agree to them. If you don't, please don't use it.
 
@@ -15,7 +15,7 @@ Splito is a record-keeper. It helps you note who paid for what and work out who 
 ## Your account
 
 - You need to be at least 13, and old enough to agree to these terms where you live.
-- Use your own sign-in account and phone number, and keep your devices secure. You're responsible for what happens in your account.
+- Use your own sign-in account, and keep your devices secure. You're responsible for what happens in your account.
 - You can stop using Splito at any time. To delete your account (Account › Delete account), first settle up with everyone you share a balance with.
 
 ## Using Splito fairly
