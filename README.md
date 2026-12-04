@@ -61,10 +61,11 @@ Only CI deploys (`.github/workflows/ci.yml`). Never `wrangler deploy` from a lap
 
 | What | Comes from |
 |---|---|
-| Icons, the mark, the link-preview image | [niduslabs-dev/assets](https://github.com/niduslabs-dev/assets): `web/`, `logo/`, `social/og-image.png`. Copy again when the assets change |
+| Icons, the mark, the link-preview image | [niduslabs-dev/assets](https://github.com/niduslabs-dev/assets): `web/`, `logo/`, `social/og-image.png` |
 | Drop's page icons (`public/drop/`) | Same repo, `apps/drop/Drop.iconset` |
 | Drop's two screenshots | Real captures of the app's popup |
 
+- Copy the icons, the mark and the link-preview image again when the assets change.
 - Drop's styles live in `public/drop/drop.css`, so the default Content-Security-Policy applies.
 
 ## Working on it
