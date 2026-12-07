@@ -355,7 +355,20 @@ ${heroActions(slug)}`,
 /* Splito's page, in /splito's own design. */
 
 const SPLITO_LEDE = "Every version of Splito, newest first.";
-const SPLITO_MARK = `<svg viewBox="12 12 76 76" aria-hidden="true"><path class="lead" d="M46 12 A34 34 0 0 0 46 80 Z"/><path class="trail" d="M54 20 A34 34 0 0 1 54 88 Z"/></svg>`;
+/**
+ * The Splito mark's shape: a copy of `splitoMarkGeometry` from `apps/splito/splito-mark.generated.ts` in the
+ * assets repo, which `scripts/splito-icon.mjs` writes (`npm run build` there). To refresh, rebuild assets and copy
+ * the three values here and into `public/splito/index.html`; a test checks that page matches these.
+ */
+export const SPLITO_MARK_GEOMETRY = {
+  viewBox: "23 22.905 210 210.19",
+  lead: "M115 34.905 A12 12 0 0 0 101.2 23.041 A92 92 0 0 0 101.2 204.959 A12 12 0 0 0 115 193.095 Z",
+  trail: "M141 62.905 A12 12 0 0 1 154.8 51.041 A92 92 0 0 1 154.8 232.959 A12 12 0 0 1 141 221.095 Z",
+};
+/** The mark as inline SVG; `.lead` and `.trail` take their colours from splito.css. */
+const splitoMark = (className = "") =>
+  `<svg${className ? ` class="${className}"` : ""} viewBox="${SPLITO_MARK_GEOMETRY.viewBox}" aria-hidden="true"><path class="lead" d="${SPLITO_MARK_GEOMETRY.lead}"/><path class="trail" d="${SPLITO_MARK_GEOMETRY.trail}"/></svg>`;
+const SPLITO_MARK = splitoMark();
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 /** A line that's true on one platform only ends in " (iOS)" or " (Android)" (Splito's RELEASE_NOTES.md). */
@@ -449,7 +462,7 @@ ${tiles}
 function splitoPage(main) {
   return `${splitoTop()}${main}<section id="get" class="band" aria-labelledby="get-title">
 <div class="wrap">
-<svg class="mark-lg" viewBox="12 12 76 76" aria-hidden="true"><path class="lead" d="M46 12 A34 34 0 0 0 46 80 Z"/><path class="trail" d="M54 20 A34 34 0 0 1 54 88 Z"/></svg>
+${splitoMark("mark-lg")}
 <h2 id="get-title">Start the <em>tab.</em></h2>
 <p>Free to use. No ads between you and your friends.</p>
 ${splitoStores()}

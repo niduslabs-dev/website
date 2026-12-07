@@ -7,6 +7,7 @@ import {
   APPS,
   SECURITY_HEADERS,
   SPECULATION_RULES,
+  SPLITO_MARK_GEOMETRY,
   escapeHtml,
   formatDay,
   parseReleaseNotes,
@@ -810,5 +811,19 @@ describe("Splito's releases page", () => {
   it("ignores an answer that isn't a release tag", async () => {
     const { serve } = splitoLocation(fakeUpdates({ tag: "../../evil", files: {} }));
     assert.equal((await serve()).status, 503);
+  });
+});
+
+describe("Splito mark", () => {
+  it("draws /splito's marks from the generated geometry", () => {
+    const page = readFileSync(new URL("../public/splito/index.html", import.meta.url), "utf8");
+    const marks = [...page.matchAll(/<svg[^>]*>\s*<path class="lead"[^>]*>\s*<path class="trail"[^>]*>\s*<\/svg>/g)].map((m) => m[0]);
+    assert.equal(marks.length, 3);
+    const { viewBox, lead, trail } = SPLITO_MARK_GEOMETRY;
+    for (const mark of marks) {
+      assert.ok(mark.includes(`viewBox="${viewBox}"`), mark);
+      assert.ok(mark.includes(`class="lead" d="${lead}"`), mark);
+      assert.ok(mark.includes(`class="trail" d="${trail}"`), mark);
+    }
   });
 });
