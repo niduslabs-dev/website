@@ -61,12 +61,10 @@ Only CI deploys (`.github/workflows/ci.yml`). Never `wrangler deploy` from a lap
 
 | What | Comes from |
 |---|---|
-| Icons, the mark, the link-preview image | [niduslabs-dev/assets](https://github.com/niduslabs-dev/assets): `web/`, `logo/`, `social/og-image.png` |
-| Drop's page icons (`public/drop/`) | `apps/drop/Drop.iconset`: `icon_32x32`, and `icon_512x512@2x` shrunk by `sips` to 180 and 168 |
-| Pane's page icons (`public/pane/`) | `apps/pane/favicon-32.png`, and `png/icon-1024.png` shrunk by `sips` to 180 and 168 |
+| Icons, the mark, the link-preview image, and every app page's icons | [niduslabs-dev/assets](https://github.com/niduslabs-dev/assets): its build makes every size, and `npm run icons:sync` there copies them in (list: its `icons.consumers.json`) |
 | Drop's two screenshots | Real captures of the app's popup |
 
-- Copy the icons, the mark and the link-preview image again when the assets change.
+- Never resize or edit an icon here. Change it in the assets repo, build, run `npm run icons:sync` there, and commit the copies here.
 - Drop's styles live in `public/drop/drop.css`, so the default Content-Security-Policy applies.
 
 ## Working on it
