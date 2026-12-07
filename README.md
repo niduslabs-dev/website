@@ -62,7 +62,8 @@ Only CI deploys (`.github/workflows/ci.yml`). Never `wrangler deploy` from a lap
 | What | Comes from |
 |---|---|
 | Icons, the mark, the link-preview image | [niduslabs-dev/assets](https://github.com/niduslabs-dev/assets): `web/`, `logo/`, `social/og-image.png` |
-| Drop's page icons (`public/drop/`) | Same repo, `apps/drop/Drop.iconset` |
+| Drop's page icons (`public/drop/`) | `apps/drop/Drop.iconset`: `icon_32x32`, and `icon_512x512@2x` shrunk by `sips` to 180 and 168 |
+| Pane's page icons (`public/pane/`) | `apps/pane/favicon-32.png`, and `png/icon-1024.png` shrunk by `sips` to 180 and 168 |
 | Drop's two screenshots | Real captures of the app's popup |
 
 - Copy the icons, the mark and the link-preview image again when the assets change.
