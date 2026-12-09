@@ -34,7 +34,7 @@ pnpm test     # the release-notes Worker's tests (node --test)
 **Release notes against a local update server:**
 - Run the update server's own `pnpm dev` (port 8795).
 - Put `UPDATES_ORIGIN=http://127.0.0.1:8795` in `.dev.vars` (gitignored).
-- Splito's API also uses 8787, so run this site on another port when both are up: `pnpm dev` on another port (`cf dev` port option: unchecked).
+- Splito's API also uses 8787, so run this site on another port when both are up: `pnpm dev --port 8796`.
 
 ## Deploying
 
