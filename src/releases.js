@@ -179,7 +179,9 @@ function head(slug, { title, description, canonical }) {
 <meta name="description" content="${escapeHtml(description)}">${robots}
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
-<meta property="og:image" content="${ORIGIN}/og-image.png">
+<meta property="og:image" content="${ORIGIN}/${slug}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:url" content="${canonical}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${canonical}">
