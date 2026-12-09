@@ -1,5 +1,7 @@
 node_modules/
 .wrangler/
+# Built by cf build.
+.cloudflare/
 # Local Worker variables for pnpm dev (UPDATES_ORIGIN); never committed.
 .dev.vars
 .DS_Store

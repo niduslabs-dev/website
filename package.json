@@ -4,13 +4,14 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build-legal.mjs",
-    "dev": "pnpm build && wrangler dev",
-    "check": "pnpm build && wrangler deploy --dry-run",
+    "dev": "pnpm build && cf dev",
+    "check": "pnpm build && cf deploy --dry-run",
     "test": "node --test test/*.test.js"
   },
   "devDependencies": {
+    "cf": "1.0.0",
     "marked": "18.0.14",
-    "wrangler": "4.160.0"
+    "wrangler": "4.171.0"
   },
   "packageManager": "pnpm@11.17.0"
 }

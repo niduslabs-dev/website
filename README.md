@@ -27,18 +27,18 @@ Needs Node and pnpm.
 pnpm install
 pnpm build    # the Splito legal pages and their Markdown, from content/splito
 pnpm dev      # build, then http://localhost:8787
-pnpm check    # build, then wrangler's dry-run deploy: reads the config and public/, uploads nothing
+pnpm check    # build, then cf's dry-run deploy: reads the config and public/, uploads nothing
 pnpm test     # the release-notes Worker's tests (node --test)
 ```
 
 **Release notes against a local update server:**
 - Run the update server's own `pnpm dev` (port 8795).
 - Put `UPDATES_ORIGIN=http://127.0.0.1:8795` in `.dev.vars` (gitignored).
-- Splito's API also uses 8787, so run this site on another port when both are up: `pnpm build && npx wrangler dev --port 8796`.
+- Splito's API also uses 8787, so run this site on another port when both are up: `pnpm dev` on another port (`cf dev` port option: unchecked).
 
 ## Deploying
 
-Only CI deploys (`.github/workflows/ci.yml`). Never `wrangler deploy` from a laptop.
+Only CI deploys (`.github/workflows/ci.yml`). Never `cf deploy` from a laptop.
 
 | When | What runs |
 |---|---|
@@ -48,12 +48,12 @@ Only CI deploys (`.github/workflows/ci.yml`). Never `wrangler deploy` from a lap
 | Commit touching only Markdown outside `content/`, or `docs/` | Nothing (CI skips) |
 
 **The deploy:**
-1. `wrangler deploy`, tagged with the commit.
+1. `cf deploy`, tagged with the commit.
 2. Fetches the live `/splito/privacy` and `/splito/privacy.md` and looks for the policy's newest sentence.
 3. When that sentence changes, update `expected` in both steps of the workflow.
 
 **Secrets and runners:**
-- Needs the repo secret `CLOUDFLARE_API_TOKEN`: the shared Nidus Labs token, with Workers deploy rights on the account in `wrangler.jsonc`.
+- Needs the repo secret `CLOUDFLARE_API_TOKEN`: the shared Nidus Labs token, with Workers deploy rights on the account in `cloudflare.config.ts`.
 - Deploying runs use the `LINUX_RUNNER` variable when set, else `ubuntu-latest`. Reason given: the zone's Bot Fight Mode challenges GitHub's own runners, so the live check can't pass from them. (check: Bot Fight Mode has been off since 2026-11-16)
 - Pull requests (forks too) run on GitHub's own `ubuntu-latest`, without the secret, and never on the self-hosted Mac.
 

@@ -1,6 +1,6 @@
 /**
  * niduslabs.dev's Worker. Static assets answer every path except the live
- * releases pages, which wrangler.jsonc's `run_worker_first` sends here.
+ * releases pages, which cloudflare.config.ts's `runWorkerFirst` sends here.
  * `UPDATES_ORIGIN` (unset in production; `.dev.vars` sets it for `pnpm dev`)
  * points Splito's page at another update server.
  */
