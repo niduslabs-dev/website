@@ -573,6 +573,12 @@ describe("Splito's releases page", () => {
     );
   });
 
+  it("puts Release notes in the header, marked as the current page", () => {
+    for (const page of [html, renderEmptyPage("splito"), renderFallbackPage("splito")]) {
+      assert.ok(page.includes('<a href="/splito/releases" aria-current="page">Release notes</a>'));
+    }
+  });
+
   it("links the App Store in the band and keeps Google Play Coming soon", () => {
     for (const page of [html, renderEmptyPage("splito"), renderFallbackPage("splito")]) {
       assert.ok(

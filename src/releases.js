@@ -425,6 +425,7 @@ ${SPECULATION_RULES}
       <a href="/splito#groups">Groups</a>
       <a href="/splito#settle">Settle up</a>
       <a href="/splito#privacy">Privacy</a>
+      <a href="/splito/releases" aria-current="page">Release notes</a>
     </nav>
     <a class="btn btn-primary" href="#get">Get the app</a>
   </div>

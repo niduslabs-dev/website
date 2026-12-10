@@ -81,6 +81,7 @@ a { color: inherit; }
 .nav nav { display: flex; gap: 24px; margin-left: auto; }
 .nav nav a { text-decoration: none; color: var(--text-secondary); font-size: 15px; font-weight: 600; }
 .nav nav a:hover { color: var(--text); }
+.nav nav a[aria-current="page"] { color: var(--text); }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; font: 700 15px var(--sans); text-decoration: none; border: 0; cursor: pointer; }
 .btn-primary { background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-brand); }
 .btn-soft { background: var(--primary-surface); color: var(--primary); }
@@ -206,6 +207,7 @@ footer a::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; 
 @media (forced-colors: active) {
   .btn, .store { border: 1px solid ButtonText; }
   .band .mark-lg .lead { fill: CanvasText; }
+  .nav nav a[aria-current="page"] { text-decoration: underline; }
 }
 
 /* Release notes: Splito's hero type, then a timeline in a centred reading column. */
