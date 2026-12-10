@@ -53,8 +53,8 @@ const SPLITO_STORES = [
  * - `name`, `icon`, `iconClass`: what the app bar shows, as on the app's own page
  *   (`mac-icon` for a Mac icon's transparent margin, `phone-icon` for a full-bleed one).
  * - `source`: where the tag and notes come from (`github` or `updates`, above).
- * - `stores`: a phone app's store links, which replace the Mac apps' Download. Each has `live`: a live store is
- *   a link, the rest say Coming soon and aren't links, as on /splito.
+ * - `stores`: a phone app's store links, which replace the Mac apps' Download. Each has `live`: a live store shows its
+ *   official badge as the link, the rest say Coming soon in plain text, as on /splito.
  * - `noindex`: kept out of search engines (off now that Splito is live; the switch stays for a page not yet public).
  * - `layout`: `"splito"` renders the page in Splito's own design (public/splito/splito.css) instead of the studio's.
  */
@@ -447,19 +447,25 @@ function splitoHero(lede) {
 `;
 }
 
-/** One store tile: a link when the store is live, else Coming soon and not a link, as on /splito. */
-function storeTile(store, liveLead, soonLead) {
-  return store.live
-    ? `<a class="store" href="${store.href}"><small>${liveLead}</small><b>${store.name}</b></a>`
-    : `<span class="store" aria-label="${store.name}, coming soon"><small>${soonLead}</small><b>${store.name}</b></span>`;
+/** The official App Store badge (Apple's artwork, unaltered, white for the dark band), linking to the listing. */
+function appStoreBadge(href) {
+  return `<a class="store-badge" href="${href}"><img src="/splito/store/app-store-white.svg" width="144" height="48" alt="Download on the App Store"></a>`;
 }
 
-/** The store tiles, each live or Coming soon on its own. */
+/** The official Google Play badge (Google's artwork, unaltered), linking to the listing. */
+function googlePlayBadge(href) {
+  return `<a class="store-badge" href="${href}"><img src="/splito/store/google-play.png" width="124" height="48" alt="Get it on Google Play"></a>`;
+}
+
+/** The store row: a live store shows its official badge, the rest say Coming soon in plain text (never a lookalike badge). */
 function splitoStores() {
   const [appStore, play] = APPS.splito.stores;
+  const items = [
+    appStore.live ? appStoreBadge(appStore.href) : '<span class="soon">Coming soon to the App Store</span>',
+    play.live ? googlePlayBadge(play.href) : '<span class="soon">Coming soon on Google Play</span>',
+  ];
   return `<div class="stores">
-${storeTile(appStore, "Download on the", "Coming soon to the")}
-${storeTile(play, "Get it on", "Coming soon on")}
+${items.join("\n")}
 </div>`;
 }
 

@@ -188,7 +188,14 @@ describe("static pages", () => {
     assert.ok(legal.includes("${SPECULATION_RULES}\n</head>"));
   });
 
-  it("have no inline styles, and no scripts but the speculation rules", () => {
+  it("name the site for search engines on the home page only", () => {
+    for (const [path, html] of pages) {
+      assert.equal(html.includes(SITE_NAME_JSON_LD), path === "index.html", path);
+    }
+    assert.ok(pages.find(([path]) => path === "index.html")[1].includes('<meta property="og:site_name" content="Nidus Labs">'));
+  });
+
+  it("have no inline styles, and no scripts but the speculation rules and the site name", () => {
     for (const [path, html] of pages) {
       assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(html)), path);
     }
@@ -203,8 +210,12 @@ describe("static pages", () => {
 });
 
 /** A page without its speculation rules, for checks that it has no other script. */
+/** The home page's site name for search engines: a data block, never run, so the policy doesn't apply to it. */
+const SITE_NAME_JSON_LD =
+  '<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Nidus Labs","url":"https://niduslabs.dev/"}</script>';
+
 function withoutRules(page) {
-  return page.replace(SPECULATION_RULES, "");
+  return page.replace(SPECULATION_RULES, "").replace(SITE_NAME_JSON_LD, "");
 }
 
 /** Hands `waitUntil` work to a test, which drains it, including work queued by work already running. */
@@ -579,30 +590,30 @@ describe("Splito's releases page", () => {
     }
   });
 
-  it("links the App Store in the band and keeps Google Play Coming soon", () => {
+  it("shows the official App Store badge in the band and Google Play as plain Coming soon", () => {
     for (const page of [html, renderEmptyPage("splito"), renderFallbackPage("splito")]) {
       assert.ok(
         page.includes(
-          '<a class="store" href="https://apps.apple.com/app/id6820949431"><small>Download on the</small><b>App Store</b></a>',
+          '<a class="store-badge" href="https://apps.apple.com/app/id6820949431"><img src="/splito/store/app-store-white.svg" width="144" height="48" alt="Download on the App Store"></a>',
         ),
       );
-      assert.ok(page.includes('<span class="store" aria-label="Google Play, coming soon">'));
+      assert.ok(page.includes('<span class="soon">Coming soon on Google Play</span>'));
       assert.ok(!page.includes("play.google.com"));
-      assert.equal(page.split('class="store"').length, 3);
+      assert.equal(page.split('class="store-badge"').length, 2);
     }
   });
 
-  it("links Google Play too once it's live", () => {
+  it("shows the official Google Play badge too once it's live", () => {
     const play = APPS.splito.stores[1];
     play.live = true;
     try {
       const page = renderFallbackPage("splito");
       assert.ok(
         page.includes(
-          '<a class="store" href="https://play.google.com/store/apps/details?id=dev.niduslabs.splito"><small>Get it on</small><b>Google Play</b></a>',
+          '<a class="store-badge" href="https://play.google.com/store/apps/details?id=dev.niduslabs.splito"><img src="/splito/store/google-play.png" width="124" height="48" alt="Get it on Google Play"></a>',
         ),
       );
-      assert.ok(!page.includes("coming soon"));
+      assert.ok(!page.includes("Coming soon"));
     } finally {
       play.live = false;
     }
