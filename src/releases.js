@@ -39,10 +39,11 @@ export const UPDATES_ORIGIN = "https://updates.niduslabs.dev";
 
 /** Splito's store listings, the same app id and package the stores know it by. */
 const SPLITO_STORES = [
-  { name: "App Store", href: "https://apps.apple.com/app/id6820949431" },
+  { name: "App Store", href: "https://apps.apple.com/app/id6820949431", live: true },
   {
     name: "Google Play",
     href: "https://play.google.com/store/apps/details?id=dev.niduslabs.splito",
+    live: false,
   },
 ];
 
@@ -52,11 +53,10 @@ const SPLITO_STORES = [
  * - `name`, `icon`, `iconClass`: what the app bar shows, as on the app's own page
  *   (`mac-icon` for a Mac icon's transparent margin, `phone-icon` for a full-bleed one).
  * - `source`: where the tag and notes come from (`github` or `updates`, above).
- * - `stores`: a phone app's store links, which replace the Mac apps' Download.
- * - `noindex`: kept out of search engines (Splito's page, until launch).
+ * - `stores`: a phone app's store links, which replace the Mac apps' Download. Each has `live`: a live store is
+ *   a link, the rest say Coming soon and aren't links, as on /splito.
+ * - `noindex`: kept out of search engines (off now that Splito is live; the switch stays for a page not yet public).
  * - `layout`: `"splito"` renders the page in Splito's own design (public/splito/splito.css) instead of the studio's.
- * - `storesLive`: whether the store links are live; until launch Splito's tiles say Coming soon and aren't links,
- *   as on /splito. Launch turns it on with `noindex` off (studio/splito/launch.md).
  */
 export const APPS = {
   drop: { name: "Drop", icon: "/drop/icon.png", iconClass: "mac-icon", source: "github" },
@@ -67,9 +67,8 @@ export const APPS = {
     iconClass: "phone-icon",
     source: "updates",
     stores: SPLITO_STORES,
-    noindex: true,
+    noindex: false,
     layout: "splito",
-    storesLive: false,
   },
 };
 
@@ -447,16 +446,19 @@ function splitoHero(lede) {
 `;
 }
 
-/** The store tiles: links once the stores are live, else Coming soon and not links, as on /splito. */
+/** One store tile: a link when the store is live, else Coming soon and not a link, as on /splito. */
+function storeTile(store, liveLead, soonLead) {
+  return store.live
+    ? `<a class="store" href="${store.href}"><small>${liveLead}</small><b>${store.name}</b></a>`
+    : `<span class="store" aria-label="${store.name}, coming soon"><small>${soonLead}</small><b>${store.name}</b></span>`;
+}
+
+/** The store tiles, each live or Coming soon on its own. */
 function splitoStores() {
   const [appStore, play] = APPS.splito.stores;
-  const tiles = APPS.splito.storesLive
-    ? `<a class="store" href="${appStore.href}"><small>Download on the</small><b>App Store</b></a>
-<a class="store" href="${play.href}"><small>Get it on</small><b>Google Play</b></a>`
-    : `<span class="store" aria-label="App Store, coming soon"><small>Coming soon to the</small><b>App Store</b></span>
-<span class="store" aria-label="Google Play, coming soon"><small>Coming soon on</small><b>Google Play</b></span>`;
   return `<div class="stores">
-${tiles}
+${storeTile(appStore, "Download on the", "Coming soon to the")}
+${storeTile(play, "Get it on", "Coming soon on")}
 </div>`;
 }
 

@@ -573,24 +573,24 @@ describe("Splito's releases page", () => {
     );
   });
 
-  it("keeps the store tiles in the band, Coming soon until launch", () => {
+  it("links the App Store in the band and keeps Google Play Coming soon", () => {
     for (const page of [html, renderEmptyPage("splito"), renderFallbackPage("splito")]) {
-      assert.ok(page.includes('<span class="store" aria-label="App Store, coming soon">'));
-      assert.ok(page.includes('<span class="store" aria-label="Google Play, coming soon">'));
-      assert.ok(!page.includes("apps.apple.com") && !page.includes("play.google.com"));
-      assert.equal(page.split('class="store"').length, 3);
-    }
-  });
-
-  it("links the stores once they're live", () => {
-    APPS.splito.storesLive = true;
-    try {
-      const page = renderFallbackPage("splito");
       assert.ok(
         page.includes(
           '<a class="store" href="https://apps.apple.com/app/id6820949431"><small>Download on the</small><b>App Store</b></a>',
         ),
       );
+      assert.ok(page.includes('<span class="store" aria-label="Google Play, coming soon">'));
+      assert.ok(!page.includes("play.google.com"));
+      assert.equal(page.split('class="store"').length, 3);
+    }
+  });
+
+  it("links Google Play too once it's live", () => {
+    const play = APPS.splito.stores[1];
+    play.live = true;
+    try {
+      const page = renderFallbackPage("splito");
       assert.ok(
         page.includes(
           '<a class="store" href="https://play.google.com/store/apps/details?id=dev.niduslabs.splito"><small>Get it on</small><b>Google Play</b></a>',
@@ -598,13 +598,21 @@ describe("Splito's releases page", () => {
       );
       assert.ok(!page.includes("coming soon"));
     } finally {
-      APPS.splito.storesLive = false;
+      play.live = false;
     }
   });
 
-  it("is noindex until launch, and the Mac apps' pages aren't", () => {
+  it("is indexable now that Splito is live; the noindex switch still works", () => {
     for (const page of [html, renderFallbackPage("splito"), renderEmptyPage("splito")]) {
-      assert.ok(page.includes('<meta name="robots" content="noindex">'));
+      assert.ok(!page.includes('name="robots"'));
+    }
+    APPS.splito.noindex = true;
+    try {
+      for (const page of [renderFallbackPage("splito"), renderEmptyPage("splito")]) {
+        assert.ok(page.includes('<meta name="robots" content="noindex">'));
+      }
+    } finally {
+      APPS.splito.noindex = false;
     }
     assert.ok(!renderReleasesPage("drop", "v1.0.0", []).includes('name="robots"'));
   });
@@ -649,7 +657,7 @@ describe("Splito's releases page", () => {
 
     const first = await serve();
     assert.equal(first.status, 200);
-    assert.equal(first.headers.get("X-Robots-Tag"), "noindex");
+    assert.equal(first.headers.get("X-Robots-Tag"), null);
     assert.equal(first.headers.get("Cache-Control"), "public, max-age=60");
     assert.ok(
       (await first.text()).includes('<h2 id="v0-13-4">0.13.4</h2><span class="chip latest">'),
@@ -697,7 +705,7 @@ describe("Splito's releases page", () => {
     const response = await serve();
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("Cache-Control"), "public, max-age=60");
-    assert.equal(response.headers.get("X-Robots-Tag"), "noindex");
+    assert.equal(response.headers.get("X-Robots-Tag"), null);
     assert.equal(response.headers.get("Retry-After"), null);
     assert.equal(await response.text(), renderEmptyPage("splito"));
 
@@ -728,7 +736,7 @@ describe("Splito's releases page", () => {
       const response = await serve();
       assert.equal(response.status, 503);
       assert.equal(response.headers.get("Cache-Control"), "no-store");
-      assert.equal(response.headers.get("X-Robots-Tag"), "noindex");
+      assert.equal(response.headers.get("X-Robots-Tag"), null);
       const text = await response.text();
       assert.ok(
         text.includes("The release notes can’t be loaded right now. Try again in a minute."),
