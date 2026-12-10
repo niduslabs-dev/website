@@ -54,7 +54,7 @@ const SPLITO_STORES = [
  *   (`mac-icon` for a Mac icon's transparent margin, `phone-icon` for a full-bleed one).
  * - `source`: where the tag and notes come from (`github` or `updates`, above).
  * - `stores`: a phone app's store links, which replace the Mac apps' Download. Each has `live`: a live store shows its
- *   official badge as the link, the rest say Coming soon in plain text, as on /splito.
+ *   official badge as the link; one not yet live is dimmed, not a link, and says Coming soon, as on /splito.
  * - `noindex`: kept out of search engines (off now that Splito is live; the switch stays for a page not yet public).
  * - `layout`: `"splito"` renders the page in Splito's own design (public/splito/splito.css) instead of the studio's.
  */
@@ -454,15 +454,20 @@ function appStoreBadge(href) {
 
 /** The official Google Play badge (Google's artwork, unaltered), linking to the listing. */
 function googlePlayBadge(href) {
-  return `<a class="store-badge" href="${href}"><img src="/splito/store/google-play.png" width="124" height="48" alt="Get it on Google Play"></a>`;
+  return `<a class="store-badge" href="${href}"><img class="play" src="/splito/store/google-play.png" width="184" height="71" alt="Get it on Google Play"></a>`;
 }
 
-/** The store row: a live store shows its official badge, the rest say Coming soon in plain text (never a lookalike badge). */
+/** Google Play before it is live: the official badge dimmed and not a link, with Coming soon beside it. */
+function googlePlaySoon() {
+  return `<span class="store-soon" aria-disabled="true"><img class="play" src="/splito/store/google-play.png" width="184" height="71" alt="Google Play, coming soon"><span class="soon">Coming soon</span></span>`;
+}
+
+/** The store row: a live store shows its official badge as a link; Google Play before launch shows its badge dimmed and not a link. */
 function splitoStores() {
   const [appStore, play] = APPS.splito.stores;
   const items = [
     appStore.live ? appStoreBadge(appStore.href) : '<span class="soon">Coming soon to the App Store</span>',
-    play.live ? googlePlayBadge(play.href) : '<span class="soon">Coming soon on Google Play</span>',
+    play.live ? googlePlayBadge(play.href) : googlePlaySoon(),
   ];
   return `<div class="stores">
 ${items.join("\n")}

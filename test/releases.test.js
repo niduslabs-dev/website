@@ -590,14 +590,18 @@ describe("Splito's releases page", () => {
     }
   });
 
-  it("shows the official App Store badge in the band and Google Play as plain Coming soon", () => {
+  it("shows the App Store badge as a link and the Google Play badge dimmed, as Coming soon", () => {
     for (const page of [html, renderEmptyPage("splito"), renderFallbackPage("splito")]) {
       assert.ok(
         page.includes(
           '<a class="store-badge" href="https://apps.apple.com/app/id6820949431"><img src="/splito/store/app-store-white.svg" width="144" height="48" alt="Download on the App Store"></a>',
         ),
       );
-      assert.ok(page.includes('<span class="soon">Coming soon on Google Play</span>'));
+      assert.ok(
+        page.includes(
+          '<span class="store-soon" aria-disabled="true"><img class="play" src="/splito/store/google-play.png" width="184" height="71" alt="Google Play, coming soon"><span class="soon">Coming soon</span></span>',
+        ),
+      );
       assert.ok(!page.includes("play.google.com"));
       assert.equal(page.split('class="store-badge"').length, 2);
     }
@@ -610,7 +614,7 @@ describe("Splito's releases page", () => {
       const page = renderFallbackPage("splito");
       assert.ok(
         page.includes(
-          '<a class="store-badge" href="https://play.google.com/store/apps/details?id=dev.niduslabs.splito"><img src="/splito/store/google-play.png" width="124" height="48" alt="Get it on Google Play"></a>',
+          '<a class="store-badge" href="https://play.google.com/store/apps/details?id=dev.niduslabs.splito"><img class="play" src="/splito/store/google-play.png" width="184" height="71" alt="Get it on Google Play"></a>',
         ),
       );
       assert.ok(!page.includes("Coming soon"));

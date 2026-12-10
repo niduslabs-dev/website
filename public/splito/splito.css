@@ -97,6 +97,10 @@ h1 em { color: var(--primary); }
 .stores { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .store-badge { display: inline-flex; align-items: center; min-height: var(--hit); text-decoration: none; }
 .store-badge img { display: block; height: 48px; width: auto; }
+/* Google's PNG carries its own clear space: 71px tall shows the artwork at the App Store badge's 48px. */
+.store-badge img.play, .store-soon img { height: 71px; }
+.store-soon { display: inline-flex; align-items: center; gap: 8px; cursor: not-allowed; }
+.store-soon img { display: block; width: auto; opacity: 0.45; }
 .soon { font-size: 14px; color: var(--text-secondary); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
 .chip { padding: 6px 14px; border-radius: 999px; background: var(--surface); color: var(--text-secondary); font-size: 14px; font-weight: 600; }
