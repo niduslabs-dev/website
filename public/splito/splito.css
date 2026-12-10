@@ -76,7 +76,8 @@ a { color: inherit; }
 .nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(160%) blur(14px); -webkit-backdrop-filter: saturate(160%) blur(14px); border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
 .nav .wrap { display: flex; align-items: center; gap: 28px; height: var(--nav-height); }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 20px; letter-spacing: -0.04em; }
-.brand svg { width: 28px; height: 28px; }
+/* The full-bleed app icon, rounded like the stores' tile. */
+.brand-icon { width: 32px; height: 32px; flex: none; border-radius: 22.4%; }
 .lead { fill: var(--primary); } .trail { fill: var(--lilac); }
 .nav nav { display: flex; gap: 24px; margin-left: auto; }
 .nav nav a { text-decoration: none; color: var(--text-secondary); font-size: 15px; font-weight: 600; }
@@ -197,7 +198,7 @@ footer { padding: 28px 0 40px; color: var(--text-secondary); font-size: 14px; }
 footer a { color: inherit; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
 footer .brand { font-size: 16px; color: var(--text); }
-footer .brand svg { width: 22px; height: 22px; }
+footer .brand .brand-icon { width: 22px; height: 22px; }
 
 /* Keyboard and accessibility, on both pages: the skip link, the focus ring in Splito's purple (lilac on the night
    band), hit areas of at least 44 px that leave the layout as it was, and edges under forced colours. */

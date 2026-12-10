@@ -844,10 +844,11 @@ describe("Splito's releases page", () => {
 });
 
 describe("Splito mark", () => {
-  it("draws /splito's marks from the generated geometry", () => {
+  it("draws the band's mark from the generated geometry, and the header and footer use the app icon", () => {
     const page = readFileSync(new URL("../public/splito/index.html", import.meta.url), "utf8");
     const marks = [...page.matchAll(/<svg[^>]*>\s*<path class="lead"[^>]*>\s*<path class="trail"[^>]*>\s*<\/svg>/g)].map((m) => m[0]);
-    assert.equal(marks.length, 3);
+    assert.equal(marks.length, 1);
+    assert.equal(page.split('class="brand-icon"').length, 3);
     const { viewBox, lead, trail } = SPLITO_MARK_GEOMETRY;
     for (const mark of marks) {
       assert.ok(mark.includes(`viewBox="${viewBox}"`), mark);

@@ -369,7 +369,8 @@ export const SPLITO_MARK_GEOMETRY = {
 /** The mark as inline SVG; `.lead` and `.trail` take their colours from splito.css. */
 const splitoMark = (className = "") =>
   `<svg${className ? ` class="${className}"` : ""} viewBox="${SPLITO_MARK_GEOMETRY.viewBox}" aria-hidden="true"><path class="lead" d="${SPLITO_MARK_GEOMETRY.lead}"/><path class="trail" d="${SPLITO_MARK_GEOMETRY.trail}"/></svg>`;
-const SPLITO_MARK = splitoMark();
+/** The app icon as the header and footer logo: the same full-bleed tile as the stores and the favicon. */
+const SPLITO_ICON = `<img class="brand-icon" src="/splito/icon.png" width="32" height="32" alt="">`;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 /** A line that's true on one platform only ends in " (iOS)" or " (Android)" (Splito's RELEASE_NOTES.md). */
@@ -417,7 +418,7 @@ ${SPECULATION_RULES}
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="/splito" aria-label="Splito home">
-      ${SPLITO_MARK}
+      ${SPLITO_ICON}
       Splito
     </a>
     <nav aria-label="Sections">
@@ -488,7 +489,7 @@ ${splitoStores()}
 
 <footer>
   <div class="wrap">
-    <span class="brand">${SPLITO_MARK}Splito</span>
+    <span class="brand">${SPLITO_ICON}Splito</span>
     <span>A <a href="/">Nidus Labs</a> app · <a href="/splito/privacy">Privacy</a> · <a href="/splito/terms">Terms</a></span>
   </div>
 </footer>
