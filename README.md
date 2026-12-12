@@ -15,8 +15,9 @@ The website of Nidus Labs, a one-person app studio. Live at [niduslabs.dev](http
 ## How it works
 
 - Plain HTML and CSS in `public/`.
+- `pnpm build` makes the served site in `dist/public/` (gitignored): `public/`, plus the legal pages, with every CSS file renamed by its content hash (`styles.<hash>.css`) so browsers can cache it for a year.
 - Served by a Cloudflare Worker with static assets.
-- Splito's privacy policy and terms are written in Markdown in `content/splito/`. `pnpm build` turns them into the pages and also publishes the Markdown itself.
+- Splito's privacy policy and terms are written in Markdown in `content/splito/`. The build turns them into the pages and also publishes the Markdown itself.
 - The three release-notes pages are the only paths that run Worker code (`src/`). Drop's and Pane's read their GitHub releases. Splito's reads Nidus Labs' update server.
 
 ## Run it
@@ -25,10 +26,10 @@ Needs Node and pnpm.
 
 ```sh
 pnpm install
-pnpm build    # the Splito legal pages and their Markdown, from content/splito
-pnpm dev      # build, then http://localhost:8787
-pnpm check    # build, then cf's dry-run deploy: reads the config and public/, uploads nothing
-pnpm test     # the release-notes Worker's tests (node --test)
+pnpm build    # dist/public: public/, the legal pages, CSS renamed by content hash
+pnpm dev      # build, then http://localhost:8787 (rebuilds when public/ or content/ change)
+pnpm check    # build, then cf's dry-run deploy: reads the config and dist/public, uploads nothing
+pnpm test     # build, then the tests (node --test)
 ```
 
 **Release notes against a local update server:**
@@ -66,6 +67,7 @@ Only CI deploys (`.github/workflows/ci.yml`). Never `cf deploy` from a laptop.
 
 - Never resize or edit an icon here. Change it in the assets repo, build, run `npm run icons:sync` there, and commit the copies here.
 - Drop's styles live in `public/drop/drop.css`, so the default Content-Security-Policy applies.
+- Link CSS by its plain name (`/styles.css`); the build swaps in the hashed one.
 
 ## Working on it
 

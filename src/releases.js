@@ -31,6 +31,30 @@
  * page instead, which is true for weeks before launch, unlike an outage.
  */
 
+import ASSET_MANIFEST from "../dist/asset-manifest.json" with { type: "json" };
+import { SPECULATION_RULES } from "./speculation-rules.js";
+
+export { SPECULATION_RULES };
+
+/**
+ * A public/ CSS or JS file's served path: its content-hashed name from the
+ * build's manifest (`scripts/build.mjs`). Throws when the file isn't there,
+ * so a renamed stylesheet fails the tests and the deploy, not a visitor.
+ *
+ * @param {string} path a plain site path, like `/styles.css`
+ */
+export function assetPath(path) {
+  const hashed = ASSET_MANIFEST[path];
+  if (!hashed) throw new Error(`${path} isn't in dist/asset-manifest.json; run pnpm build`);
+  return hashed;
+}
+
+/** The stylesheets the pages link, at their hashed names. */
+const STUDIO_STYLES = ["/styles.css", "/product.css", "/releases.css"]
+  .map((path) => `<link rel="stylesheet" href="${assetPath(path)}">`)
+  .join("\n");
+const SPLITO_STYLES = `<link rel="stylesheet" href="${assetPath("/splito/splito.css")}">`;
+
 const ORIGIN = "https://niduslabs.dev";
 const GITHUB = "https://github.com/niduslabs-dev";
 const RAW = "https://raw.githubusercontent.com/niduslabs-dev";
@@ -84,14 +108,6 @@ export const SOURCE_TIMEOUT_MS = 5000;
 const NOINDEX = "noindex";
 /** What `latestTag` answers, and caches, when the update server says there's no production release yet. */
 const NO_RELEASE = "none";
-
-/**
- * Prerenders a same-origin page when a visitor hovers or presses a link to it (Chromium only; Safari and
- * Firefox ignore it). Leaves out the Markdown the Splito app reads, `download` links, and every other origin
- * and scheme (store links, DMGs, mailto), which `/*` never matches. Every page carries this exact block: the
- * Content-Security-Policy allows it by its hash, and a test checks each page and the policies against it.
- */
-export const SPECULATION_RULES = `<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.md"}},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>`;
 
 /** The body font, preloaded so text paints in it straight away. Its `@font-face` is in public/styles.css. */
 const FONT_PRELOAD = `<link rel="preload" href="/fonts/manrope-v23-latin.woff2" as="font" type="font/woff2" crossorigin>`;
@@ -187,9 +203,7 @@ function head(slug, { title, description, canonical }) {
 <link rel="icon" href="/${slug}/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/${slug}/apple-touch-icon.png">
 ${FONT_PRELOAD}
-<link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="/product.css">
-<link rel="stylesheet" href="/releases.css">
+${STUDIO_STYLES}
 ${SPECULATION_RULES}
 </head>
 <body>
@@ -409,7 +423,7 @@ function splitoTop() {
 <link rel="icon" href="/splito/favicon-32.png" type="image/png">
 <link rel="apple-touch-icon" href="/splito/apple-touch-icon.png">
 <link rel="preload" href="/fonts/plus-jakarta-sans-v12-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/splito/splito.css">
+${SPLITO_STYLES}
 ${SPECULATION_RULES}
 </head>
 <body>

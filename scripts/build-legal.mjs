@@ -1,15 +1,16 @@
 // Builds Splito's sub-pages in one page shell (header, back link, footer), so
 // they can't drift. Privacy and terms come from Markdown, the one place their
 // wording lives: each `content/splito/<page>.md` becomes
-// `public/splito/<page>/index.html`, and is also published as
-// `public/splito/<page>.md` for the Splito app, which shows it natively. Delete
+// `splito/<page>/index.html` in the built site, and is also published as
+// `splito/<page>.md` for the Splito app, which shows it natively. Delete
 // account keeps its wording as HTML (`content/splito/delete-account.html`).
-// Every output is generated, so it's gitignored; `pnpm dev` and `pnpm check`
-// (and so CI's deploy) run this first.
+// `scripts/build.mjs` calls `buildLegal` before it hashes the CSS, so these
+// pages link plain names like the rest of public/.
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { marked } from "marked";
 
-import { SPECULATION_RULES } from "../src/releases.js";
+import { SPECULATION_RULES } from "../src/speculation-rules.js";
 
 /** The pages, in the order the footer's Splito row lists them. */
 const pages = [
@@ -78,24 +79,29 @@ const navFor = (current) =>
     )
     .join("");
 
-for (const page of pages) {
-  const source = new URL(`../content/splito/${page.slug}.${page.html ? "html" : "md"}`, import.meta.url);
-  const text = await readFile(source, "utf8");
-  const title = (page.html ? /<h1>(.+?)<\/h1>/ : /^# (.+)$/m).exec(text)?.[1];
-  if (!title) throw new Error(`content/splito/${page.slug} needs a title (# in Markdown, <h1> in HTML)`);
+/**
+ * Writes the pages and the Markdown into a built site folder.
+ *
+ * @param {string} site the folder that becomes the site's root
+ */
+export async function buildLegal(site) {
+  for (const page of pages) {
+    const source = new URL(`../content/splito/${page.slug}.${page.html ? "html" : "md"}`, import.meta.url);
+    const text = await readFile(source, "utf8");
+    const title = (page.html ? /<h1>(.+?)<\/h1>/ : /^# (.+)$/m).exec(text)?.[1];
+    if (!title) throw new Error(`content/splito/${page.slug} needs a title (# in Markdown, <h1> in HTML)`);
 
-  const body = (page.html ? text : marked.parse(text))
-    // The site's styles: the date under the title, and a table that scrolls
-    // on its own on a narrow screen.
-    .replace(/<p>(Last updated [^<]+)<\/p>/, '<p class="updated">$1</p>')
-    .replaceAll("<table>", '<div class="table-scroll">\n<table>')
-    .replaceAll("</table>", "</table>\n</div>");
+    const body = (page.html ? text : marked.parse(text))
+      // The site's styles: the date under the title, and a table that scrolls
+      // on its own on a narrow screen.
+      .replace(/<p>(Last updated [^<]+)<\/p>/, '<p class="updated">$1</p>')
+      .replaceAll("<table>", '<div class="table-scroll">\n<table>')
+      .replaceAll("</table>", "</table>\n</div>");
 
-  const html = shell({ title, description: page.description, nav: navFor(page.slug), body });
-  const directory = new URL(`../public/splito/${page.slug}/`, import.meta.url);
-  await mkdir(directory, { recursive: true });
-  await writeFile(new URL("index.html", directory), html);
-  if (!page.html) await copyFile(source, new URL(`../public/splito/${page.slug}.md`, import.meta.url));
+    const html = shell({ title, description: page.description, nav: navFor(page.slug), body });
+    const directory = join(site, "splito", page.slug);
+    await mkdir(directory, { recursive: true });
+    await writeFile(join(directory, "index.html"), html);
+    if (!page.html) await copyFile(source, join(site, "splito", `${page.slug}.md`));
+  }
 }
-
-console.log(`Built ${pages.map(({ slug }) => `/splito/${slug}`).join(", ")} from content/splito.`);

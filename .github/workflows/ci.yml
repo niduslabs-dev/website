@@ -1,7 +1,8 @@
-# Checks the site on each push to main and on pull requests: installs, then
-# runs cf's dry-run deploy, which reads cloudflare.config.ts and every file in
-# public/ without uploading, after building the legal pages from
-# content/splito. Commits that only touch docs (Markdown outside content/,
+# Checks the site on each push to main and on pull requests: installs, runs
+# the tests, then cf's dry-run deploy, which reads cloudflare.config.ts and the
+# built site in dist/public without uploading. Every step builds first
+# (scripts/build.mjs: public/, the legal pages from content/splito, CSS renamed
+# by content hash), and so does cf deploy (wrangler.config.ts). Commits that only touch docs (Markdown outside content/,
 # docs/) skip it. On main, the same job then ships niduslabs.dev: deploys the Worker
 # and its static assets, and checks that the live Splito privacy policy has
 # the latest wording. This is the only way production changes. Run by hand on

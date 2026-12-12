@@ -5,12 +5,8 @@ node_modules/
 # Local Worker variables for pnpm dev (UPDATES_ORIGIN); never committed.
 .dev.vars
 .DS_Store
-# Built from content/splito by scripts/build-legal.mjs.
-/public/splito/privacy/
-/public/splito/terms/
-/public/splito/delete-account/
-/public/splito/privacy.md
-/public/splito/terms.md
+# The built site cf serves and deploys, and its asset manifest (scripts/build.mjs).
+/dist/
 
 # Agents' local screenshots, mocks and checks
 .claude/

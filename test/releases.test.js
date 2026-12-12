@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import {
@@ -8,6 +8,7 @@ import {
   SECURITY_HEADERS,
   SPECULATION_RULES,
   SPLITO_MARK_GEOMETRY,
+  assetPath,
   escapeHtml,
   formatDay,
   parseReleaseNotes,
@@ -16,6 +17,8 @@ import {
   renderReleasesPage,
   serveReleases,
 } from "../src/releases.js";
+import { unhashedReferences } from "../scripts/fingerprint.mjs";
+import ASSET_MANIFEST from "../dist/asset-manifest.json" with { type: "json" };
 
 const NOTES = `# Release notes
 
@@ -88,7 +91,9 @@ describe("renderReleasesPage", () => {
       ),
     );
     assert.ok(html.includes('<link rel="canonical" href="https://niduslabs.dev/pane/releases">'));
-    assert.ok(html.includes('<link rel="stylesheet" href="/releases.css">'));
+    for (const path of ["/styles.css", "/product.css", "/releases.css"]) {
+      assert.ok(html.includes(`<link rel="stylesheet" href="${ASSET_MANIFEST[path]}">`), path);
+    }
   });
 
   it("marks the tag's version Latest and offers its download", () => {
@@ -492,8 +497,8 @@ describe("Splito's releases page", () => {
 
   it("is in Splito's own design: its header, back link, serif title, band and footer", () => {
     assert.ok(html.includes("<title>Splito release notes</title>"));
-    assert.ok(html.includes('<link rel="stylesheet" href="/splito/splito.css">'));
-    assert.ok(!html.includes("/styles.css") && !html.includes("/product.css"));
+    assert.ok(html.includes(`<link rel="stylesheet" href="${ASSET_MANIFEST["/splito/splito.css"]}">`));
+    assert.ok(!html.includes(ASSET_MANIFEST["/styles.css"]) && !html.includes(ASSET_MANIFEST["/product.css"]));
     assert.ok(!html.includes('class="appbar"') && !html.includes('class="site"'));
     assert.ok(html.includes('<a class="brand" href="/splito" aria-label="Splito home">'));
     assert.ok(html.includes('<a href="/splito#how">How it works</a>'));
@@ -855,5 +860,54 @@ describe("Splito mark", () => {
       assert.ok(mark.includes(`class="lead" d="${lead}"`), mark);
       assert.ok(mark.includes(`class="trail" d="${trail}"`), mark);
     }
+  });
+});
+
+describe("fingerprinted CSS", () => {
+  const site = new URL("../dist/public/", import.meta.url);
+  const builtPages = readdirSync(site, { recursive: true })
+    .filter((path) => path.endsWith(".html"))
+    .map((path) => [path, readFileSync(new URL(path, site), "utf8")]);
+  const notes = parseReleaseNotes(NOTES);
+  const workerPages = [
+    ...["drop", "pane", "splito"].flatMap((slug) => [
+      [`${slug} releases`, renderReleasesPage(slug, "v1.0.2", notes)],
+      [`${slug} fallback`, renderFallbackPage(slug)],
+    ]),
+    ["splito empty", renderEmptyPage("splito")],
+  ];
+
+  it("hashes every stylesheet in public/", () => {
+    assert.deepEqual(Object.keys(ASSET_MANIFEST).sort(), [
+      "/drop/drop.css",
+      "/pane/pane.css",
+      "/product.css",
+      "/releases.css",
+      "/splito/splito.css",
+      "/styles.css",
+    ]);
+  });
+
+  it("links only hashed names, from every built page and every Worker page", () => {
+    assert.ok(builtPages.length >= 8, "the static pages and the legal pages");
+    for (const [where, html] of [...builtPages, ...workerPages]) {
+      assert.deepEqual(unhashedReferences(html, ASSET_MANIFEST), [], where);
+      assert.ok(html.includes('rel="stylesheet"'), where);
+    }
+  });
+
+  it("serves the hashed files immutable and not the plain names", () => {
+    const headers = readFileSync(new URL("_headers", site), "utf8");
+    for (const [plain, hashed] of Object.entries(ASSET_MANIFEST)) {
+      assert.ok(existsSync(new URL(`.${hashed}`, site)), hashed);
+      assert.ok(!existsSync(new URL(`.${plain}`, site)), plain);
+      assert.ok(headers.includes(`${hashed}\n  Cache-Control: public, max-age=31536000, immutable\n`), hashed);
+    }
+    assert.ok(headers.includes("/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n"));
+  });
+
+  it("fails loudly for a file the build didn't hash", () => {
+    assert.equal(assetPath("/styles.css"), ASSET_MANIFEST["/styles.css"]);
+    assert.throws(() => assetPath("/missing.css"), /isn't in dist\/asset-manifest\.json/);
   });
 });

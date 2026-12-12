@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build-legal.mjs",
+    "build": "node scripts/build.mjs",
     "dev": "pnpm build && cf dev",
     "check": "pnpm build && cf deploy --dry-run",
-    "test": "node --test test/*.test.js"
+    "test": "pnpm build && node --test test/*.test.js"
   },
   "devDependencies": {
     "cf": "1.0.0",
