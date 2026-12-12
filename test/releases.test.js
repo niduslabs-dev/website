@@ -18,6 +18,7 @@ import {
   serveReleases,
 } from "../src/releases.js";
 import { unhashedReferences } from "../scripts/fingerprint.mjs";
+import { ANALYTICS, ANALYTICS_BEACON_ORIGIN, ANALYTICS_SCRIPT_ORIGIN, withAnalytics } from "../src/analytics.js";
 import ASSET_MANIFEST from "../dist/asset-manifest.json" with { type: "json" };
 
 const NOTES = `# Release notes
@@ -134,7 +135,7 @@ describe("renderReleasesPage", () => {
     );
   });
 
-  it("has no inline styles, and no scripts but the speculation rules", () => {
+  it("has no inline styles, and no scripts but the speculation rules and Web Analytics", () => {
     for (const page of [html, renderFallbackPage("drop")]) {
       assert.equal(page.split(SPECULATION_RULES).length, 2);
       assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(page)));
@@ -161,13 +162,16 @@ describe("SECURITY_HEADERS", () => {
     }
   });
 
-  it("allows the speculation rules by their hash, fonts and styles only from the site", () => {
+  it("allows the speculation rules by their hash, Web Analytics, fonts and styles only from the site", () => {
     const json = SPECULATION_RULES.replace(/^<script[^>]*>/, "").replace(/<\/script>$/, "");
     const hash = `'sha256-${createHash("sha256").update(json).digest("base64")}'`;
     const policies = [...headers.matchAll(/Content-Security-Policy: (.+)/g)].map((m) => m[1]);
     assert.equal(policies.length, 1, "one policy for every page, /splito included");
     for (const policy of [SECURITY_HEADERS["Content-Security-Policy"], ...policies]) {
-      assert.ok(policy.includes(`script-src ${hash};`), policy);
+      const directive = (name) => policy.split("; ").find((part) => part.startsWith(`${name} `));
+      assert.equal(directive("script-src"), `script-src ${hash} ${ANALYTICS_SCRIPT_ORIGIN}`, policy);
+      assert.equal(directive("connect-src"), `connect-src 'self' ${ANALYTICS_BEACON_ORIGIN}`, policy);
+      assert.ok(ANALYTICS.includes(`src="${ANALYTICS_SCRIPT_ORIGIN}/`), ANALYTICS);
       assert.ok(policy.includes("font-src 'self';"), policy);
       assert.ok(policy.includes("style-src 'self';"), policy);
       assert.ok(!policy.includes("unsafe-inline"), policy);
@@ -220,7 +224,7 @@ const SITE_NAME_JSON_LD =
   '<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Nidus Labs","url":"https://niduslabs.dev/"}</script>';
 
 function withoutRules(page) {
-  return page.replace(SPECULATION_RULES, "").replace(SITE_NAME_JSON_LD, "");
+  return page.replace(SPECULATION_RULES, "").replace(SITE_NAME_JSON_LD, "").replace(ANALYTICS, "");
 }
 
 /** Hands `waitUntil` work to a test, which drains it, including work queued by work already running. */
@@ -863,7 +867,7 @@ describe("Splito mark", () => {
   });
 });
 
-describe("fingerprinted CSS", () => {
+describe("the built site", () => {
   const site = new URL("../dist/public/", import.meta.url);
   const builtPages = readdirSync(site, { recursive: true })
     .filter((path) => path.endsWith(".html"))
@@ -894,6 +898,19 @@ describe("fingerprinted CSS", () => {
       assert.deepEqual(unhashedReferences(html, ASSET_MANIFEST), [], where);
       assert.ok(html.includes('rel="stylesheet"'), where);
     }
+  });
+
+  it("carry the Web Analytics tag once, in the head, on every built page and every Worker page", () => {
+    for (const [where, html] of [...builtPages, ...workerPages]) {
+      assert.equal(html.split(ANALYTICS).length, 2, where);
+      assert.ok(html.indexOf(ANALYTICS) < html.indexOf("</head>"), where);
+    }
+  });
+
+  it("adds the Web Analytics tag only to a page with one head, once", () => {
+    assert.equal(withAnalytics("<head></head><body>"), `<head>${ANALYTICS}\n</head><body>`);
+    assert.throws(() => withAnalytics("<body>", "/x.html"), /\/x\.html needs exactly one <\/head>/);
+    assert.throws(() => withAnalytics(withAnalytics("<head></head>")), /already has/);
   });
 
   it("serves the hashed files immutable and not the plain names", () => {

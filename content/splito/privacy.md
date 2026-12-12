@@ -1,6 +1,6 @@
 # Splito privacy policy
 
-Last updated 4 December 2026
+Last updated 12 December 2026
 
 Splito helps you keep track of shared expenses with friends and groups. It's made by Nidus Labs, the studio of Jatin, an independent developer in India. This policy explains what Splito collects, why, who it's shared with, and what you can do about it. Questions go to [support@niduslabs.dev](mailto:support@niduslabs.dev).
 
@@ -58,6 +58,7 @@ Splito uses these companies to run. Each handles data only to provide its servic
 - **Google and Apple**: sign-in.
 - **Expo, Apple and Google**: deliver notifications. A notification's text (who added what, the description and the amount) passes through Expo and then Apple's or Google's push service to reach your device. When one person makes many changes at once, Splito holds the rest of their notifications on Cloudflare for up to an hour and then sends one summary.
 - **Sentry**: receives the scrubbed crash and error reports, kept for 30 days.
+- **Cloudflare Web Analytics**: counts page views on niduslabs.dev, Splito's website. It uses no cookies and doesn't collect personal data.
 
 Some of these are outside India, so your data may be processed in other countries. Splito is never shared with advertisers or data brokers.
 

@@ -5,8 +5,9 @@
  * 2. builds Splito's legal pages into it (`build-legal.mjs`);
  * 3. renames every CSS and JS file by its content hash (`styles.<hash>.css`) and
  *    points every page's links at the new names; the plain names aren't served;
- * 4. marks the hashed files immutable in `_headers`;
- * 5. writes `dist/asset-manifest.json` (plain path → hashed path), which the
+ * 4. adds the Cloudflare Web Analytics tag to every page (`src/analytics.js`);
+ * 5. marks the hashed files immutable in `_headers`;
+ * 6. writes `dist/asset-manifest.json` (plain path → hashed path), which the
  *    Worker imports for the releases pages.
  *
  * It builds into a staging folder and swaps it in, so `cf dev` never serves a
@@ -17,6 +18,7 @@ import { appendFile, cp, readFile, readdir, rename, rm, writeFile } from "node:f
 import { basename, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { withAnalytics } from "../src/analytics.js";
 import { buildLegal } from "./build-legal.mjs";
 import {
   FINGERPRINTED,
@@ -57,7 +59,10 @@ for (const file of all.filter((path) => FINGERPRINTED.test(path)).sort()) {
 
 for (const file of all.filter((path) => path.endsWith(".html"))) {
   const where = sitePath(file);
-  const html = rewriteReferences(await readFile(file, "utf8"), manifest, where);
+  const html = withAnalytics(
+    rewriteReferences(await readFile(file, "utf8"), manifest, where),
+    where,
+  );
   const left = unhashedReferences(html, manifest);
   if (left.length) throw new Error(`${where} still links ${left.join(", ")}`);
   await writeFile(file, html);

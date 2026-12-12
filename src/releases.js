@@ -32,6 +32,7 @@
  */
 
 import ASSET_MANIFEST from "../dist/asset-manifest.json" with { type: "json" };
+import { ANALYTICS } from "./analytics.js";
 import { SPECULATION_RULES } from "./speculation-rules.js";
 
 export { SPECULATION_RULES };
@@ -118,7 +119,7 @@ const FONT_PRELOAD = `<link rel="preload" href="/fonts/manrope-v23-latin.woff2" 
  */
 export const SECURITY_HEADERS = {
   "Content-Security-Policy":
-    "default-src 'self'; script-src 'sha256-847EZdFsX2cco7+bqj5pOFUdrNS1p98vdmlYxGOZNig='; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "default-src 'self'; script-src 'sha256-847EZdFsX2cco7+bqj5pOFUdrNS1p98vdmlYxGOZNig=' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "X-Content-Type-Options": "nosniff",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
@@ -205,6 +206,7 @@ function head(slug, { title, description, canonical }) {
 ${FONT_PRELOAD}
 ${STUDIO_STYLES}
 ${SPECULATION_RULES}
+${ANALYTICS}
 </head>
 <body>
 `;
@@ -425,6 +427,7 @@ function splitoTop() {
 <link rel="preload" href="/fonts/plus-jakarta-sans-v12-latin.woff2" as="font" type="font/woff2" crossorigin>
 ${SPLITO_STYLES}
 ${SPECULATION_RULES}
+${ANALYTICS}
 </head>
 <body>
 

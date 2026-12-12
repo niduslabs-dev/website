@@ -89,7 +89,7 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           url=https://niduslabs.dev/splito/privacy
-          expected='Encrypted backups of the database are kept for 14 days'
+          expected='counts page views on niduslabs.dev'
           for _ in $(seq 1 12); do
             # DNS over HTTPS through Cloudflare, as in the dashboard's deploy:
             # a runner's resolver may hold a stale answer for the domain.
@@ -113,7 +113,7 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           url=https://niduslabs.dev/splito/privacy.md
-          expected='Encrypted backups of the database are kept for 14 days'
+          expected='counts page views on niduslabs.dev'
           body=$(curl --silent --fail --max-time 10 \
             --doh-url https://cloudflare-dns.com/dns-query "$url?v=${SHA:0:12}")
           if ! grep -qF "$expected" <<< "$body"; then
