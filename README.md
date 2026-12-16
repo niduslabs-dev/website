@@ -54,7 +54,7 @@ Only CI deploys (`.github/workflows/ci.yml`). Never `cf deploy` from a laptop.
 3. When that sentence changes, update `expected` in both steps of the workflow.
 
 **Secrets and runners:**
-- Needs the repo secret `CLOUDFLARE_API_TOKEN`: the shared Nidus Labs token, with Workers deploy rights on the account in `cloudflare.config.ts`.
+- Needs `CLOUDFLARE_API_TOKEN` in the `production` environment (main only): a token that can deploy the `niduslabs-website` Worker and nothing else.
 - Deploying runs use the `LINUX_RUNNER` variable when set, else `ubuntu-latest`. Reason given: the zone's Bot Fight Mode challenges GitHub's own runners, so the live check can't pass from them. (check: Bot Fight Mode has been off since 2026-11-16)
 - Pull requests (forks too) run on GitHub's own `ubuntu-latest`, without the secret, and never on the self-hosted Mac.
 
