@@ -1,6 +1,6 @@
 # Device docs
 
-Device lets a coding agent use an app on the iOS Simulator or an Android emulator. It reads the screen as text, taps, types and scrolls, and keeps agents from stepping on each other.
+Device lets a coding agent use an app on the iOS Simulator, an Android emulator or an Android phone. It reads the screen as text, taps, types and scrolls, and keeps agents from stepping on each other.
 
 ## Install
 
@@ -29,6 +29,7 @@ The macOS binaries are signed with a Developer ID and notarized. Check the insta
 - macOS or Linux, on arm64 or amd64.
 - **iOS:** a Mac with Xcode and a booted simulator. Developed on Xcode 27.3 and iOS 27.3.
 - **Android:** `adb` on your PATH and a running emulator with Android 14 or newer. Tested on Android 16. On Linux, Device drives Android only.
+- **Android phones, experimental:** USB debugging, or wireless debugging after `adb pair`. Tested on a Pixel 7a. [Setting a phone up](https://github.com/niduslabs-dev/device/blob/main/docs/android-phones.md)
 
 ### Teach your agent
 
@@ -120,6 +121,10 @@ Swipes across the ref, or across the middle of the screen. On Android, a list th
 #### `device <id> back`
 
 Goes back. On iOS it needs a single Back button.
+
+#### `device <id> home`
+
+Presses Home and prints the home screen. On iOS, `tap`, `hold` and `type` are refused there, since Device can't follow an app opened from an icon. Use `open` to start one.
 
 #### `device <id> hide-keyboard`
 
@@ -245,7 +250,7 @@ A switch tap on iOS prints 64 bytes instead of the whole screen's 903. The metho
 
 ## Limits
 
-- **No physical devices yet.** Simulators and emulators only.
+- **iPhones aren't supported.** Android phones are, as an experiment. While a phone's screen is off or it's locked, nothing is read or sent.
 - **One tool at a time on Android.** A session holds the emulator's one UiAutomation connection. `uiautomator dump`, Maestro and Appium can't read it until `done`, and a session can't start while one of them is connected.
 - **The keyboard differs.** Its keys are listed on iOS and not on Android. Android leaves out elements that are wholly under the keyboard.
 - **Covered refs:** a view on top that isn't a control isn't detected.
