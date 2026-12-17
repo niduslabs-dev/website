@@ -4,7 +4,6 @@ const action = demo.querySelector(".action");
 const result = demo.querySelector(".result");
 const copy = document.querySelector(".copy");
 const command = copy.querySelector("code");
-const feedback = copy.querySelector(".message");
 const announcement = document.querySelector(".announce");
 const feedbackDuration = 2000;
 
@@ -39,18 +38,15 @@ copy.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(command.textContent);
     copy.setAttribute("data-copied", "");
-    feedback.textContent = "Copied";
     announcement.textContent = "Command copied";
   } catch {
     copy.removeAttribute("data-copied");
     window.getSelection().selectAllChildren(command);
-    feedback.textContent = "Selected";
     announcement.textContent = "Copy is blocked. Command selected";
   }
   clearTimeout(resetFeedback);
   resetFeedback = setTimeout(() => {
     copy.removeAttribute("data-copied");
-    feedback.textContent = "Copy";
     announcement.textContent = "";
   }, feedbackDuration);
 });

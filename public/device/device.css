@@ -151,6 +151,7 @@ em {
   color: var(--paper);
   padding: 1.2em;
   border-radius: 0.6rem;
+  min-height: var(--hit);
 }
 
 .demo {
@@ -307,10 +308,7 @@ h2 {
     display: none;
   }
   .copy {
-    font-size: clamp(0.58rem, 2.7vw, 0.8rem);
-  }
-  .copy .face {
-    gap: 0.55em;
+    font-size: clamp(0.58rem, 3.4vw, 0.8rem);
   }
   .demo {
     display: block;
@@ -446,21 +444,11 @@ footer a {
   overflow: hidden;
   clip-path: inset(50%);
 }
-.feedback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* The viewBox is cropped to the drawing, so both ends of the button have equal padding. */
+.copy svg {
   flex: none;
-  gap: 0.4em;
-  overflow: hidden;
-}
-.message {
-  width: 8ch;
-  text-align: start;
-}
-.feedback svg {
-  width: 1.35em;
-  height: 1.35em;
+  width: 1.15em;
+  height: 1.15em;
   overflow: visible;
 }
 .check {
@@ -526,9 +514,6 @@ footer a:focus-visible {
   .copy[data-copied] .face::before {
     animation: sweep var(--reveal) linear;
   }
-  .copy[data-copied] .message {
-    animation: roll var(--reveal) var(--ease-out);
-  }
   .value {
     animation: flash var(--reveal) var(--ease-out);
   }
@@ -561,12 +546,6 @@ footer a:focus-visible {
 @keyframes sweep {
   to {
     transform: translateX(100%);
-  }
-}
-@keyframes roll {
-  from {
-    opacity: 0;
-    transform: translateY(75%);
   }
 }
 @keyframes flash {
