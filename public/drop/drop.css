@@ -114,10 +114,24 @@ a:hover {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+/* One ring everywhere, in the text's colour, hugging the shape of what it's on. */
 :focus-visible {
-  outline: 0.1875rem solid currentColor;
-  outline-offset: 0.1875rem;
-  border-radius: 0.5rem;
+  outline: 0.125rem solid currentColor;
+  outline-offset: 0.125rem;
+}
+/* A text link is 44 px tall to press; its ring sits close around the words. */
+nav a,
+.links a {
+  padding-inline: 0.75rem;
+  margin-inline: -0.75rem;
+  border-radius: 0.875rem;
+}
+nav a:focus-visible,
+.links a:focus-visible {
+  outline-offset: -0.375rem;
+}
+nav .brand:focus-visible {
+  outline-offset: 0;
 }
 
 .stage {
@@ -225,7 +239,7 @@ nav a {
 .press {
   position: absolute;
   border-radius: 999px;
-  color: var(--moss);
+  color: var(--link);
 }
 .stage[data-state="ready"] .undo,
 .stage[data-state="done"] .install,
@@ -235,19 +249,23 @@ nav a {
 .press:after {
   content: "";
   position: absolute;
-  inset: -0.7rem -0.6rem;
+  inset: -0.8rem -0.6rem;
 }
 .install {
-  right: 3.6%;
-  bottom: 5.8%;
-  width: 20%;
-  height: 15.6%;
+  right: 4.5%;
+  bottom: 7.3%;
+  width: 17.7%;
+  height: 11.8%;
 }
 .undo {
-  left: 2%;
-  bottom: 4%;
-  width: 20%;
-  height: 18.5%;
+  left: 3.8%;
+  bottom: 8.4%;
+  width: 10%;
+  height: 9%;
+  border-radius: 0.375rem;
+}
+.undo:after {
+  inset: -1rem -0.6rem;
 }
 @media (prefers-reduced-motion: no-preference) {
   .press {
@@ -800,11 +818,16 @@ dd {
   grid-template-columns: 1.75rem minmax(0, 1fr);
   gap: 0.75rem;
   align-items: center;
-  width: 100%;
+  width: calc(100% + 1rem);
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
   min-height: 2.75rem;
   text-align: left;
   font-weight: 560;
   border-radius: 0.6rem;
+}
+.tale button:focus-visible {
+  outline-offset: -0.125rem;
 }
 .tale button:hover {
   background: color-mix(in srgb, currentColor 8%, transparent);
@@ -868,7 +891,7 @@ dd {
 }
 .skip:focus-visible {
   top: 0.75rem;
-  outline-color: var(--ink);
+  outline-color: var(--paper);
 }
 nav [aria-current="page"]:not(.brand) {
   text-decoration: underline;
