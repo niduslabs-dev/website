@@ -50,9 +50,11 @@
 .home .skip:focus { top: 0.75rem; }
 
 /* Rooms. One is open and takes the width the others give up. */
-.home .rooms { position: relative; display: flex; gap: var(--gap); min-height: 0; }
+.home .rooms {
+  --open: calc(min(100vw, 120rem) - 2 * var(--pad) - 3 * (var(--closed) + var(--gap)));   /* the open room's width */
+  position: relative;
+  display: flex; gap: var(--gap); min-height: 0; }
 .home .room {
-  --open: calc(min(100vw, 120rem) - 2 * var(--pad) - 3 * (var(--closed) + var(--gap)));
   position: relative;
   flex: 0 0 var(--closed);
   min-width: 0;
@@ -224,23 +226,66 @@
 .js .inside:not(.play) :is(picture, .lift, .ring, code) { transition: none; }
 
 /*
- * Opening: the page is the logo, then it divides into rooms. It plays once, and not when you come from another page
- * here (.seen).
- * One move, with each part starting before the last has ended: the frame eases in, the rooms widen out of it from left
- * to right, and the dot glides to the first room and opens into its button. Only transform, opacity and clip-path
- * change, so nothing is laid out again while it runs. INTRO_MS in home.js is when it ends.
+ * Opening: the page is the logo, and the logo becomes the rooms. Its ring is four joined pieces, one lying under each
+ * room. Its ink turns into the rooms' colours while it thickens, closing in around the dot as one shape. Then the pieces
+ * draw apart into the cards and the dot glides to the first room and opens into its button. The real rooms stay see-through
+ * over the pieces until the two match exactly, so nothing fades out or jumps. It plays once, and not when you come
+ * from another page here (.seen). INTRO_MS in home.js is when it ends.
  */
-.home .rooms::before, .home .rooms::after { content: ""; position: absolute; opacity: 0; pointer-events: none; }
+.home .ring-of-rooms { display: none; }
+.home .rooms::after { content: ""; position: absolute; opacity: 0; pointer-events: none; }
 @media (width >= 64rem) {
   .home {
-    --part: 460ms;                               /* when the frame starts to give way */
-    --land: 1160ms;                              /* when the dot reaches the button */
+    --ring-width: 1.5rem;
+    --ring-corner: 6.5rem;
+    --close: 420ms;                              /* when the ring starts to thicken */
+    --part: 800ms;                               /* when its pieces start to draw apart */
+    --leave: 780ms;                              /* when the dot sets off, the ring closed behind it */
+    --land: 1320ms;                              /* when it reaches the button */
+    --whole: 1440ms;                             /* when the last piece has become its card */
     --span: calc(min(100vw, 120rem) - 2 * var(--pad));
     --rise: calc(max(100dvh, 38rem) - 5rem - var(--pad));
     --flow: cubic-bezier(0.22, 1, 0.36, 1);
     --carry: cubic-bezier(0.6, 0, 0.15, 1);
   }
-  .home .rooms::before { inset: 0; border: 1.5rem solid var(--text); border-radius: 7rem; animation: frame 840ms both; }
+  .home .drop { --nth: 1; }
+  .home .pane { --nth: 2; }
+  .home .device { --nth: 3; }
+
+  /* Each piece is its room plus half the gap on each side, so together they leave no seam. */
+  .home .ring-of-rooms { --half: calc(var(--gap) / 2); display: block; position: absolute; inset: 0; opacity: 0; pointer-events: none; animation: shown var(--whole), settle 400ms var(--flow); }
+  .home .ring-of-rooms i {
+    --joined: inset(0);
+    --apart: inset(0 calc(var(--half) + 0.0625rem) 0 var(--half) round var(--corner));
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--open) + var(--half) + (var(--nth) - 1) * (var(--closed) + var(--gap)));
+    width: calc(var(--closed) + var(--gap) + 0.0625rem);   /* the sliver overlaps the next piece, against hairlines */
+    background: var(--wall);
+    clip-path: var(--apart);
+    animation: part 520ms var(--flow) calc(var(--part) + 40ms * var(--nth, 0)) backwards;
+  }
+  .home .ring-of-rooms i::before { content: ""; position: absolute; inset: 0; background: var(--text); opacity: 0; animation: ink 360ms ease-in-out var(--close) backwards; }
+  /* The ring's inside. It closes to nothing where the dot is. */
+  .home .ring-of-rooms::after { content: ""; position: absolute; inset: var(--ring-width); background: var(--ground); clip-path: inset(65% 50% 35% 50% round 50vmax); animation: close 390ms cubic-bezier(0.55, 0, 0.45, 1) var(--close) backwards; }
+  .home .ring-of-rooms .splito {
+    --joined: inset(0 round var(--ring-corner) 0 0 var(--ring-corner));
+    --apart: inset(0 calc(var(--half) + 0.0625rem) 0 0 round var(--corner));
+    left: 0;
+    width: calc(var(--open) + var(--half) + 0.0625rem);
+  }
+  .home .ring-of-rooms .device {
+    --joined: inset(0 round 0 var(--ring-corner) var(--ring-corner) 0);
+    --apart: inset(0 0 0 var(--half) round var(--corner));
+    width: calc(var(--closed) + var(--half));
+  }
+
+  /* The rooms over them: see-through until the pieces are whole, their contents arriving as each fills. */
+  .home .room { animation: bare var(--whole); }
+  .home .room :is(.icon, .name, .sign) { animation: appear 380ms calc(var(--part) + 160ms + 50ms * var(--nth, 0)) backwards; }
+  .home .inside { animation: rise 620ms var(--flow) calc(var(--part) + 160ms) backwards; }
+
   /* The dot as the logo draws it, resting where the button's round end will be. */
   .home .rooms::after {
     z-index: 3;
@@ -250,22 +295,18 @@
     height: 10rem;
     border-radius: 50%;
     background: var(--leaf);
-    animation: seed 480ms var(--flow) 80ms backwards, carry calc(var(--land) - var(--part)) var(--carry) var(--part) backwards, shown var(--land);
+    animation: seed 440ms var(--flow) 60ms backwards, carry calc(var(--land) - var(--leave)) var(--carry) var(--leave) backwards, shown var(--land);
   }
-  .home .room { animation: widen 760ms var(--flow) calc(var(--part) + var(--nth, 0) * 70ms) backwards; }
-  .home .drop { --nth: 1; }
-  .home .pane { --nth: 2; }
-  .home .device { --nth: 3; }
-  .home .inside { animation: rise 620ms var(--flow) calc(var(--part) + 260ms) backwards; }
-  .home .dot { animation: hidden var(--land), unroll 460ms var(--flow) var(--land) backwards; }
+  .home .dot { animation: hidden var(--land), unroll 440ms var(--flow) var(--land) backwards; }
   .home .dot span { animation: appear 260ms calc(var(--land) + 140ms) backwards; }
-  .seen .home :is(.room, .inside, .dot, .dot span), .seen .home .rooms::before, .seen .home .rooms::after { animation: none; }
+  .seen .home .ring-of-rooms { display: none; }
+  .seen .home :is(.room, .icon, .name, .sign, .inside, .dot, .dot span), .seen .home .room :is(.icon, .name, .sign), .seen .home .rooms::after { animation: none; }
 }
-@keyframes frame {
-  0% { opacity: 0; transform: scale(0.955); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-  48% { opacity: 1; transform: none; animation-timing-function: ease-in; }
-  100% { opacity: 0; transform: scale(1.012); }
-}
+@keyframes settle { from { opacity: 0; transform: scale(0.955); } to { opacity: 1; } }
+@keyframes part { from { clip-path: var(--joined); } to { clip-path: var(--apart); } }
+@keyframes close { from { clip-path: inset(0 round calc(var(--ring-corner) - var(--ring-width))); } }
+@keyframes ink { from { opacity: 1; } }
+@keyframes bare { from, to { background-color: transparent; } }
 @keyframes seed { from { scale: 0; } }
 @keyframes carry {
   /* translate, not transform: it applies before seed's scale, so the dot grows where it stands. */
@@ -274,7 +315,6 @@
 }
 @keyframes shown { from, to { opacity: 1; } }
 @keyframes hidden { from, to { opacity: 0; } }
-@keyframes widen { from { opacity: 0; clip-path: inset(5% 13% round 3.5rem); } 40% { opacity: 1; } to { opacity: 1; clip-path: inset(0 round var(--corner)); } }
 @keyframes rise { from { opacity: 0; transform: translateY(1.5rem); } }
 @keyframes unroll { from { clip-path: inset(0 calc(100% - var(--pill)) 0 0 round 3rem); } to { clip-path: inset(0 round 3rem); } }
 @keyframes appear { from { opacity: 0; } }
@@ -336,6 +376,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .home *, .home ::before, .home ::after { transition: none !important; animation: none !important; }
+  .home .ring-of-rooms { display: none; }
 }
 /* Forced colours drop the walls, so rooms and buttons keep an edge. */
 @media (forced-colors: active) {
