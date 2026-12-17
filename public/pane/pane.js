@@ -66,7 +66,8 @@
   const marks = document.querySelector(".marks");
   const word = document.querySelector("#word");
   const win = document.querySelector("#window");
-  const touch = matchMedia("(hover: none), (max-width: 60rem)");
+  const touch = matchMedia("(hover: none)");
+  const stacked = matchMedia("(max-width: 60rem)"); // the window sits under the words
   let tool = "inspect";
   let pinned = null;
   let line = null;
@@ -105,7 +106,7 @@
       const hits = SCREEN.views.filter((v) => inside(viewRect(v, s), x, y));
       hits.sort((a, b) => a.w * a.h - b.w * b.h);
       if (hits[0]) return { view: hits[0] };
-      return { el: win };
+      return inside(s, x, y) ? null : { el: win }; // a gap between views is no view
     }
     const hit = el.closest(TARGETS);
     return hit ? { el: hit.closest(".crop") ?? hit.closest("svg")?.parentElement ?? hit } : null;
@@ -239,11 +240,12 @@
 
   let hovered = null;
   let grab = null; // where a drag of the file began
+  let swallow = false; // the next click ends a drag, so it isn't a click
   let opening = true;
   function draw() {
     marks.replaceChildren();
     if (tool === "off") return;
-    if (line) return drawLine();
+    if (line) return line.live && line.travel <= MOVED ? undefined : drawLine();
     if (tool === "measure") return;
     if (pinned) drawInspect(pinned, true);
     else if (opening && !hovered) drawOpening();
@@ -263,12 +265,22 @@
     pick(b.dataset.tool === tool ? "off" : b.dataset.tool);
     if (b.matches(".done")) document.querySelector('[data-tool="inspect"]').focus({ preventScroll: true });
   }));
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && tool !== "off") pick(pinned || line ? tool : "off"); });
+  // Esc undoes one thing: the file being held, else the line or pin, else the tool.
+  addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (grab || target.classList.contains("is-held")) {
+      release();
+      return hold(false);
+    }
+    if (tool === "off") return;
+    swallow = !!line?.live; // the button is still down: its click belongs to the drag just cancelled
+    pick(pinned || line ? tool : "off");
+  });
 
   // Inspect: hovering outlines, a click on anything that isn't a link or button pins it.
   addEventListener("pointermove", (e) => {
     if (e.pointerType === "touch") return;
-    if (line?.live) { line.b = snapEnd(line.a, { x: e.pageX, y: e.pageY }, line.edges, e.shiftKey); return draw(); }
+    if (line?.live) { line.travel = Math.max(line.travel, Math.hypot(e.pageX - line.from.x, e.pageY - line.from.y)); line.b = snapEnd(line.a, { x: e.pageX, y: e.pageY }, line.edges, e.shiftKey); return draw(); }
     if (tool !== "inspect") return;
     const next = grab ? null : find(e.pageX, e.pageY);
     if (next?.el === hovered?.el && next?.view === hovered?.view) return;
@@ -278,7 +290,7 @@
   });
   document.addEventListener("pointerleave", () => { hovered = null; draw(); });
   document.addEventListener("click", (e) => {
-    if (line?.moved) { e.preventDefault(); e.stopPropagation(); line.moved = false; return; }
+    if (swallow) { e.preventDefault(); e.stopPropagation(); swallow = false; return; }
     if (tool !== "inspect" || e.target.closest("a,button") || !getSelection().isCollapsed) return;
     const next = find(e.pageX, e.pageY);
     opening = false;
@@ -298,14 +310,15 @@
     if (tool !== "measure" || e.button !== 0 || e.pointerType === "touch" || e.target.closest(".pill,.apk")) return;
     const list = edges();
     const a = snap({ x: e.pageX, y: e.pageY }, list);
-    line = { a, b: a, edges: list, live: true, moved: false };
+    line = { a, b: a, edges: list, live: true, from: { x: e.pageX, y: e.pageY }, travel: 0 };
   });
   addEventListener("pointerup", () => {
+    setTimeout(() => { swallow = false; }); // only the click this drag makes is swallowed
     if (!line?.live) return;
     line.live = false;
-    line.moved = Math.hypot(line.b.x - line.a.x, line.b.y - line.a.y) > MOVED;
-    if (!line.moved) line = null;
-    else setTimeout(() => { if (line) line.moved = false; }); // only the click this drag makes is swallowed
+    // The pointer's own travel decides, not the line's: snapping can move an end further than the hand did.
+    if (line.travel > MOVED) swallow = true;
+    else line = null;
     draw();
   });
   addEventListener("pointercancel", () => { line = null; draw(); });
@@ -352,16 +365,11 @@
   apk.addEventListener("pointerup", release);
   apk.addEventListener("pointercancel", release);
   held.setAttribute("aria-hidden", true);
-  addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    release();
-    hold(false);
-  });
   apk.addEventListener("click", () => { 
     if (!dragged) {
       hold(!target.classList.contains("is-held"));
       // On a phone the window is under the file: bring both into view, so a second tap puts it back.
-      if (touch.matches && target.classList.contains("is-held")) apk.scrollIntoView({ block: "start" });
+      if (stacked.matches && target.classList.contains("is-held")) apk.scrollIntoView({ block: "start" });
     }
     dragged = false;
   });

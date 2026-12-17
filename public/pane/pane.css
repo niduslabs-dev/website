@@ -63,7 +63,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .skip { position: absolute; left: var(--gutter); top: -4rem; z-index: 9; background: var(--ink); color: var(--ground); padding: .75rem 1rem; border-radius: var(--radius); }
 .skip:focus { top: .5rem; }
 
-.bar, footer { display: flex; justify-content: space-between; align-items: center; padding: 1rem var(--gutter); }
+.bar, footer { display: flex; gap: 1rem; justify-content: space-between; align-items: center; padding: 1rem var(--gutter); }
 .bar nav { display: flex; gap: 1.75rem; }
 .bar a, footer a { min-height: 2.75rem; display: inline-flex; align-items: center; gap: .6rem; }
 .brand { font-weight: 650; font-size: 1.1875rem; letter-spacing: -.02em; }
@@ -170,7 +170,7 @@ footer { color: var(--soft); padding-bottom: 6rem; }
 [data-tool-on="measure"] body { cursor: crosshair; user-select: none; -webkit-user-select: none; }
 [data-tool-on="measure"] img, [data-tool-on="measure"] a { -webkit-user-drag: none; }
 
-@media (hover: none), (max-width: 60rem) {
+@media (hover: none) {
   .for-touch { display: inline; } .for-mouse { display: none; }
   .pill [data-tool="measure"] { display: none; }
 }
@@ -202,6 +202,9 @@ footer { color: var(--soft); padding-bottom: 6rem; }
   .get, .hint { margin-top: 1.5rem; }
 }
 @media (max-height: 54rem) and (max-width: 60rem) { #word { font-size: min(42vw, 38vh); } }
+@media (max-width: 22rem) { .bar nav { gap: 1rem; } .bar { font-size: .9375rem; } }
+/* A very small window: no hint, and the toolbar sits in the corner, clear of the words. */
+@media (max-height: 36rem) { .hint { display: none; } .pill { left: auto; right: 1rem; translate: none; } }
 @media (max-height: 30rem) { .hero .lead, .get { margin-top: 1rem; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .held { transition: none; } }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .pill { background: var(--ground); backdrop-filter: none; box-shadow: 0 0 0 .0625rem var(--ink); } :root, .drop { --soft: var(--ink); } }
