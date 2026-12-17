@@ -1,0 +1,35 @@
+# Lints Device's install script and runs it for real on Linux, on both architectures, when it changes.
+name: Install script
+
+on:
+  push:
+    paths: ["public/device/install", ".github/workflows/install-script.yml"]
+  pull_request:
+    paths: ["public/device/install", ".github/workflows/install-script.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lint
+        run: shellcheck -s sh public/device/install
+      - name: Install, then install again
+        run: |
+          export DEVICE_INSTALL_DIR="$RUNNER_TEMP/bin"
+          sh < public/device/install
+          "$DEVICE_INSTALL_DIR/device" --version
+          out=$(sh < public/device/install)
+          echo "$out"
+          grep -q 'is already installed' <<< "$out"

@@ -13,3 +13,7 @@
   Content-Type: text/markdown; charset=utf-8
 /splito/terms.md
   Content-Type: text/markdown; charset=utf-8
+
+# Device's install script, for `curl … | sh`. Plain text, so a browser shows it instead of downloading it.
+/device/install
+  Content-Type: text/plain; charset=utf-8

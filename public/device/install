@@ -1,0 +1,120 @@
+#!/bin/sh
+# Installs the latest release of Device (https://github.com/niduslabs-dev/device).
+#
+#   curl -fsSL https://niduslabs.dev/device/install | sh
+#
+# Installs to ~/.local/bin, or to $DEVICE_INSTALL_DIR if it's set. Doesn't use sudo and
+# doesn't edit shell config. Running it again installs the latest release, or does nothing
+# if that is already there.
+
+set -eu
+
+releases=https://github.com/niduslabs-dev/device/releases
+
+fail() {
+	printf 'device install: %s\n' "$1" >&2
+	exit 1
+}
+
+need() {
+	command -v "$1" >/dev/null 2>&1 || fail "$1 is needed and wasn't found."
+}
+
+fetch() {
+	curl -fsSL --proto '=https' --retry 2 --connect-timeout 15 --max-time 300 "$@"
+}
+
+sha256() {
+	if command -v sha256sum >/dev/null 2>&1; then
+		sha256sum "$1" | awk '{ print $1 }'
+	elif command -v shasum >/dev/null 2>&1; then
+		shasum -a 256 "$1" | awk '{ print $1 }'
+	else
+		fail "sha256sum or shasum is needed to verify the download."
+	fi
+}
+
+cleanup() {
+	if [ -n "${tmp:-}" ]; then rm -rf "$tmp"; fi
+	if [ -n "${staged:-}" ]; then rm -f "$staged"; fi
+}
+
+main() {
+	case $(uname -s) in
+	Darwin) os=darwin ;;
+	Linux) os=linux ;;
+	*) fail "Device runs on macOS and Linux. $(uname -s) isn't supported." ;;
+	esac
+
+	case $(uname -m) in
+	arm64 | aarch64) arch=arm64 ;;
+	x86_64 | amd64) arch=amd64 ;;
+	*) fail "Device is built for arm64 and amd64. $(uname -m) isn't supported." ;;
+	esac
+	# Under Rosetta uname says x86_64.
+	if [ "$os" = darwin ] && [ "$(sysctl -n sysctl.proc_translated 2>/dev/null || true)" = 1 ]; then
+		arch=arm64
+	fi
+
+	for tool in curl tar awk mktemp; do need "$tool"; done
+
+	if [ -n "${DEVICE_INSTALL_DIR:-}" ]; then
+		dir=$DEVICE_INSTALL_DIR
+	else
+		[ -n "${HOME:-}" ] || fail "HOME isn't set. Set DEVICE_INSTALL_DIR to the folder to install in."
+		dir=$HOME/.local/bin
+	fi
+
+	latest=$(fetch -I -o /dev/null -w '%{url_effective}' "$releases/latest") ||
+		fail "couldn't reach $releases. Check your connection and try again."
+	version=${latest##*/v}
+	printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' ||
+		fail "couldn't tell the latest version from $latest"
+
+	target=$dir/device
+	[ ! -d "$target" ] || fail "$target is a folder."
+	if [ -x "$target" ] && [ "$("$target" --version 2>/dev/null || true)" = "device $version" ]; then
+		printf 'device %s is already installed in %s\n' "$version" "$dir"
+	else
+		tmp=
+		staged=
+		trap cleanup EXIT
+		trap 'exit 130' INT
+		trap 'exit 143' TERM
+		tmp=$(mktemp -d)
+		asset=device_${version}_${os}_${arch}.tar.gz
+
+		printf 'Downloading device %s for %s %s\n' "$version" "$os" "$arch"
+		fetch -o "$tmp/$asset" "$releases/download/v$version/$asset" || fail "couldn't download $asset"
+		fetch -o "$tmp/checksums.txt" "$releases/download/v$version/checksums.txt" || fail "couldn't download checksums.txt"
+
+		expected=$(awk -v name="$asset" '$2 == name || $2 == "*" name { print $1; exit }' "$tmp/checksums.txt")
+		[ -n "$expected" ] || fail "$asset isn't listed in checksums.txt. Nothing was installed."
+		actual=$(sha256 "$tmp/$asset")
+		[ "$actual" = "$expected" ] || fail "$asset doesn't match its checksum. Nothing was installed."
+
+		tar -xzf "$tmp/$asset" -C "$tmp" device || fail "couldn't unpack $asset"
+		mkdir -p "$dir" || fail "couldn't create $dir"
+		staged=$dir/.device-install.$$
+		cp "$tmp/device" "$staged" || fail "couldn't write to $dir"
+		chmod 755 "$staged"
+		[ "$("$staged" --version)" = "device $version" ] || fail "the downloaded binary doesn't run here. Nothing was installed."
+		mv -f "$staged" "$target" || fail "couldn't write $target"
+		staged=
+		printf 'Installed device %s in %s\n' "$version" "$dir"
+	fi
+
+	case ":${PATH:-}:" in
+	*":$dir:"*)
+		found=$(command -v device || true)
+		if [ -n "$found" ] && [ "$found" != "$target" ]; then
+			printf '\nAnother device comes first on your PATH: %s\n' "$found"
+		fi
+		;;
+	*)
+		printf '\n%s is not on your PATH. Add it in your shell config, for example:\n  export PATH="%s:%s"\n' "$dir" "$dir" "\$PATH"
+		;;
+	esac
+}
+
+main "$@"
