@@ -25,22 +25,29 @@ function print(text, value, rest) {
   result.replaceChildren(text, changed, rest);
 }
 
-/** Replays `device tap` on a row. The output is what Device 0.5.0 prints on this screen. */
+/** Replays `device tap` on a row. The output is what Device 0.6.0 prints on this screen, shortened. */
 function tap(ref) {
   target = ref;
   highlight(ref);
   sent.textContent = `device mnj77bes tap ${ref}`;
   const state = demo.querySelector(`.line[data-ref="${ref}"] .state`);
-  if (state) {
+  if (!state.dataset.choice) {
     const before = state.textContent;
     const after = before === "on" ? "off" : "on";
     state.textContent = after;
     demo.dataset[ref] = after;
     print(`${ref}  `, `${before} → ${after}`, "  ·  11 unchanged");
-  } else {
-    demo.dataset.choice = ref;
-    print("", "no change", "  ·  Take a shot to see the checkmark.");
+    return;
   }
+  const last = demo.dataset.choice;
+  if (last === ref) {
+    print("", "no change", "");
+    return;
+  }
+  demo.querySelector(`.line[data-ref="${last}"] .state`).textContent = "";
+  state.textContent = "selected";
+  demo.dataset.choice = ref;
+  print(`${last}  not selected  ·  `, `${ref}  selected`, "  ·  10 unchanged");
 }
 
 for (const row of demo.querySelectorAll(".line, .row")) {
