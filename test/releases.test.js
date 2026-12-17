@@ -240,10 +240,9 @@ describe("static pages", () => {
 
   it("have no inline styles, and only approved scripts", () => {
     for (const [path, html] of pages) {
-      const app = /^(device|drop)\/index\.html$/.exec(path)?.[1];
-      const demo = `<script defer src="/${app}/${app}.js"></script>`;
-      assert.equal(html.includes(demo), app !== undefined, path);
-      assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(html).replace(demo, "")), path);
+      const script = `<script defer src="${PAGE_SCRIPTS[path]}"></script>`;
+      assert.equal(html.includes(script), path in PAGE_SCRIPTS, path);
+      assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(html).replace(script, "")), path);
     }
   });
 
@@ -254,6 +253,9 @@ describe("static pages", () => {
     }
   });
 });
+
+/** The pages that run a script of their own, from a file. */
+const PAGE_SCRIPTS = { "index.html": "/home.js", "device/index.html": "/device/device.js", "drop/index.html": "/drop/drop.js" };
 
 /** A page without its speculation rules, for checks that it has no other script. */
 /** The home page's site name for search engines: a data block, never run, so the policy doesn't apply to it. */
@@ -926,6 +928,8 @@ describe("the built site", () => {
       "/device/docs.js",
       "/drop/drop.css",
       "/drop/drop.js",
+      "/home.css",
+      "/home.js",
       "/pane/pane.css",
       "/product.css",
       "/releases.css",

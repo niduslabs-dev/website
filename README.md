@@ -14,7 +14,7 @@ The website of Nidus Labs, a one-person app studio. Live at [niduslabs.dev](http
 
 ## How it works
 
-- HTML and CSS live in `public/`. Device uses a local script to replay a simulator session and copy the Homebrew command. Its installer stays at `/device/install`
+- HTML and CSS live in `public/`. The home page's script opens its rooms. Device's replays a simulator session and copies the Homebrew command. Its installer stays at `/device/install`
 - `pnpm build` makes the served site in `dist/public/` (gitignored): `public/`, plus the legal pages, with every CSS and JS file renamed by its content hash (`styles.<hash>.css`) so browsers can cache it for a year.
 - Served by a Cloudflare Worker with static assets.
 - Splito's privacy policy and terms are written in Markdown in `content/splito/`. The build turns them into the pages and also publishes the Markdown itself.

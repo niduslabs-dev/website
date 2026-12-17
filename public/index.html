@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Nidus Labs</title>
 <meta name="description" content="Nidus Labs: a home for little ideas.">
 <meta property="og:title" content="Nidus Labs">
@@ -15,52 +16,74 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/manrope-v23-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/home/splito-expense.webp" as="image" type="image/webp">
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/home.css">
+<script defer src="/home.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Nidus Labs","url":"https://niduslabs.dev/"}</script>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.md"}},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
 </head>
-<body>
+<body class="home">
+<a class="skip" href="#apps">Skip to the apps</a>
 <div class="page">
-<header class="site">
+<header>
 <a class="brand" href="/"><img class="mark-light" src="/mark.svg" alt=""><img class="mark-dark" src="/mark-on-dark.svg" alt="">Nidus <span>Labs</span></a>
-<nav class="site" aria-label="Main"><a href="#apps">Apps</a><a href="mailto:hello@niduslabs.dev">Contact</a></nav>
-</header>
-
-<main>
-<section class="hero">
 <h1>A home for little ideas.</h1>
-<p>An independent studio making small apps for everyday life.</p>
+<p class="about">An independent studio making small apps for everyday life.</p>
+<a class="contact" href="mailto:hello@niduslabs.dev">Contact</a>
+</header>
+<main class="rooms" id="apps">
+<section class="room splito open" aria-label="Splito">
+<a class="door" href="/splito" aria-label="Splito"></a>
+<img class="icon" src="/splito/icon.png" width="80" height="80" alt="">
+<span class="name" aria-hidden="true">Splito</span>
+<span class="sign" aria-hidden="true"><i class="half"></i><i class="half"></i></span>
+<div class="inside">
+<div class="scene"><div class="handset"><div class="glass"><img decoding="async" fetchpriority="high" src="/home/splito-expense.webp" width="720" height="1566" alt="Splito: a dinner of ₹4,860 shared with friends"></div><img class="lift" src="/home/splito-card.webp" width="1108" height="702" alt="You get back ₹3,580.66. Your part is ₹1,279.34."></div></div>
+<h2 class="say">Split the bill with friends. <span>Skip the awkward maths.</span></h2>
+<a class="go" href="/splito"><span>See Splito</span></a>
+<a class="also" href="https://apps.apple.com/app/id6820949431">App Store</a>
+</div>
 </section>
-
-<section class="apps" id="apps" aria-label="Apps">
-<article class="app">
-<img src="/splito/icon.png" alt="">
-<div>
-<h2><a class="app-name" href="/splito">Splito</a> <span class="badge">New</span></h2>
-<p>Share expenses with friends and groups, and settle up without the awkward maths.</p>
-<div class="links"><a href="/splito">About</a><a href="/splito/privacy">Privacy</a><a href="/splito/terms">Terms</a><a href="mailto:support@niduslabs.dev">Support</a></div>
+<section class="room drop" aria-label="Drop">
+<a class="door" href="/drop" aria-label="Drop"></a>
+<img class="icon" src="/drop/icon.png" width="80" height="80" alt="">
+<span class="name" aria-hidden="true">Drop</span>
+<span class="sign" aria-hidden="true"><i class="chute"><i class="tile"></i></i><i class="slot"></i></span>
+<div class="inside">
+<div class="scene"><div class="panel swap"><picture class="before"><source srcset="/home/drop-ready-dark.webp" media="(prefers-color-scheme: dark)"><img decoding="async" src="/home/drop-ready-light.webp" width="800" height="504" alt="Drop offers to install Pane" fetchpriority="low"></picture><picture class="after"><source srcset="/home/drop-done-dark.webp" media="(prefers-color-scheme: dark)"><img decoding="async" src="/home/drop-done-light.webp" width="800" height="504" alt="Drop shows Pane in Applications" fetchpriority="low"></picture><i class="press"></i></div></div>
+<h2 class="say">Install Mac apps in one click. <span>Never open a disk image.</span></h2>
+<a class="go" href="/drop"><span>See Drop</span></a>
+<a class="also" href="https://github.com/niduslabs-dev/drop/releases/latest/download/Drop.dmg">Download</a>
 </div>
-</article>
-<article class="app">
-<img class="mac-icon" src="/drop/icon.png" alt="">
-<div>
-<h2><a class="app-name" href="/drop">Drop</a> <span class="badge">New</span></h2>
-<p>Install Mac apps from a disk image or zip in one click, without mounting or unzipping it.</p>
-<div class="links"><a href="/drop">About</a><a href="https://github.com/niduslabs-dev/drop/releases/latest/download/Drop.dmg">Download</a><a href="https://github.com/niduslabs-dev/drop">GitHub</a><a href="mailto:support@niduslabs.dev">Support</a></div>
-</div>
-</article>
-<article class="app">
-<img class="mac-icon" src="/pane/icon.png" alt="">
-<div>
-<h2><a class="app-name" href="/pane">Pane</a> <span class="badge">New</span></h2>
-<p>The Android emulator in a clean Mac window, inside a device frame.</p>
-<div class="links"><a href="/pane">About</a><a href="https://github.com/niduslabs-dev/pane/releases/latest/download/Pane.dmg">Download</a><a href="https://github.com/niduslabs-dev/pane">GitHub</a><a href="mailto:support@niduslabs.dev">Support</a></div>
-</div>
-</article>
 </section>
+<section class="room pane" aria-label="Pane">
+<a class="door" href="/pane" aria-label="Pane"></a>
+<img class="icon" src="/pane/icon.png" width="80" height="80" alt="">
+<span class="name" aria-hidden="true">Pane</span>
+<span class="sign" aria-hidden="true"><i class="phone"></i><i class="sheet"></i></span>
+<div class="inside">
+<div class="scene"><div class="window swap"><picture class="before"><source srcset="/home/pane-plain-dark.webp" media="(prefers-color-scheme: dark)"><img decoding="async" src="/home/pane-plain-light.webp" width="760" height="1614" alt="An Android emulator in a Pane window" fetchpriority="low"></picture><picture class="after"><source srcset="/home/pane-inspect-dark.webp" media="(prefers-color-scheme: dark)"><img decoding="async" src="/home/pane-inspect-light.webp" width="760" height="1614" alt="Pane shows the size and position of a row" fetchpriority="low"></picture></div></div>
+<h2 class="say">The Android emulator in a Mac window. <span>Measure anything on it.</span></h2>
+<a class="go" href="/pane"><span>See Pane</span></a>
+<a class="also" href="https://github.com/niduslabs-dev/pane/releases/latest/download/Pane.dmg">Download</a>
+</div>
+</section>
+<section class="room device" aria-label="Device">
+<a class="door" href="/device" aria-label="Device"></a>
+<img class="icon" src="/device/apple-touch-icon.png" width="80" height="80" alt="">
+<span class="name" aria-hidden="true">Device</span>
+<span class="sign" aria-hidden="true"><i class="track"><i class="knob"></i></i></span>
+<div class="inside">
+<div class="scene"><div class="handset"><div class="glass swap"><picture class="before"><source srcset="/home/device-off-dark.webp" media="(prefers-color-scheme: dark)"><img decoding="async" src="/home/device-off-light.webp" width="720" height="1566" alt="iOS Settings with a switch off" fetchpriority="low"></picture><picture class="after"><source srcset="/home/device-on-dark.webp" media="(prefers-color-scheme: dark)"><img decoding="async" src="/home/device-on-light.webp" width="720" height="1566" alt="The same switch, on" fetchpriority="low"></picture></div><i class="ring"></i><p class="command"><code>device mnj77bes tap e25</code></p></div></div>
+<h2 class="say">Give your agent a phone. <span>One CLI for simulators and emulators.</span></h2>
+<a class="go" href="/device"><span>See Device</span></a>
+<a class="also" href="https://github.com/niduslabs-dev/device">GitHub</a>
+</div>
+</section>
+<a class="dot" href="/splito"><span>See Splito</span></a>
 </main>
-
-<footer class="site">
+<footer>
 <span>© 2026 Nidus Labs</span>
 <a href="mailto:hello@niduslabs.dev">hello@niduslabs.dev</a>
 </footer>
