@@ -240,7 +240,7 @@ describe("static pages", () => {
 });
 
 /** The pages that run a script of their own, from a file. */
-const PAGE_SCRIPTS = { "index.html": "/home.js", "device/index.html": "/device/device.js", "drop/index.html": "/drop/drop.js", "pane/index.html": "/pane/pane.js" };
+const PAGE_SCRIPTS = { "index.html": "/home.js", "device/index.html": "/device/device.js", "drop/index.html": "/drop/drop.js", "pane/index.html": "/pane/pane.js", "splito/index.html": "/splito/splito.js" };
 
 /** A page without its speculation rules, for checks that it has no other script. */
 /** The home page's site name for search engines: a data block, never run, so the policy doesn't apply to it. */
@@ -523,21 +523,14 @@ describe("Splito's releases page", () => {
   const LATEST =
     '<h2 id="v0-13-4">0.13.4</h2><time class="date" datetime="2026-11-28">28 Nov 2026</time><span class="chip latest">Latest</span>';
 
-  it("is in Splito's own design: its header, back link, serif title, band and footer", () => {
+  it("is in /splito's own design: its header, the title beside the till roll, the store badges and its footer", () => {
     assert.ok(html.includes("<title>Splito release notes</title>"));
     assert.ok(html.includes(`<link rel="stylesheet" href="${ASSET_MANIFEST["/splito/splito.css"]}">`));
     assert.ok(!html.includes(ASSET_MANIFEST["/styles.css"]));
-    assert.ok(!html.includes('class="appbar"') && !html.includes('class="site"'));
     assert.ok(html.includes('<a class="brand" href="/splito" aria-label="Splito home">'));
-    assert.ok(html.includes('<a href="/splito#how">How it works</a>'));
-    assert.ok(html.includes('<a class="btn btn-primary" href="#get">Get the app</a>'));
-    assert.ok(html.includes('<a class="back" href="/splito" aria-label="Back to Splito">'));
-    assert.ok(html.includes('<h1 id="title">Release <em>notes.</em></h1>'));
-    assert.ok(html.includes('<p class="lede">Every version of Splito, newest first.</p>'));
-    assert.ok(html.includes('<h2 id="get-title">Start the <em>tab.</em></h2>'));
-    assert.ok(
-      html.includes('A <a href="/">Nidus Labs</a> app · <a href="/splito/privacy">Privacy</a>'),
-    );
+    assert.ok(html.includes('<h1 id="title">Release notes.</h1>'));
+    assert.ok(html.includes('<p class="sub">Every version of Splito, newest first.</p>'));
+    assert.ok(html.includes('<a href="/">By Nidus Labs</a><a href="/splito/privacy">Privacy</a>'));
     assert.ok(!html.includes("support@"));
     assert.ok(!html.includes(".dmg"));
     assert.ok(!html.includes("github.com"));
@@ -545,7 +538,7 @@ describe("Splito's releases page", () => {
 
   it("starts with Skip to content and preloads Splito's body font", () => {
     assert.ok(html.includes('<a class="skip" href="#content">Skip to content</a>'));
-    assert.ok(html.includes('<main id="content">'));
+    assert.ok(html.includes('<main id="content" class="bill-room">'));
     assert.ok(
       html.includes(
         '<link rel="preload" href="/fonts/plus-jakarta-sans-v12-latin.woff2" as="font" type="font/woff2" crossorigin>',
@@ -553,8 +546,8 @@ describe("Splito's releases page", () => {
     );
   });
 
-  it("puts the versions on a timeline, the production version filled and marked Latest, with dates", () => {
-    assert.ok(html.includes('<section class="timeline" aria-label="Versions">'));
+  it("prints the versions down one roll, the production version marked Latest, with dates", () => {
+    assert.ok(html.includes('<section class="table" aria-label="Versions">'));
     assert.ok(
       html.includes(
         `<article class="rel is-latest" aria-labelledby="v0-13-4">\n<div class="head">${LATEST}</div>`,
@@ -619,7 +612,7 @@ describe("Splito's releases page", () => {
 
   it("puts Release notes in the header, marked as the current page", () => {
     for (const page of [html, renderEmptyPage("splito"), renderFallbackPage("splito")]) {
-      assert.ok(page.includes('<a href="/splito/releases" aria-current="page">Release notes</a>'));
+      assert.ok(page.includes('<a class="quiet" href="/splito/releases" aria-current="page">Release notes</a>'));
     }
   });
 
@@ -675,10 +668,10 @@ describe("Splito's releases page", () => {
     const page = renderFallbackPage("splito");
     assert.ok(
       page.includes(
-        '<p class="lede">The release notes can’t be loaded right now. Try again in a minute.</p>',
+        '<p class="sub">The release notes can’t be loaded right now. Try again in a minute.</p>',
       ),
     );
-    assert.ok(!page.includes('class="timeline"'));
+    assert.ok(!page.includes('class="paper"'));
     assert.ok(!page.includes("github.com"));
     assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(page) + withoutRules(html)));
     assert.equal(page.split(SPECULATION_RULES).length, 2);
@@ -740,12 +733,12 @@ describe("Splito's releases page", () => {
     assert.ok(updates.calls.every((call) => call.startsWith(`GET ${origin}/`)));
   });
 
-  it("has a quiet empty page: the timeline's first dot, dashed, beside one line", () => {
+  it("has a quiet empty page: one line on the roll", () => {
     const page = renderEmptyPage("splito");
-    assert.ok(page.includes('<p class="lede">Every version of Splito, newest first.</p>'));
+    assert.ok(page.includes('<p class="sub">Every version of Splito, newest first.</p>'));
     assert.ok(
       page.includes(
-        '<article class="rel is-soon"><p class="state-line">Release notes appear here once Splito is out.</p></article>',
+        '<p class="state-line">Release notes appear here once Splito is out.</p>',
       ),
     );
     assert.ok(!page.includes("can’t be loaded"));
@@ -918,6 +911,7 @@ describe("the built site", () => {
       "/pane/pane.css",
       "/pane/pane.js",
       "/splito/splito.css",
+      "/splito/splito.js",
       "/styles.css",
     ]);
   });

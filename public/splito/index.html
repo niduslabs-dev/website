@@ -4,200 +4,215 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Splito · Split expenses. Stay friends.</title>
-<meta name="description" content="Track what you spend, split what you share, and settle up over UPI. Add friends by name, even before they join. No passwords, no ads.">
+<meta name="description" content="Scan a bill, tap who had what, and everyone gets their share. Settle a whole trip in the fewest payments. Free, with no ads and no phone number.">
 <meta property="og:site_name" content="Splito">
 <meta property="og:title" content="Splito · Split expenses. Stay friends.">
-<meta property="og:description" content="Track what you spend, split what you share, and settle up over UPI. Add friends by name, even before they join.">
+<meta property="og:description" content="Scan a bill, tap who had what, and everyone gets their share. Settle a whole trip in the fewest payments.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://niduslabs.dev/splito">
 <meta property="og:image" content="https://niduslabs.dev/splito/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#6559B3">
+<meta name="theme-color" content="#6B5CF0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2D2383" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://niduslabs.dev/splito">
 <link rel="icon" href="/splito/favicon.ico" sizes="any">
-<link rel="icon" href="/splito/favicon-32.png" type="image/png">
+<link rel="icon" href="/splito/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/splito/apple-touch-icon.png">
 <link rel="preload" href="/fonts/plus-jakarta-sans-v12-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.md"}},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
 <link rel="stylesheet" href="/splito/splito.css">
+<script defer src="/splito/splito.js"></script>
 </head>
 <body>
 
 <a class="skip" href="#content">Skip to content</a>
-<header class="nav">
-  <div class="wrap">
-    <a class="brand" href="/splito" aria-label="Splito home">
-      <!-- The Splito app icon, as on the stores and the favicon. -->
-      <img class="brand-icon" src="/splito/icon.png" width="32" height="32" alt="">
-      Splito
-    </a>
-    <nav aria-label="Sections">
-      <a href="#how">How it works</a>
-      <a href="#groups">Groups</a>
-      <a href="#settle">Settle up</a>
-      <a href="#privacy">Privacy</a>
-      <a href="/splito/releases">Release notes</a>
-    </nav>
-    <a class="btn btn-primary" href="#get">Get the app</a>
-  </div>
-</header>
 
 <main id="content">
-  <section class="hero" aria-labelledby="hero-title">
+  <section id="how" class="bill-room" aria-labelledby="hero-title">
+    <div class="wrap hero">
+      <div class="pitch">
+        <header>
+          <a class="brand" href="/splito" aria-label="Splito home"><img class="brand-icon" src="/splito/icon.png" width="36" height="36" alt="">Splito</a>
+          <a class="quiet" href="/splito/releases">Release notes</a>
+        </header>
+        <div class="say">
+          <h1 id="hero-title">Split expenses. Stay&nbsp;friends.</h1>
+          <p class="sub">Tap who had what. Splito does the maths. Tear off a strip when someone pays.</p>
+          <div class="stores">
+          <a class="store-badge" href="https://apps.apple.com/app/id6820949431"><picture><source media="(prefers-color-scheme: dark)" srcset="/splito/store/app-store-white.svg"><img src="/splito/store/app-store-black.svg" width="144" height="48" alt="Download on the App Store"></picture></a>
+          <span class="store-soon" aria-disabled="true"><img class="play" src="/splito/store/google-play.png" width="184" height="71" alt="Google Play, coming soon"><span class="soon">Coming soon</span></span>
+        </div>
+        </div>
+      </div>
+
+      <div class="table">
+        <div class="paper" role="group" aria-label="An example bill you can split">
+          <div class="place"><b>Fisherman’s Wharf</b><span>Goa, 22 Nov. You paid.</span></div>
+          <ul class="items">
+          <li class="item" data-item="prawns" data-price="1480">
+            <div class="print"><span>Prawns</span><span>1,480.00</span></div>
+            <div class="who" role="group" aria-label="Who had Prawns"><button type="button" class="had" data-person="you" aria-pressed="true" aria-label="You had Prawns"><span class="face is-you"><img src="/splito/faces/you.svg" width="44" height="44" alt=""></span></button><button type="button" class="had" data-person="krrish" aria-pressed="true" aria-label="Krrish had Prawns"><span class="face is-krrish"><img src="/splito/faces/krrish.svg" width="44" height="44" alt=""></span></button><button type="button" class="had" data-person="rudy" aria-pressed="true" aria-label="Rudy had Prawns"><span class="face is-rudy"><img src="/splito/faces/rudy.svg" width="44" height="44" alt=""></span></button><button type="button" class="had" data-person="sohail" aria-pressed="false" aria-label="Sohail had Prawns"><span class="face is-sohail"><img src="/splito/faces/sohail.svg" width="44" height="44" alt=""></span></button><button type="button" class="had" data-person="ananya" aria-pressed="false" aria-label="Ananya had Prawns"><span class="face is-ananya"><img src="/splito/faces/ananya.svg" width="44" height="44" alt=""></span></button></div>
+            <p class="cut">493.33 each</p>
+          </li>
+          <li class="item is-shared" data-item="thali" data-price="1280">
+            <div class="print"><span>Fish thali ×2</span><span>1,280.00</span></div>
+            <div class="who" role="group" aria-label="Who had Fish thali ×2"><button type="button" class="had" data-person="you" aria-pressed="false" aria-label="You had Fish thali ×2"><span class="face is-you"><img src="/splito/faces/you.svg" width="44" height="44" alt=""></span></button><button type="button" class="had" data-person="krrish" aria-pressed="false" aria-label="Krrish had Fish thali ×2"><span class="face is-krrish"><img src="/splito/faces/krrish.svg" width="44" height="44" alt=""></span></button><button type="button" class="had" data-person="rudy" aria-pressed="false" aria-label="Rudy had Fish thali ×2"><span class="face is-rudy"><img src="/splito/faces/rudy.svg" width="44" height="44" alt=""></span></button><button type="button" class="had" data-person="sohail" aria-pressed="false" aria-label="Sohail had Fish thali ×2"><span class="face is-sohail"><img src="/splito/faces/sohail.svg" width="44" height="44" alt=""></span></button><button type="button" class="had" data-person="ananya" aria-pressed="false" aria-label="Ananya had Fish thali ×2"><span class="face is-ananya"><img src="/splito/faces/ananya.svg" width="44" height="44" alt=""></span></button></div>
+            <p class="cut">All five: 256.00</p>
+          </li>
+          <li class="item" data-item="beer" data-price="1040">
+            <div class="print"><span>Beer</span><span>1,040.00</span></div>
+            <div class="who" role="group" aria-label="Who had Beer"><button type="button" class="had" data-person="you" aria-pressed="false" aria-label="You had Beer"><span class="face is-you"><img src="/splito/faces/you.svg" width="44" height="44" alt=""></span></button><button type="button" class="had" data-person="krrish" aria-pressed="true" aria-label="Krrish had Beer"><span class="face is-krrish"><img src="/splito/faces/krrish.svg" width="44" height="44" alt=""></span></button><button type="button" class="had" data-person="rudy" aria-pressed="true" aria-label="Rudy had Beer"><span class="face is-rudy"><img src="/splito/faces/rudy.svg" width="44" height="44" alt=""></span></button><button type="button" class="had" data-person="sohail" aria-pressed="true" aria-label="Sohail had Beer"><span class="face is-sohail"><img src="/splito/faces/sohail.svg" width="44" height="44" alt=""></span></button><button type="button" class="had" data-person="ananya" aria-pressed="false" aria-label="Ananya had Beer"><span class="face is-ananya"><img src="/splito/faces/ananya.svg" width="44" height="44" alt=""></span></button></div>
+            <p class="cut">346.66 each</p>
+          </li>
+          <li class="item" data-item="crab" data-price="1060">
+            <div class="print"><span>Crab xacuti</span><span>1,060.00</span></div>
+            <div class="who" role="group" aria-label="Who had Crab xacuti"><button type="button" class="had" data-person="you" aria-pressed="true" aria-label="You had Crab xacuti"><span class="face is-you"><img src="/splito/faces/you.svg" width="44" height="44" alt=""></span></button><button type="button" class="had" data-person="krrish" aria-pressed="false" aria-label="Krrish had Crab xacuti"><span class="face is-krrish"><img src="/splito/faces/krrish.svg" width="44" height="44" alt=""></span></button><button type="button" class="had" data-person="rudy" aria-pressed="false" aria-label="Rudy had Crab xacuti"><span class="face is-rudy"><img src="/splito/faces/rudy.svg" width="44" height="44" alt=""></span></button><button type="button" class="had" data-person="sohail" aria-pressed="false" aria-label="Sohail had Crab xacuti"><span class="face is-sohail"><img src="/splito/faces/sohail.svg" width="44" height="44" alt=""></span></button><button type="button" class="had" data-person="ananya" aria-pressed="true" aria-label="Ananya had Crab xacuti"><span class="face is-ananya"><img src="/splito/faces/ananya.svg" width="44" height="44" alt=""></span></button></div>
+            <p class="cut">530.00 each</p>
+          </li>
+          </ul>
+          <div class="print total"><span>TOTAL</span><span>4,860.00</span></div>
+        </div>
+        <ul class="strips" aria-label="Everyone’s share">
+          <li class="slot" data-person="you"><div class="strip is-yours"><span class="face is-you"><img src="/splito/faces/you.svg" width="44" height="44" alt=""></span><span class="name">You</span><span class="share">₹<span class="exact">1,279.34</span><span class="whole">1,279</span></span><span class="word">your part</span></div></li>
+          <li class="slot" data-person="krrish"><span class="stub" aria-hidden="true">Paid</span><button type="button" class="strip" aria-pressed="false" aria-label="Krrish owes you ₹1,096.00. Mark as paid"><span class="face is-krrish"><img src="/splito/faces/krrish.svg" width="44" height="44" alt=""></span><span class="name">Krrish</span><span class="share">₹<span class="exact">1,096.00</span><span class="whole">1,096</span></span><span class="word">owes you</span></button></li>
+          <li class="slot" data-person="rudy"><span class="stub" aria-hidden="true">Paid</span><button type="button" class="strip" aria-pressed="false" aria-label="Rudy owes you ₹1,096.00. Mark as paid"><span class="face is-rudy"><img src="/splito/faces/rudy.svg" width="44" height="44" alt=""></span><span class="name">Rudy</span><span class="share">₹<span class="exact">1,096.00</span><span class="whole">1,096</span></span><span class="word">owes you</span></button></li>
+          <li class="slot" data-person="sohail"><span class="stub" aria-hidden="true">Paid</span><button type="button" class="strip" aria-pressed="false" aria-label="Sohail owes you ₹602.66. Mark as paid"><span class="face is-sohail"><img src="/splito/faces/sohail.svg" width="44" height="44" alt=""></span><span class="name">Sohail</span><span class="share">₹<span class="exact">602.66</span><span class="whole">603</span></span><span class="word">owes you</span></button></li>
+          <li class="slot" data-person="ananya"><span class="stub" aria-hidden="true">Paid</span><button type="button" class="strip" aria-pressed="false" aria-label="Ananya owes you ₹786.00. Mark as paid"><span class="face is-ananya"><img src="/splito/faces/ananya.svg" width="44" height="44" alt=""></span><span class="name">Ananya</span><span class="share">₹<span class="exact">786.00</span><span class="whole">786</span></span><span class="word">owes you</span></button></li>
+        </ul>
+        <p class="vh" role="status"></p>
+        <p class="hint"><span class="hint-go">An example bill. Go on, change it.</span><span class="hint-done">All square. <button type="button" class="again">Split it again</button></span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scan-room" aria-labelledby="scan-title">
     <div class="wrap">
+      <div class="scan-say">
+        <h2 id="scan-title">Nobody types the bill.</h2>
+        <div>
+          <p class="sub">Scan the paper, or share in a screenshot from Swiggy or Zomato. Splito reads the items.</p>
+          <p class="sub">Then everyone claims what they had, from their own phone. Tax follows the food. The photo is never stored.</p>
+        </div>
+      </div>
+      <div class="scan">
+        <div class="scanner">
+          <div class="stage">
+            <div class="unread"><img class="rough" src="/splito/crumpled-bill.webp" width="1120" height="1280" loading="lazy" alt="A crumpled paper bill from Fisherman’s Wharf for 4,860.00."></div>
+            <div class="neat">
+              <p><b>Fisherman’s Wharf</b><small>4 items</small></p>
+              <ul>
+            <li><span><b>Prawns</b><small>Shared by everyone</small></span><b>₹1,480.00</b></li>
+            <li><span><b>Fish thali ×2</b><small>Shared by everyone</small></span><b>₹1,280.00</b></li>
+            <li><span><b>Beer</b><small>Shared by everyone</small></span><b>₹1,040.00</b></li>
+            <li><span><b>Crab xacuti</b><small>Shared by everyone</small></span><b>₹1,060.00</b></li>
+              </ul>
+              <p class="match"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7 12.4l3.4 3.4L17 9"/></svg>Matches the bill ₹4,860.00</p>
+            </div>
+            <span class="beam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span>
+            <input type="range" min="0" max="100" value="50" step="1" aria-label="Scan across the bill" aria-valuetext="50% read">
+          </div>
+          <p class="hint">Drag the scanner across the bill.</p>
+        </div>
+        <figure class="iphone">
+          <i class="key action"></i><i class="key up"></i><i class="key down"></i><i class="key side"></i>
+          <div class="body"><div class="screen"><img src="/splito/ios-expense.webp" width="804" height="1748" loading="lazy" alt="The same bill in Splito on iPhone: ₹4,860.00, what you get back, and each item with who had it."><i class="island"></i></div></div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="groups" class="chat-room" aria-labelledby="groups-title">
+    <div class="wrap">
+      <div class="chat" role="group" aria-label="A group chat">
+        <div class="msg"><span class="face is-rudy"><img src="/splito/faces/rudy.svg" width="56" height="56" alt="Rudy"></span><span class="bubble">who paid for dinner??</span></div>
+        <div class="msg"><span class="face is-krrish"><img src="/splito/faces/krrish.svg" width="56" height="56" alt="Krrish"></span><span class="bubble">wait how much do I owe</span></div>
+        <div class="msg is-me"><span class="bubble">it’s all in Splito</span></div>
+        <div class="msg is-me"><button type="button" class="bubble invite" aria-haspopup="dialog"><img src="/splito/icon.png" width="56" height="56" alt=""><span><b>Goa Trip 2026</b><small>Tap to join the group</small></span></button></div>
+        <div class="msg reply" hidden><span class="face is-ananya"><img src="/splito/faces/ananya.svg" width="56" height="56" alt="Ananya"></span><span class="bubble">found me!</span></div>
+      </div>
+      <div class="under">
+        <h2 id="groups-title">One link and the whole trip is in.</h2>
+        <p class="sub">Someone not on Splito yet? Add them by name and start splitting. Send them their own link, and it all moves to their account when they join.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="settle" class="knot-room" aria-labelledby="settle-title">
+    <div class="wrap knot">
       <div>
-        <div class="eyebrow">Free · iPhone and Android</div>
-        <h1 id="hero-title">Split expenses.<br><em>Stay friends.</em></h1>
-        <p class="sub">Track what you spend, split what you share, and settle up over UPI. Add friends by name, even before they join.</p>
+        <p class="count" aria-hidden="true"><span class="ten">10</span><span class="four">4</span></p>
+        <h2 id="settle-title" aria-live="polite"><span class="ten"><span class="vh">10 </span>ways for five friends to owe each other.</span><span class="four"><span class="vh">4 </span>payments and everyone is settled.</span></h2>
+        <p class="sub">Splito finds the fewest. Copy a friend’s UPI ID, pay in any UPI app, and record it. Cash counts too.</p>
+        <button type="button" class="pill untangle"><span class="ten">Untangle it</span><span class="four">Tangle it again</span></button>
+      </div>
+      <svg class="web" viewBox="0 0 600 600" role="img" aria-label="Five friends, each joined to the other four by a tangle of lines." data-solved="Krrish pays you ₹14,822.30. Sohail pays you ₹2,484.66. Ananya pays Rudy ₹33,249.20. Sohail pays Rudy ₹3,327.50.">
+            <defs><clipPath id="head"><circle r="44"/></clipPath></defs>
+            <path class="debt stays" data-ends="175 472 98 234" data-bend="330 -120" d="M175 472 C480 273 -206 433 98 234"/>
+            <path class="debt stays" data-ends="300 88 98 234" data-bend="120 330" d="M300 88 C353 467 46 -144 98 234"/>
+            <path class="debt stays" data-ends="425 472 502 234" data-bend="-330 -110" d="M425 472 C120 283 806 423 502 234"/>
+            <path class="debt stays" data-ends="300 88 502 234" data-bend="-150 310" d="M300 88 C217 447 584 -124 502 234"/>
+            <path class="debt" data-ends="175 472 300 88" data-bend="250 -190" d="M175 472 C467 154 8 406 300 88"/>
+            <path class="debt" data-ends="175 472 502 234" data-bend="-190 260" d="M175 472 C94 653 583 53 502 234"/>
+            <path class="debt" data-ends="175 472 425 472" data-bend="160 -300" d="M175 472 C418 172 182 772 425 472"/>
+            <path class="debt" data-ends="98 234 502 234" data-bend="-300 -130" d="M98 234 C-67 104 667 364 502 234"/>
+            <path class="debt" data-ends="98 234 425 472" data-bend="260 190" d="M98 234 C467 503 56 203 425 472"/>
+            <path class="debt" data-ends="300 88 425 472" data-bend="-150 -280" d="M300 88 C192 -64 533 624 425 472"/>
+            <g class="pays" transform="translate(137 353)"><rect x="-74" y="-21" width="148" height="42" rx="21"/><text y="7">₹14,822.30</text></g><path class="tip" d="M-9 -11 L9 0 L-9 11 Z" transform="translate(118 293) rotate(-108)"/>
+            <g class="pays" transform="translate(199 161)"><rect x="-74" y="-21" width="148" height="42" rx="21"/><text y="7">₹2,484.66</text></g><path class="tip" d="M-9 -11 L9 0 L-9 11 Z" transform="translate(149 198) rotate(144)"/>
+            <g class="pays" transform="translate(463 353)"><rect x="-74" y="-21" width="148" height="42" rx="21"/><text y="7">₹33,249.20</text></g><path class="tip" d="M-9 -11 L9 0 L-9 11 Z" transform="translate(482 293) rotate(-72)"/>
+            <g class="pays" transform="translate(401 161)"><rect x="-74" y="-21" width="148" height="42" rx="21"/><text y="7">₹3,327.50</text></g><path class="tip" d="M-9 -11 L9 0 L-9 11 Z" transform="translate(451 198) rotate(36)"/>
+            <g class="node is-krrish" transform="translate(175 472)"><circle r="44"/><image href="/splito/faces/krrish.svg" x="-40" y="-34" width="80" height="80" clip-path="url(#head)"/><text y="72">Krrish</text></g>
+            <g class="node is-you" transform="translate(98 234)"><circle r="44"/><image href="/splito/faces/you.svg" x="-40" y="-34" width="80" height="80" clip-path="url(#head)"/><text x="-54" y="8" class="end">You</text></g>
+            <g class="node is-sohail" transform="translate(300 88)"><circle r="44"/><image href="/splito/faces/sohail.svg" x="-40" y="-34" width="80" height="80" clip-path="url(#head)"/><text y="-58">Sohail</text></g>
+            <g class="node is-rudy" transform="translate(502 234)"><circle r="44"/><image href="/splito/faces/rudy.svg" x="-40" y="-34" width="80" height="80" clip-path="url(#head)"/><text x="54" y="8" class="start">Rudy</text></g>
+            <g class="node is-ananya" transform="translate(425 472)"><circle r="44"/><image href="/splito/faces/ananya.svg" x="-40" y="-34" width="80" height="80" clip-path="url(#head)"/><text y="72">Ananya</text></g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="get" class="zero-room" aria-labelledby="get-title">
+    <div class="wrap zero-wrap">
+      <div>
+        <p class="nil" role="img" aria-label="₹0"><span>₹</span><svg class="zero" viewBox="23 22.905 210 210.19" aria-hidden="true"><path class="lead" d="M115 34.905 A12 12 0 0 0 101.2 23.041 A92 92 0 0 0 101.2 204.959 A12 12 0 0 0 115 193.095 Z"/><path class="trail" d="M141 62.905 A12 12 0 0 1 154.8 51.041 A92 92 0 0 1 154.8 232.959 A12 12 0 0 1 141 221.095 Z"/></svg></p>
+        <h2 id="get-title">That’s the idea.</h2>
         <div class="stores">
           <a class="store-badge" href="https://apps.apple.com/app/id6820949431"><picture><source media="(prefers-color-scheme: dark)" srcset="/splito/store/app-store-white.svg"><img src="/splito/store/app-store-black.svg" width="144" height="48" alt="Download on the App Store"></picture></a>
           <span class="store-soon" aria-disabled="true"><img class="play" src="/splito/store/google-play.png" width="184" height="71" alt="Google Play, coming soon"><span class="soon">Coming soon</span></span>
         </div>
-        <div class="chips" aria-label="Highlights">
-          <span class="chip">No passwords</span>
-          <span class="chip">No ads</span>
-          <span class="chip">Any currency</span>
-        </div>
       </div>
-
-      <div class="receipt-stage">
-        <div class="receipt-col" role="img" aria-label="A ₹3,200 dinner receipt at Toit split three ways: you paid, Ravi owes you ₹960, Meera settled ₹960 over UPI.">
-          <div class="receipt">
-            <div class="place">Toit, Indiranagar</div>
-            <div class="meta">26 SEP 2026 · TABLE 12</div>
-            <div class="line"><span>2 × Basmati Blonde</span><span>₹980</span></div>
-            <div class="line"><span>Pepperoni pizza</span><span>₹740</span></div>
-            <div class="line"><span>Chilli paneer</span><span>₹520</span></div>
-            <div class="line"><span>Brownie sundae</span><span>₹360</span></div>
-            <div class="line"><span>Service + GST</span><span>₹600</span></div>
-            <div class="rule"></div>
-            <div class="line total"><span>TOTAL</span><span>₹3,200</span></div>
-          </div>
-          <div class="slips" aria-hidden="true">
-            <div class="slip"><div class="who">You</div><div class="amt">₹1,280</div><div class="tag done">paid the bill</div></div>
-            <div class="slip"><div class="who">Ravi</div><div class="amt">₹960</div><div class="tag pos">owes you</div></div>
-            <div class="slip"><div class="who">Meera</div><div class="amt">₹960</div><div class="tag done">settled · UPI</div></div>
-          </div>
-        </div>
+      <div id="privacy" class="paper mini">
+        <div class="place"><b>Splito</b><span>What it costs you</span></div>
+        <ul><li><span>Groups and friends</span><span>0.00</span></li><li><span>Splitting by items</span><span>0.00</span></li><li><span>36 currencies</span><span>0.00</span></li><li><span>Rent that repeats itself</span><span>0.00</span></li><li><span>A history of every edit</span><span>0.00</span></li><li><span>Ads</span><span>none</span></li><li><span>Passwords</span><span>none</span></li><li><span>Your phone number</span><span>not asked</span></li></ul>
+        <div class="print total"><span>TOTAL</span><span>0.00</span></div>
       </div>
     </div>
-  </section>
-
-  <section id="how" class="alt" aria-labelledby="how-title">
-    <div class="wrap">
-      <div class="eyebrow">Add anyone, today</div>
-      <h2 id="how-title">Your friends don’t need the app for you to start splitting.</h2>
-      <p class="lede">Add Ravi by name and log expenses right away. Send him his invite link, and when he accepts, everything you logged is already there. Nothing to re-enter, nothing to reconcile.</p>
-      <div class="steps">
-        <div class="card">
-          <div class="num">01</div>
-          <h3>Add them by name</h3>
-          <p>Type Ravi’s name. He shows up as a friend you can split with straight away.</p>
-          <div class="demo row"><span class="avatar ph" aria-hidden="true">R</span><span class="grow"><b>Ravi</b><br><span class="muted">Not on Splito</span></span></div>
-        </div>
-        <div class="card">
-          <div class="num">02</div>
-          <h3>Send his link</h3>
-          <p>Share it over WhatsApp or anywhere. Ravi signs in with Google or Apple and sees what’s waiting.</p>
-          <div class="demo"><div class="label">INVITE LINK</div><div class="link">splito.niduslabs.dev/i/7hQ2…</div><div class="muted">Opens straight in Splito</div></div>
-        </div>
-        <div class="card">
-          <div class="num">03</div>
-          <h3>Everything’s waiting</h3>
-          <p>Ravi taps Accept, and every expense you logged moves into his account.</p>
-          <div class="demo"><b>Connected to Ravi</b><br><span class="muted">12 expenses moved to his account</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="groups" aria-labelledby="groups-title">
-    <div class="wrap split">
-      <div>
-        <div class="eyebrow">Groups</div>
-        <h2 id="groups-title">One link and the whole trip is in.</h2>
-        <p class="lede">Drop the invite in the trip chat. Friends join from the link, and anyone not on Splito can still be added by name.</p>
-      </div>
-      <div class="cover">
-        <div class="title">Goa, Dec ’26</div>
-        <div class="muted">6 people · 42 expenses</div>
-        <div class="ledger">
-          <div class="line"><span>Villa · 3 nights</span><span>₹36,000</span></div>
-          <div class="line"><span>Scooters × 3</span><span>₹4,200</span></div>
-          <div class="line"><span>Fish thali, Anjuna</span><span>₹2,640</span></div>
-        </div>
-        <div class="plan"><b>3 payments</b> settle all six of you.</div>
-      </div>
-    </div>
-  </section>
-
-  <section class="alt" aria-labelledby="personal-title">
-    <div class="wrap split">
-      <div class="card">
-        <div class="row"><span class="grow"><b>September</b><br><span class="muted">Just you</span></span><span class="money">₹28,640</span></div>
-        <div class="bars">
-          <div class="bar"><div class="row"><span class="grow">Dining out</span><span class="money">₹9,120</span></div><div class="track"><div class="fill fill-100"></div></div></div>
-          <div class="bar"><div class="row"><span class="grow">Groceries</span><span class="money">₹6,480</span></div><div class="track"><div class="fill fill-71"></div></div></div>
-          <div class="bar"><div class="row"><span class="grow">Taxi</span><span class="money">₹3,210</span></div><div class="track"><div class="fill fill-35"></div></div></div>
-        </div>
-      </div>
-      <div>
-        <div class="eyebrow">Just you</div>
-        <h2 id="personal-title">Not every expense is a split.</h2>
-        <p class="lede">Log your own spending next to the shared stuff and see where the month actually went, without touching anyone’s balances.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="settle" aria-labelledby="settle-title">
-    <div class="wrap split">
-      <div>
-        <div class="eyebrow">Settle up</div>
-        <h2 id="settle-title">Square up in a few taps.</h2>
-        <p class="lede">Splito shows Meera’s UPI ID to copy, so you can pay in any UPI app. Then record the payment for both of you. Paid in cash? Record that too.</p>
-        <div class="upi"><span class="chip">GPay</span><span class="chip">PhonePe</span><span class="chip">Paytm</span><span class="chip">Any UPI app</span></div>
-      </div>
-      <div class="card">
-        <div class="row"><span class="avatar a2" aria-hidden="true">M</span><span class="grow"><b>You pay Meera</b><br><span class="muted">Cab to airport</span></span><span class="money neg">₹640</span></div>
-        <div class="demo"><div class="label">PAY TO</div><div class="row"><span class="grow link">meera@okaxis</span><span class="btn btn-soft">Copy UPI ID</span></div><div class="muted">Copy it, pay ₹640 in any UPI app, then record it here.</div></div>
-        <div class="pay"><span class="btn btn-primary">Record ₹640</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="privacy" class="alt" aria-labelledby="privacy-title">
-    <div class="wrap">
-      <h2 id="privacy-title" class="serif">What we <em>don’t</em> ask for.</h2>
-      <p class="lede">Your money is personal. So is your phone number.</p>
-      <div class="nots">
-        <div class="card not"><div class="struck">password123</div><h3>A password</h3><p>Sign in with Google, Apple or a passkey. Nothing to remember, nothing to leak.</p></div>
-        <div class="card not"><div class="struck">phone.txt</div><h3>Your phone number</h3><p>Never asked for. People join through a link you send, and Splito never reads your contacts.</p></div>
-        <div class="card not"><div class="struck">ad-tracker.js</div><h3>Ads and trackers</h3><p>None. Nothing in Splito follows you around, and your data is never sold.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="get" class="band" aria-labelledby="get-title">
-    <div class="wrap">
-      <!-- The Splito mark: path data from SPLITO_MARK_GEOMETRY in src/releases.js (generated in the assets repo); a test keeps it in sync. -->
-      <svg class="mark-lg" viewBox="23 22.905 210 210.19" aria-hidden="true"><path class="lead" d="M115 34.905 A12 12 0 0 0 101.2 23.041 A92 92 0 0 0 101.2 204.959 A12 12 0 0 0 115 193.095 Z"/><path class="trail" d="M141 62.905 A12 12 0 0 1 154.8 51.041 A92 92 0 0 1 154.8 232.959 A12 12 0 0 1 141 221.095 Z"/></svg>
-      <h2 id="get-title">Start the <em>tab.</em></h2>
-      <p>Free to use. No ads between you and your friends.</p>
-      <div class="stores">
-        <a class="store-badge" href="https://apps.apple.com/app/id6820949431"><img src="/splito/store/app-store-white.svg" width="144" height="48" alt="Download on the App Store"></a>
-        <span class="store-soon" aria-disabled="true"><img class="play" src="/splito/store/google-play.png" width="184" height="71" alt="Google Play, coming soon"><span class="soon">Coming soon</span></span>
-      </div>
-    </div>
+    <footer class="wrap">
+      <span class="brand"><img class="brand-icon" src="/splito/icon.png" width="24" height="24" alt="">Splito</span>
+      <nav aria-label="Splito"><a href="/">By Nidus Labs</a><a href="/splito/privacy">Privacy</a><a href="/splito/terms">Terms</a><a href="/splito/releases">Release notes</a></nav>
+      <span class="small">The people and amounts on this page are examples.</span>
+    </footer>
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <span class="brand"><img class="brand-icon" src="/splito/icon.png" width="32" height="32" alt="">Splito</span>
-    <span>A <a href="/">Nidus Labs</a> app · <a href="/splito/privacy">Privacy</a> · <a href="/splito/terms">Terms</a> · <a href="/splito/releases">Release notes</a></span>
+<dialog class="join" aria-labelledby="join-title">
+  <div class="join-say">
+    <h2 id="join-title">You’re Ananya now.</h2>
+    <p>A friend added you by name, before you had Splito. Pick yourself.</p>
   </div>
-</footer>
+  <div class="iphone">
+    <i class="key action"></i><i class="key up"></i><i class="key down"></i><i class="key side"></i>
+    <div class="body"><div class="screen">
+      <picture class="pick"><source media="(prefers-color-scheme: dark)" srcset="/splito/join-pick-dark.webp"><img src="/splito/join-pick-light.webp" width="804" height="1748" loading="lazy" alt="Splito on iPhone asks: Are you one of these? They were added to Goa Trip 2026 by name. Pick yourself and their part moves to you. With money involved, whoever added them confirms first."></picture>
+      <picture class="picked"><source media="(prefers-color-scheme: dark)" srcset="/splito/join-picked-dark.webp"><img src="/splito/join-picked-light.webp" width="804" height="1748" loading="lazy" alt=""></picture>
+      <button type="button" class="spot shut" aria-label="Close"></button>
+      <button type="button" class="spot person" aria-pressed="false" aria-label="Ananya Rao, added by Jatin, 32 expenses"></button>
+      <button type="button" class="spot thats-me" aria-label="That’s me" disabled></button>
+      <i class="island"></i>
+    </div></div>
+  </div>
+</dialog>
 
 </body>
 </html>

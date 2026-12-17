@@ -15,8 +15,7 @@
  *
  * Each app's page has its own app's design. Drop's (`layout: "drop"`) is /drop's: its slot, type and closing band.
  * Pane's (`layout: "pane"`) is /pane's: its header, type and footer.
- * Splito's is its own (`layout: "splito"`): /splito's header, type,
- * closing band and footer, with the versions on a timeline.
+ * Splito's (`layout: "splito"`) is /splito's: the bill as one long till roll, with a stretch of paper per version.
  *
  * A file at a tag never changes, so the page rendered for a tag is cached with
  * no expiry; only the tag lookup is repeated, at most once a minute per
@@ -253,9 +252,7 @@ export function renderReleasesPage(slug, tag, releases, days = {}) {
  */
 export function renderFallbackPage(slug) {
   if (APPS[slug].layout === "splito") {
-    return splitoPage(
-      splitoHero("The release notes can’t be loaded right now. Try again in a minute."),
-    );
+    return splitoPage("The release notes can’t be loaded right now. Try again in a minute.", "");
   }
   if (APPS[slug].layout === "pane") {
     return panePage(
@@ -275,11 +272,10 @@ export function renderFallbackPage(slug) {
 /** The page an `updates` app (Splito) serves before its first production release: one quiet line and the store links. */
 export function renderEmptyPage(slug) {
   return splitoPage(
-    `${splitoHero(SPLITO_LEDE)}
-<section class="timeline" aria-label="Versions"><div class="wrap"><div class="rel-col"><div class="line">
-<article class="rel is-soon"><p class="state-line">Release notes appear here once ${APPS[slug].name} is out.</p></article>
-</div></div></div></section>
-`,
+    SPLITO_LEDE,
+    splitoRoll(
+      `<p class="state-line">Release notes appear here once ${APPS[slug].name} is out.</p>\n`,
+    ),
   );
 }
 
@@ -393,7 +389,7 @@ const SPLITO_LEDE = "Every version of Splito, newest first.";
 /**
  * The Splito mark's shape: a copy of `splitoMarkGeometry` from `apps/splito/splito-mark.generated.ts` in the
  * assets repo, which `scripts/splito-icon.mjs` writes (`npm run build` there). To refresh, rebuild assets and copy
- * the three values here and into `public/splito/index.html`; a test checks that page matches these.
+ * the three values here and into `public/splito/index.html`, the one page that draws it; a test checks they match.
  */
 export const SPLITO_MARK_GEOMETRY = {
   viewBox: "23 22.905 210 210.19",
@@ -401,11 +397,8 @@ export const SPLITO_MARK_GEOMETRY = {
   trail:
     "M141 62.905 A12 12 0 0 1 154.8 51.041 A92 92 0 0 1 154.8 232.959 A12 12 0 0 1 141 221.095 Z",
 };
-/** The mark as inline SVG; `.lead` and `.trail` take their colours from splito.css. */
-const splitoMark = (className = "") =>
-  `<svg${className ? ` class="${className}"` : ""} viewBox="${SPLITO_MARK_GEOMETRY.viewBox}" aria-hidden="true"><path class="lead" d="${SPLITO_MARK_GEOMETRY.lead}"/><path class="trail" d="${SPLITO_MARK_GEOMETRY.trail}"/></svg>`;
 /** The app icon as the header and footer logo: the same full-bleed tile as the stores and the favicon. */
-const SPLITO_ICON = `<img class="brand-icon" src="/splito/icon.png" width="32" height="32" alt="">`;
+const SPLITO_ICON = `<img class="brand-icon" src="/splito/icon.png" width="36" height="36" alt="">`;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 /** A line that's true on one platform only ends in " (iOS)" or " (Android)" (Splito's RELEASE_NOTES.md). */
@@ -438,10 +431,11 @@ function splitoTop() {
 <meta property="og:url" content="${canonical}">
 <meta property="og:image" content="${ORIGIN}/splito/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#6559B3">
+<meta name="theme-color" content="#6B5CF0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2D2383" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="${canonical}">
 <link rel="icon" href="/splito/favicon.ico" sizes="any">
-<link rel="icon" href="/splito/favicon-32.png" type="image/png">
+<link rel="icon" href="/splito/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/splito/apple-touch-icon.png">
 <link rel="preload" href="/fonts/plus-jakarta-sans-v12-latin.woff2" as="font" type="font/woff2" crossorigin>
 ${STYLES.splito}
@@ -451,40 +445,28 @@ ${ANALYTICS}
 <body>
 
 <a class="skip" href="#content">Skip to content</a>
-<header class="nav">
-  <div class="wrap">
-    <a class="brand" href="/splito" aria-label="Splito home">
-      ${SPLITO_ICON}
-      Splito
-    </a>
-    <nav aria-label="Sections">
-      <a href="/splito#how">How it works</a>
-      <a href="/splito#groups">Groups</a>
-      <a href="/splito#settle">Settle up</a>
-      <a href="/splito#privacy">Privacy</a>
-      <a href="/splito/releases" aria-current="page">Release notes</a>
-    </nav>
-    <a class="btn btn-primary" href="#get">Get the app</a>
-  </div>
+<main id="content" class="bill-room">
+<div class="wrap hero roll">
+<div class="pitch">
+<header>
+<a class="brand" href="/splito" aria-label="Splito home">${SPLITO_ICON}Splito</a>
+<a class="quiet" href="/splito/releases" aria-current="page">Release notes</a>
 </header>
-
-<main id="content">
 `;
 }
 
-/** The title block: the back link, "Release notes." and one line under it. */
+/** The left side: "Release notes.", one line under it and the store badges. It stays put while the roll scrolls. */
 function splitoHero(lede) {
-  return `<section class="rel-hero" aria-labelledby="title">
-<div class="wrap"><div class="rel-col">
-<a class="back" href="/splito" aria-label="Back to Splito"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Splito</a>
-<h1 id="title">Release <em>notes.</em></h1>
-<p class="lede">${escapeHtml(lede)}</p>
-</div></div>
-</section>
+  return `<div class="say">
+<h1 id="title">Release notes.</h1>
+<p class="sub">${escapeHtml(lede)}</p>
+${splitoStores()}
+</div>
+</div>
 `;
 }
 
-/** The official App Store badge (Apple's artwork, unaltered, white for the dark band), linking to the listing. */
+/** The official App Store badge (Apple's artwork, unaltered, white for the purple ground), linking to the listing. */
 function appStoreBadge(href) {
   return `<a class="store-badge" href="${href}"><img src="/splito/store/app-store-white.svg" width="144" height="48" alt="Download on the App Store"></a>`;
 }
@@ -513,29 +495,24 @@ ${items.join("\n")}
 </div>`;
 }
 
-/** A whole Splito page around `main`: /splito's header, then `main`, its closing band and its footer. */
-function splitoPage(main) {
-  return `${splitoTop()}${main}<section id="get" class="band" aria-labelledby="get-title">
-<div class="wrap">
-${splitoMark("mark-lg")}
-<h2 id="get-title">Start the <em>tab.</em></h2>
-<p>Free to use. No ads between you and your friends.</p>
-${splitoStores()}
-</div>
-</section>
-</main>
-
-<footer>
-  <div class="wrap">
-    <span class="brand">${SPLITO_ICON}Splito</span>
-    <span>A <a href="/">Nidus Labs</a> app · <a href="/splito/privacy">Privacy</a> · <a href="/splito/terms">Terms</a></span>
-  </div>
+/** A whole Splito page: the title beside `roll`, the paper the versions are printed on, then /splito's footer. */
+function splitoPage(lede, roll) {
+  return `${splitoTop()}${splitoHero(lede)}${roll}</div>
+<footer class="wrap">
+<span class="brand">${SPLITO_ICON}Splito</span>
+<nav aria-label="Splito"><a href="/">By Nidus Labs</a><a href="/splito/privacy">Privacy</a><a href="/splito/terms">Terms</a></nav>
 </footer>
+</main>
 
 </body>
 </html>
 `;
 }
+
+/** The till roll: one long bill with `content` printed on it. */
+const splitoRoll = (content) => `<section class="table" aria-label="Versions"><div class="paper">
+${content}</div></section>
+`;
 
 /** One line of notes; a one-platform line loses its " (iOS)" or " (Android)" and gets a grey "iOS only" chip. */
 function splitoLine(line) {
@@ -545,7 +522,7 @@ function splitoLine(line) {
   return `<li>${escapeHtml(text)}${chip}</li>`;
 }
 
-/** Splito's releases page: the versions on a timeline, the newest dot filled, each with its date when known. */
+/** Splito's releases page: the versions down the roll, newest first, each with its date when known. */
 function splitoReleasesPage(tag, releases, days) {
   const latest = tag.replace(/^v/, "");
   const items = releases
@@ -564,9 +541,7 @@ function splitoReleasesPage(tag, releases, days) {
 `;
     })
     .join("");
-  return splitoPage(`${splitoHero(SPLITO_LEDE)}<section class="timeline" aria-label="Versions"><div class="wrap"><div class="rel-col"><div class="line">
-${items}</div></div></div></section>
-`);
+  return splitoPage(SPLITO_LEDE, splitoRoll(items));
 }
 
 /** Cache API keys. They live on the site's own origin but are never served directly. */
