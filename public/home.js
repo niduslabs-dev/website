@@ -4,7 +4,7 @@
  */
 const TRAVEL_MS = 480; // the dot's way to the open room
 const SETTLE_MS = 300; // from the button opening to its scene
-const INTRO_MS = 1760; // the opening, in home.css
+const INTRO_MS = 1780; // the opening, in home.css
 const STIR_MS = 900; // how long each sign acts once after the opening
 const STIR_GAP_MS = 160;
 const IN_VIEW = 0.3; // low enough for a phone held sideways, where a room is taller than the screen

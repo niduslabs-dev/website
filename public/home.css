@@ -240,11 +240,14 @@
     --ring-corner: 6.5rem;
     --close: 420ms;                              /* when the ring starts to thicken */
     --part: 800ms;                               /* when its pieces start to draw apart */
-    --leave: 780ms;                              /* when the dot sets off, the ring closed behind it */
-    --land: 1320ms;                              /* when it reaches the button */
+    --leave: 810ms;                              /* when the dot sets off, the ring closed behind it */
+    --land: 1340ms;                              /* when it reaches the button */
     --whole: 1440ms;                             /* when the last piece has become its card */
     --span: calc(min(100vw, 120rem) - 2 * var(--pad));
     --rise: calc(max(100dvh, 38rem) - 5rem - var(--pad));
+    --seed: 5rem;                                /* the dot's radius while it is the logo's */
+    --seed-y: calc(0.24 * var(--rise) + var(--seed));   /* its centre, up from the rooms' bottom edge */
+    --hug: calc(var(--seed) - 0.125rem);         /* where the ring's inside ends, just within the dot */
     --flow: cubic-bezier(0.22, 1, 0.36, 1);
     --carry: cubic-bezier(0.6, 0, 0.15, 1);
   }
@@ -267,8 +270,11 @@
     animation: part 520ms var(--flow) calc(var(--part) + 40ms * var(--nth, 0)) backwards;
   }
   .home .ring-of-rooms i::before { content: ""; position: absolute; inset: 0; background: var(--text); opacity: 0; animation: ink 360ms ease-in-out var(--close) backwards; }
-  /* The ring's inside. It closes to nothing where the dot is. */
-  .home .ring-of-rooms::after { content: ""; position: absolute; inset: var(--ring-width); background: var(--ground); clip-path: inset(65% 50% 35% 50% round 50vmax); animation: close 390ms cubic-bezier(0.55, 0, 0.45, 1) var(--close) backwards; }
+  /*
+   * The ring's inside. Its four sides reach the dot's edge together, then it goes while the dot covers it. It ends a
+   * hair inside the dot, so no rim shows.
+   */
+  .home .ring-of-rooms::after { content: ""; position: absolute; inset: var(--ring-width); background: var(--ground); opacity: 0; animation: close 390ms cubic-bezier(0.55, 0, 0.45, 1) var(--close) backwards; }
   .home .ring-of-rooms .splito {
     --joined: inset(0 round var(--ring-corner) 0 0 var(--ring-corner));
     --apart: inset(0 calc(var(--half) + 0.0625rem) 0 0 round var(--corner));
@@ -289,10 +295,10 @@
   /* The dot as the logo draws it, resting where the button's round end will be. */
   .home .rooms::after {
     z-index: 3;
-    left: calc(var(--in) + var(--pill) / 2 - 5rem);
-    bottom: calc(var(--in) + var(--pill) / 2 - 5rem);
-    width: 10rem;
-    height: 10rem;
+    left: calc(var(--in) + var(--pill) / 2 - var(--seed));
+    bottom: calc(var(--in) + var(--pill) / 2 - var(--seed));
+    width: calc(2 * var(--seed));
+    height: calc(2 * var(--seed));
     border-radius: 50%;
     background: var(--leaf);
     animation: seed 440ms var(--flow) 60ms backwards, carry calc(var(--land) - var(--leave)) var(--carry) var(--leave) backwards, shown var(--land);
@@ -304,13 +310,19 @@
 }
 @keyframes settle { from { opacity: 0; transform: scale(0.955); } to { opacity: 1; } }
 @keyframes part { from { clip-path: var(--joined); } to { clip-path: var(--apart); } }
-@keyframes close { from { clip-path: inset(0 round calc(var(--ring-corner) - var(--ring-width))); } }
+@keyframes close {
+  from { opacity: 1; clip-path: inset(0 round calc(var(--ring-corner) - var(--ring-width))); }
+  to {
+    opacity: 1;
+    clip-path: inset(calc(var(--rise) - var(--seed-y) - var(--hug) - var(--ring-width)) calc(50% - var(--hug)) calc(var(--seed-y) - var(--hug) - var(--ring-width)) round var(--hug));
+  }
+}
 @keyframes ink { from { opacity: 1; } }
 @keyframes bare { from, to { background-color: transparent; } }
 @keyframes seed { from { scale: 0; } }
 @keyframes carry {
   /* translate, not transform: it applies before seed's scale, so the dot grows where it stands. */
-  from { translate: calc(var(--span) / 2 - var(--in) - var(--pill) / 2) calc(var(--in) + var(--pill) / 2 - 5rem - 0.24 * var(--rise)); }
+  from { translate: calc(var(--span) / 2 - var(--in) - var(--pill) / 2) calc(var(--in) + var(--pill) / 2 - var(--seed-y)); }
   to { transform: scale(0.3); }
 }
 @keyframes shown { from, to { opacity: 1; } }
