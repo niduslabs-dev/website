@@ -304,7 +304,7 @@ h2 {
   .links {
     gap: 1rem;
   }
-  .links a:first-child {
+  .links a[href="#session"] {
     display: none;
   }
   .copy {
@@ -495,7 +495,7 @@ footer a {
 .arrow::after {
   transform: translate(-1.2em, 1.2em);
 }
-.links a:first-child::after {
+.links a:not([target])::after {
   content: "";
   position: absolute;
   inset: auto 0 0.42em;
@@ -549,7 +549,7 @@ footer a {
 footer a:focus-visible {
   color: var(--signal);
 }
-.links a:first-child:focus-visible::after {
+.links a:not([target]):focus-visible::after {
   transform: scaleX(1);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -557,7 +557,7 @@ footer a:focus-visible {
   footer a:hover {
     color: var(--signal);
   }
-  .links a:first-child:hover::after {
+  .links a:not([target]):hover::after {
     transform: scaleX(1);
   }
 }
@@ -566,7 +566,7 @@ footer a:focus-visible {
   footer a {
     transition: color var(--hover) var(--ease-out);
   }
-  .links a:first-child::after,
+  .links a:not([target])::after,
   .locator {
     transition: transform var(--reveal) var(--ease-out);
   }
@@ -651,7 +651,7 @@ footer a:focus-visible {
   }
 }
 @media (forced-colors: active) {
-  .links a:first-child::after {
+  .links a:not([target])::after {
     background: Highlight;
   }
 }

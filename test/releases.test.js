@@ -922,6 +922,8 @@ describe("the built site", () => {
     assert.deepEqual(Object.keys(ASSET_MANIFEST).sort(), [
       "/device/device.css",
       "/device/device.js",
+      "/device/docs.css",
+      "/device/docs.js",
       "/drop/drop.css",
       "/drop/drop.js",
       "/pane/pane.css",
@@ -930,6 +932,22 @@ describe("the built site", () => {
       "/splito/splito.css",
       "/styles.css",
     ]);
+  });
+
+  it("builds Device's docs from the Markdown it also serves, with every in-page link landing", () => {
+    const markdown = readFileSync(new URL("../content/device/docs.md", import.meta.url), "utf8");
+    assert.equal(readFileSync(new URL("device/docs.md", site), "utf8"), markdown);
+    const html = readFileSync(new URL("device/docs/index.html", site), "utf8");
+    const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id));
+    const product = readFileSync(new URL("device/index.html", site), "utf8");
+    const targets = [
+      ...[...html.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id),
+      ...[...product.matchAll(/href="\/device\/docs#([^"]+)"/g)].map(([, id]) => id),
+    ];
+    assert.ok(targets.length > 20);
+    for (const id of targets) assert.ok(ids.has(id), id);
+    assert.equal(html.split(SPECULATION_RULES).length, 2);
+    assert.ok(!/<style|\sstyle=/i.test(html));
   });
 
   it("links only hashed names, from every built page and every Worker page", () => {

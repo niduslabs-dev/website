@@ -1,0 +1,234 @@
+/* Device's docs, on top of device.css. */
+.docs {
+  --aside: 15rem;
+  --read: 46rem;
+}
+.docs a.brand {
+  min-height: var(--hit);
+}
+.links a[aria-current]::after {
+  transform: scaleX(1);
+}
+.layout {
+  width: min(91%, 94rem);
+  margin: auto;
+  padding: clamp(2rem, 4vw, 4rem) 0;
+  display: grid;
+  grid-template-columns: var(--aside) minmax(0, var(--read));
+  gap: clamp(2rem, 6vw, 7rem);
+}
+.docs main {
+  width: auto;
+  margin: 0;
+  letter-spacing: -0.015em;
+  font-weight: 450;
+  line-height: 1.6;
+}
+
+.contents {
+  position: sticky;
+  top: var(--k-space24);
+  align-self: start;
+  max-height: calc(100dvh - 2 * var(--k-space24));
+  overflow-y: auto;
+  scrollbar-width: thin;
+  font-size: 0.9rem;
+}
+.contents summary {
+  display: none;
+}
+.contents ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.contents ul ul {
+  padding-inline-start: 0.9rem;
+}
+.contents a {
+  display: flex;
+  align-items: center;
+  min-height: 2rem;
+}
+.contents ul ul a {
+  color: color-mix(in srgb, var(--ink) 68%, var(--paper));
+}
+.contents a[aria-current],
+.contents a:hover {
+  color: var(--signal);
+}
+
+.docs h1 {
+  font-size: clamp(3rem, 6vw, 5rem);
+  letter-spacing: -0.07em;
+}
+.docs h2 {
+  font-size: clamp(1.9rem, 3vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+  margin: 4.5rem 0 1.2rem;
+  padding-top: 2rem;
+  border-top: var(--k-hairline) solid var(--rule);
+}
+.docs h3 {
+  font-size: 1.3rem;
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  margin: 2.8rem 0 0.7rem;
+}
+.docs h4 {
+  font-size: 1rem;
+  margin: 1.9rem 0 0.5rem;
+}
+.docs :is(h2, h3, h4) {
+  scroll-margin-top: var(--k-space24);
+}
+.docs main h4 code {
+  color: var(--signal);
+  font-weight: 600;
+  background: none;
+  padding: 0;
+}
+.docs main :is(p, ul, ol) {
+  margin: 0 0 1rem;
+  max-width: none;
+}
+.docs h1 + p {
+  font-size: 1.25rem;
+  line-height: 1.45;
+  margin-top: 1.5rem;
+}
+.docs main :is(ul, ol) {
+  padding-inline-start: 1.25rem;
+}
+.docs main li {
+  margin-bottom: 0.4rem;
+}
+.docs main :is(p, li, td) a {
+  display: inline;
+  min-height: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-underline-offset: 0.2em;
+}
+.docs main code {
+  font: 500 0.88em var(--mono);
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.docs main :is(p, li, td) code {
+  background: color-mix(in srgb, var(--signal) 9%, transparent);
+  padding: 0.12em 0.35em;
+  border-radius: 0.3em;
+}
+.code {
+  position: relative;
+  margin: 0 0 1.25rem;
+}
+.docs pre {
+  margin: 0 0 1.25rem;
+  padding: 1.1rem 1.2rem;
+  overflow-x: auto;
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  line-height: 1.6;
+}
+.docs pre code {
+  overflow-wrap: normal;
+}
+.code pre {
+  margin: 0;
+  padding-inline-end: 3.75rem;
+}
+/* The button fills the room the code block keeps for it, so long lines scroll under it and nothing moves. */
+.code button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 3.4rem;
+  display: grid;
+  place-items: start center;
+  padding-top: 1.25rem;
+  border-radius: 0 0.6rem 0.6rem 0;
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+}
+.code svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  overflow: visible;
+}
+.code [data-copied] .sheet {
+  opacity: 0;
+}
+.code [data-copied] .check {
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+.table {
+  overflow-x: auto;
+  margin: 0 0 1.25rem;
+}
+.table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.table :is(th, td) {
+  text-align: start;
+  vertical-align: top;
+  padding: 0.65rem 1rem 0.65rem 0;
+  border-bottom: var(--k-hairline) solid var(--rule);
+}
+.table td code {
+  overflow-wrap: normal;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .code button:hover {
+    color: var(--signal);
+  }
+}
+@media (min-width: 40rem) {
+  .docs main :is(p, li) code {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 36rem) {
+  .docs pre code {
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 60rem) {
+  .layout {
+    display: block;
+    padding-top: 0;
+  }
+  .contents {
+    position: static;
+    max-height: none;
+    margin-bottom: 2.5rem;
+    border-bottom: var(--k-hairline) solid var(--rule);
+    font-size: 1rem;
+  }
+  .contents summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--hit);
+    cursor: pointer;
+  }
+  .contents summary::after {
+    content: "+";
+    color: var(--signal);
+    font-size: 1.4rem;
+  }
+  .contents[open] summary::after {
+    content: "−";
+  }
+  .contents a {
+    min-height: var(--hit);
+  }
+  .contents > div {
+    padding-bottom: 1rem;
+  }
+}
