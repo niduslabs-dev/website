@@ -1,0 +1,276 @@
+# Device docs
+
+Device lets a coding agent use an app on the iOS Simulator or an Android emulator. It reads the screen as text, taps, types and scrolls, and keeps agents from stepping on each other.
+
+## Install
+
+With Homebrew, on macOS or Linux:
+
+```sh
+brew install niduslabs-dev/tap/device
+```
+
+Or with the install script. It verifies the download and puts the latest release in `~/.local/bin`. Set `DEVICE_INSTALL_DIR` for another folder.
+
+```sh
+curl -fsSL https://niduslabs.dev/device/install | sh
+```
+
+Or by hand:
+
+1. Download `device_<version>_<os>_<arch>.tar.gz` from the [latest release](https://github.com/niduslabs-dev/device/releases/latest). The system is `darwin` or `linux`, and the chip is `arm64` or `amd64`.
+2. Check it against `checksums.txt`.
+3. Put the `device` inside it on your PATH.
+
+The macOS binaries are signed with a Developer ID and notarized. Check the install with `device --version`.
+
+### Requirements
+
+- macOS or Linux, on arm64 or amd64.
+- **iOS:** a Mac with Xcode and a booted simulator. Developed on Xcode 27.3 and iOS 27.3.
+- **Android:** `adb` on your PATH and a running emulator with Android 14 or newer. Tested on Android 16. On Linux, Device drives Android only.
+
+### Teach your agent
+
+A skill teaches your agent the loop: reserve, act, read the change, release. It works with agents that read skills from `~/.agents/skills`.
+
+```sh
+npx skills add niduslabs-dev/skills -g -s device
+```
+
+### Update
+
+- `device update` installs the latest release. `device update 0.1.0` installs that version.
+- A copy from Homebrew is left alone. Run `brew upgrade device` instead.
+- The checksum is verified and the new binary is run before the old one is replaced. Open sessions keep their old version until `done`.
+- It never updates by itself. Plain `device` mentions a newer release, checking at most once a day.
+
+## Quickstart
+
+Boot a simulator or emulator, then:
+
+```sh
+id=$(device use ios --as "my agent")    # reserve it, get a session id
+device $id open com.apple.Preferences   # open an app, print its screen
+device $id tap e7 --expect About        # tap a ref, wait for the next screen
+device $id done                         # release it
+```
+
+- `use android --as <name>` does the same for the emulator.
+- Every element on screen has a ref like `e7`. Tap, type and scroll by ref.
+- `--expect <label>` waits until that label shows up, so the next call starts on the new screen.
+- The id is the session. It works from any shell or folder.
+
+## Commands
+
+`<id>` is the session id that `device use` printed.
+
+### Reserve and release
+
+#### `device`
+
+Shows who has what.
+
+#### `device use ios|android --as <name>`
+
+Reserves a device and prints a short id once it's ready. If several are running, it lists them: pass `ios:<udid>` or `android:<serial>`. If the device is taken it exits with code 3 and says by whom, for how long and when they last acted.
+
+#### `device <id> done`
+
+Releases the device.
+
+### Open apps
+
+#### `device <id> open <app or link>`
+
+Takes a bundle id, a package name, or a link with a scheme such as `myapp://settings`. On iOS a link opens in the one installed app that declares its scheme, and `http` links open in Safari.
+
+The screen is printed once the app's own UI is up, not the home screen, a splash or a loading screen with nothing to tap. A freshly started app has to hold still first, for 3 seconds on iOS and 0.6 on Android. After 15 seconds what's there is printed, with a line saying the app may still be loading.
+
+#### `device <id> relaunch [app]`
+
+Stops and starts the app opened in this session, or the one named, and prints the screen.
+
+#### `device <id> install <path>`
+
+Installs a `.app` built for the simulator, or an `.apk`. An app that is already there is replaced and keeps its data. A build that doesn't fit, or an APK signed with another key, is refused with the reason. It never uninstalls anything.
+
+### Act
+
+#### `device <id> tap <ref> [--expect <label>]`
+
+Taps once. With `--expect` it waits for that exact label, which must not be on screen yet. If another control or the keyboard covers the ref, it taps a clear part of it, or sends nothing and says what is on top.
+
+#### `device <id> type <ref> <text>`
+
+Replaces a field's text. A ref that is a button inside a field, such as iOS's "Clear text", sends nothing. Put `--` before text that starts with `--`.
+
+#### `device <id> hold <ref>`
+
+Long-presses, with the same covering check as `tap`.
+
+#### `device <id> scroll up|down`
+
+Scrolls the screen.
+
+#### `device <id> swipe left|right [<ref>]`
+
+Swipes across the ref, or across the middle of the screen.
+
+#### `device <id> back`
+
+Goes back. On iOS it needs a single Back button.
+
+#### `device <id> hide-keyboard`
+
+Closes the software keyboard and prints the screen. It doesn't press Return or go back. With no keyboard up it says so and sends nothing.
+
+On iOS it first closes the field's edit menu if that is open, and the keyboard then stays away until the field loses focus or the next `type`.
+
+### Read
+
+#### `device <id> see`
+
+Reads the screen again and prints all of it.
+
+#### `device <id> wait <label> [--timeout <seconds>]`
+
+Waits for that exact label and prints the screen. The default is 10 seconds and the most is 60. On a timeout it exits non-zero and prints the last screen. It sends no input.
+
+#### `device <id> shot [path]`
+
+Saves a PNG and prints its path. Without a path it goes in the temp folder.
+
+#### `device <id> record start`
+
+Records the screen and prints where the video will be. `record stop [path]` ends it and prints the mp4's path. `done` and idle expiry finish a running recording too.
+
+### Debug
+
+#### `device <id> logs [--last <duration>]`
+
+Prints what the opened app logged in the last minute, or in `30s` to `1h`. At most the newest 200 lines. On iOS, lines from Apple's frameworks are left out.
+
+#### `device <id> perf`
+
+Prints the opened app's CPU over one second and its memory. On Android it adds frames drawn and how many were janky. The simulator doesn't report frames.
+
+#### `device <id> react [filter]`
+
+Prints the opened app's mounted React components with their props and state hooks. It needs a React Native dev build loaded from Metro on port 8081, or `--port <n>`. At most 300 components, and it only reads.
+
+Values under names like token, secret, password, authorization or cookie, and long opaque strings, print as `[redacted]`. A short secret under an ordinary name is still printed.
+
+## Reading the screen
+
+A screen is one element per line: a ref, a role and a label. A field's text and a toggle's state follow.
+
+```text
+e4   button  "Add to Home Screen"  selected
+e5   button  "App Library Only"
+e7   switch  "Show in App Library"  = "off"
+```
+
+The chosen one of several, such as the open tab, a checkmarked row or a picked chip, ends in `selected`.
+
+### Changes
+
+After an action on the same screen, only what changed is printed: `+` new, `-` gone, `~` changed, then how many didn't.
+
+```text
+~ e12  switch  "Notifications"  on → off
++ e41  text  "You won't get reminders"
+  38 unchanged
+```
+
+- If nothing readable changed, that is one line: `no change`. State the accessibility tree doesn't carry, such as a colour, doesn't show up. Take a `shot` when that matters.
+- If elements only moved, the count says so: `moved, 38 unchanged`.
+- The whole screen is printed after `open`, `relaunch` and `see`, when a system dialog came or went, and when listing the changes would be longer.
+
+### Refs
+
+- An element keeps its ref for as long as it is certainly the same element, so a ref that isn't mentioned still works.
+- When in doubt, such as a reused list row, it gets a new number. A number is never reused.
+- A ref that is no longer on screen sends nothing.
+- When two elements would print the same line, each gets the first nearby text that tells them apart: `e4  button  "Open Coffee"  ("$4.50")`.
+
+### System dialogs
+
+A permission prompt or Android's "keeps stopping" starts with a `system-dialog` line, followed by its text and buttons. Answer it by tapping a button's ref. If the dialog appeared or went away after the last printed screen, a tap sends nothing and says so.
+
+### JSON
+
+`--json` always prints every element with its frame, in points on iOS and pixels on Android. It adds `changes` when the text output would list changes. A selected element has `"selected": true`. Errors come as `{"error":{"code":"…","message":"…"}}`.
+
+### Error codes
+
+| Code | What it means |
+| --- | --- |
+| `stale_ref` | The ref is gone. Run `see`. |
+| `expect_already_visible` | The label was on screen before the tap. Nothing was sent. |
+| `expect_not_seen` | The tap was sent and the label never appeared. |
+| `wait_timeout` | The label never appeared. |
+| `install_failed` | The build was refused and nothing was installed. |
+| `not_sent` | The action was refused before it reached the device. |
+| `outcome_unknown` | The action may or may not have arrived. Run `see` before retrying. |
+| `screen_unread` | The action was sent and the new screen couldn't be read. |
+| `backend_stopped` | Run `done` and reserve again. |
+| `unsupported` | The platform can't do this yet. Nothing was sent. |
+| `call_running` | Another call in this session hasn't finished. Nothing was sent. |
+| `session_outdated` | Another version of Device started the session. Run `done` and reserve again. |
+| `session_expired`, `session_done`, `session_stopped`, `unknown_session` | The id can't be used. Nothing was sent. |
+
+## Sessions
+
+- Only the session that holds a device can act on it. Anyone else is told who has it, for how long and when they last acted.
+- The id is also the credential. Keep it to yourself and pass it to each call.
+- A session ends with `done`, or after 10 minutes with no calls.
+- If a session's process is killed, the next `use` waits for its cleanup and takes over.
+- After `done`, the iOS runner is kept for 2 minutes, so the next `use ios` is ready in about 0.15 s instead of 2.4 s. The simulator is free meanwhile.
+- A reservation is a promise between Device users. It doesn't block tools such as `adb` or `xcrun simctl`.
+- On Linux, sessions are kept in `$XDG_STATE_HOME/nidus-device`, or `~/.local/state/nidus-device`.
+
+## Speed
+
+Medians of 20 runs in Settings, process start included, on a MacBook Pro (Mac15,6, macOS 27.3) with Device 0.5.0. Every tap counted only when the expected label appeared in a fresh read.
+
+| | Android emulator | iPhone simulator |
+| --- | --- | --- |
+| `tap --expect` | 0.55 s | 0.94 s |
+| `tap --expect`, slowest | 0.75 s | 1.57 s |
+| `see` | 0.07 s | 0.13 s |
+| `use`, first time (median of 5) | 0.26 s | 2.4 s |
+
+A switch tap on iOS prints 64 bytes instead of the whole screen's 903. The method and every number are in [measurements](https://github.com/niduslabs-dev/device/blob/main/docs/measurements.md).
+
+## Limits
+
+- **No physical devices yet.** Simulators and emulators only.
+- **One tool at a time on Android.** A session holds the emulator's one UiAutomation connection. `uiautomator dump`, Maestro and Appium can't read it until `done`, and a session can't start while one of them is connected.
+- **The keyboard differs.** Its keys are listed on iOS and not on Android. Android leaves out elements that are wholly under the keyboard.
+- **Covered refs:** a view on top that isn't a control isn't detected.
+- **Typing:** iOS replaces text with Select All and Delete. Android sets the text through accessibility, so the field isn't focused and the keyboard doesn't come up.
+- **System dialogs** can take a second or two to appear, after the tap's screen is printed. Use `tap --expect`, `wait` or `see`.
+- **Android transitions:** after `--expect` the screen can include elements that are still animating out. iOS waits for the animation to end.
+
+## FAQ
+
+### Does it work with any app?
+
+Yes. It reads the accessibility tree, so it works with native, React Native, Flutter and web views as far as they expose labels. `react` needs a React Native dev build.
+
+### Can two agents share one simulator?
+
+No. That is the point. The second one is told who has it and can wait or pick another device.
+
+### What if an agent crashes?
+
+The session expires after 10 minutes with no calls. If its process was killed, the next `use` takes over after the cleanup.
+
+### Does it send anything anywhere?
+
+No telemetry. Plain `device` checks GitHub for a newer release at most once a day, and `device update` downloads one when you run it.
+
+### Why a CLI and not an MCP server?
+
+There is nothing to run or configure. Any agent that can run a shell command can use it, and each call's output is the context the agent needs.

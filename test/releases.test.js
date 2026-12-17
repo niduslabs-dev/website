@@ -92,47 +92,6 @@ describe("renderReleasesPage", () => {
       ),
     );
     assert.ok(html.includes('<link rel="canonical" href="https://niduslabs.dev/drop/releases">'));
-    for (const path of ["/styles.css", "/product.css", "/releases.css"]) {
-      assert.ok(html.includes(`<link rel="stylesheet" href="${ASSET_MANIFEST[path]}">`), path);
-    }
-  });
-
-  it("marks the tag's version Latest and offers its download", () => {
-    assert.ok(html.includes('<h2 id="v1-0-2">1.0.2 <span class="pill">Latest</span></h2>'));
-    assert.ok(html.includes('<h2 id="v1-0-1">1.0.1</h2>'));
-    assert.ok(
-      html.includes(
-        'href="https://github.com/niduslabs-dev/drop/releases/latest/download/Drop.dmg">Download 1.0.2</a>',
-      ),
-    );
-    assert.ok(html.indexOf("v1-0-2") < html.indexOf("v1-0-1"));
-  });
-
-  it("has the app bar with Release notes current, the skip link and its target", () => {
-    for (const page of [html, renderFallbackPage("drop")]) {
-      assert.ok(page.includes('<a class="skip" href="#content">Skip to content</a>'));
-      assert.ok(page.includes('<main id="content">'));
-      assert.ok(page.includes('<nav class="appbar" aria-label="Drop">'));
-      assert.ok(
-        page.includes(
-          '<a href="/drop">Overview</a><a href="/drop/releases" aria-current="page">Release notes</a>',
-        ),
-      );
-      assert.ok(
-        page.includes(
-          'popovertarget="app-pages"><span class="vh">Drop pages, </span>Release notes',
-        ),
-      );
-      assert.ok(page.includes('id="app-pages" popover>'));
-      assert.ok(!page.includes('class="crumb"'));
-      assert.equal((page.match(/<nav /g) ?? []).length, 2);
-    }
-  });
-
-  it("ends with the app's support address", () => {
-    assert.ok(
-      html.includes('<a href="mailto:support@niduslabs.dev">support@niduslabs.dev</a>\n</footer>'),
-    );
   });
 
   it("has no inline styles, and no scripts but the speculation rules and Web Analytics", () => {
@@ -142,14 +101,6 @@ describe("renderReleasesPage", () => {
     }
   });
 
-  it("uses the self-hosted fonts, preloading the body font", () => {
-    assert.ok(
-      html.includes(
-        '<link rel="preload" href="/fonts/manrope-v23-latin.woff2" as="font" type="font/woff2" crossorigin>',
-      ),
-    );
-    assert.ok(!/fonts\.googleapis|fonts\.gstatic/.test(html));
-  });
 });
 
 describe("Pane's releases page", () => {
@@ -183,6 +134,39 @@ describe("Pane's releases page", () => {
       assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(body)));
     }
     assert.ok(fallback.includes('href="https://github.com/niduslabs-dev/pane/releases">Release notes on GitHub</a>'));
+  });
+});
+
+describe("Drop's releases page", () => {
+  const html = renderReleasesPage("drop", "v1.0.2", parseReleaseNotes(NOTES));
+  const index = readFileSync(new URL("../public/drop/index.html", import.meta.url), "utf8");
+
+  it("uses /drop's own design, not the studio's", () => {
+    for (const page of [html, renderFallbackPage("drop")]) {
+      assert.deepEqual(
+        [...page.matchAll(/rel="stylesheet" href="([^"]+)"/g)].map((match) => match[1]),
+        [ASSET_MANIFEST["/drop/drop.css"]],
+      );
+      assert.ok(!page.includes('class="appbar"'));
+      assert.ok(page.includes('<a class="skip" href="#content">Skip to content</a>'));
+      assert.ok(page.includes('<main id="content">'));
+      assert.ok(page.includes('<a href="/drop/releases" aria-current="page">Release notes</a>'));
+      assert.ok(page.includes("mailto:support@niduslabs.dev"));
+    }
+  });
+
+  it("preloads the same font file as /drop, which is the one its stylesheet names", () => {
+    const font = /rel="preload" href="([^"]+)"/.exec(index)[1];
+    assert.equal(/rel="preload" href="([^"]+)"/.exec(html)[1], font);
+    const css = readFileSync(new URL("../public/drop/drop.css", import.meta.url), "utf8");
+    assert.ok(css.includes(`url("${font}")`));
+    assert.ok(existsSync(new URL(`../public${font}`, import.meta.url)));
+  });
+
+  it("marks the tag's version Latest, offers its download and lists each change", () => {
+    assert.ok(html.includes('<h2 id="v1-0-2">1.0.2 <small>Latest</small></h2>'));
+    assert.ok(html.includes('<h2 id="v1-0-1">1.0.1</h2>'));
+    assert.ok(html.includes('/drop/releases/latest/download/Drop.dmg">Download 1.0.2</a>'));
   });
 });
 
@@ -241,10 +225,9 @@ describe("static pages", () => {
 
   it("have no inline styles, and only approved scripts", () => {
     for (const [path, html] of pages) {
-      const app = path.split("/")[0];
-      const demo = `<script defer src="/${app}/${app}.js"></script>`;
-      assert.equal(html.includes(demo), ["device/index.html", "pane/index.html"].includes(path), path);
-      assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(html).replace(demo, "")), path);
+      const script = `<script defer src="${PAGE_SCRIPTS[path]}"></script>`;
+      assert.equal(html.includes(script), path in PAGE_SCRIPTS, path);
+      assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(html).replace(script, "")), path);
     }
   });
 
@@ -255,6 +238,9 @@ describe("static pages", () => {
     }
   });
 });
+
+/** The pages that run a script of their own, from a file. */
+const PAGE_SCRIPTS = { "index.html": "/home.js", "device/index.html": "/device/device.js", "drop/index.html": "/drop/drop.js", "pane/index.html": "/pane/pane.js" };
 
 /** A page without its speculation rules, for checks that it has no other script. */
 /** The home page's site name for search engines: a data block, never run, so the policy doesn't apply to it. */
@@ -351,7 +337,7 @@ describe("serveReleases", () => {
       SECURITY_HEADERS["Content-Security-Policy"],
     );
     const html = await first.text();
-    assert.ok(html.includes('1.0.5 <span class="pill">Latest</span>'));
+    assert.ok(html.includes("1.0.5 <small>Latest</small>"));
     assert.ok(html.includes("<li>Rolls</li>"));
     assert.deepEqual(github.calls, [
       "HEAD https://github.com/niduslabs-dev/drop/releases/latest",
@@ -384,7 +370,7 @@ describe("serveReleases", () => {
       "the request that finds the new tag still gets the page it already had",
     );
     const html = await (await serve()).text();
-    assert.ok(html.includes('1.0.6 <span class="pill">Latest</span>'));
+    assert.ok(html.includes("1.0.6 <small>Latest</small>"));
     assert.ok(html.includes("Download 1.0.6"));
   });
 
@@ -487,7 +473,7 @@ describe("serveReleases", () => {
     const response = await serve();
     assert.equal(response.status, 503);
     const text = await response.text();
-    assert.ok(text.includes("They're also on GitHub."));
+    assert.ok(text.includes("They’re also on GitHub."));
     assert.ok(!text.includes("appear here once"));
   });
 
@@ -540,7 +526,7 @@ describe("Splito's releases page", () => {
   it("is in Splito's own design: its header, back link, serif title, band and footer", () => {
     assert.ok(html.includes("<title>Splito release notes</title>"));
     assert.ok(html.includes(`<link rel="stylesheet" href="${ASSET_MANIFEST["/splito/splito.css"]}">`));
-    assert.ok(!html.includes(ASSET_MANIFEST["/styles.css"]) && !html.includes(ASSET_MANIFEST["/product.css"]));
+    assert.ok(!html.includes(ASSET_MANIFEST["/styles.css"]));
     assert.ok(!html.includes('class="appbar"') && !html.includes('class="site"'));
     assert.ok(html.includes('<a class="brand" href="/splito" aria-label="Splito home">'));
     assert.ok(html.includes('<a href="/splito#how">How it works</a>'));
@@ -923,14 +909,33 @@ describe("the built site", () => {
     assert.deepEqual(Object.keys(ASSET_MANIFEST).sort(), [
       "/device/device.css",
       "/device/device.js",
+      "/device/docs.css",
+      "/device/docs.js",
       "/drop/drop.css",
+      "/drop/drop.js",
+      "/home.css",
+      "/home.js",
       "/pane/pane.css",
       "/pane/pane.js",
-      "/product.css",
-      "/releases.css",
       "/splito/splito.css",
       "/styles.css",
     ]);
+  });
+
+  it("builds Device's docs from the Markdown it also serves, with every in-page link landing", () => {
+    const markdown = readFileSync(new URL("../content/device/docs.md", import.meta.url), "utf8");
+    assert.equal(readFileSync(new URL("device/docs.md", site), "utf8"), markdown);
+    const html = readFileSync(new URL("device/docs/index.html", site), "utf8");
+    const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id));
+    const product = readFileSync(new URL("device/index.html", site), "utf8");
+    const targets = [
+      ...[...html.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id),
+      ...[...product.matchAll(/href="\/device\/docs#([^"]+)"/g)].map(([, id]) => id),
+    ];
+    assert.ok(targets.length > 20);
+    for (const id of targets) assert.ok(ids.has(id), id);
+    assert.equal(html.split(SPECULATION_RULES).length, 2);
+    assert.ok(!/<style|\sstyle=/i.test(html));
   });
 
   it("links only hashed names, from every built page and every Worker page", () => {

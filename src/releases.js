@@ -13,8 +13,9 @@
  *   which serve the copy each production ship writes, and
  *   `/<app>/releases/index.json`, the day each version first shipped.
  *
- * Drop uses the studio's layout (the site header, the app bar). Pane's page has
- * /pane's own header, type and footer (`layout: "pane"`). Splito's is its own (`layout: "splito"`): /splito's header, type,
+ * Each app's page has its own app's design. Drop's (`layout: "drop"`) is /drop's: its slot, type and closing band.
+ * Pane's (`layout: "pane"`) is /pane's: its header, type and footer.
+ * Splito's is its own (`layout: "splito"`): /splito's header, type,
  * closing band and footer, with the versions on a timeline.
  *
  * A file at a tag never changes, so the page rendered for a tag is cached with
@@ -50,12 +51,13 @@ export function assetPath(path) {
   return hashed;
 }
 
-/** The stylesheets the pages link, at their hashed names. */
-const STUDIO_STYLES = ["/styles.css", "/product.css", "/releases.css"]
-  .map((path) => `<link rel="stylesheet" href="${assetPath(path)}">`)
-  .join("\n");
-const PANE_STYLES = `<link rel="stylesheet" href="${assetPath("/pane/pane.css")}">`;
-const SPLITO_STYLES = `<link rel="stylesheet" href="${assetPath("/splito/splito.css")}">`;
+/** Each layout's stylesheet, at its hashed name. */
+const STYLES = Object.fromEntries(
+  ["drop", "pane", "splito"].map((layout) => [
+    layout,
+    `<link rel="stylesheet" href="${assetPath(`/${layout}/${layout}.css`)}">`,
+  ]),
+);
 
 const ORIGIN = "https://niduslabs.dev";
 const GITHUB = "https://github.com/niduslabs-dev";
@@ -76,28 +78,27 @@ const SPLITO_STORES = [
 /**
  * The apps with a releases page, by URL slug.
  *
- * - `name`, `icon`, `iconClass`: what the app bar shows, as on the app's own page
- *   (`mac-icon` for a Mac icon's transparent margin, `phone-icon` for a full-bleed one).
+ * - `name`: what the page calls the app.
  * - `source`: where the tag and notes come from (`github` or `updates`, above).
  * - `stores`: a phone app's store links, which replace the Mac apps' Download. Each has `live`: a live store shows its
  *   official badge as the link; one not yet live is dimmed, not a link, and says Coming soon, as on /splito.
  * - `noindex`: kept out of search engines (off now that Splito is live; the switch stays for a page not yet public).
- * - `layout`: `"splito"` or `"pane"` renders the page in that app's own design (public/splito/splito.css,
- *   public/pane/pane.css) instead of the studio's.
+ * - `layout`: whose design the page uses: `"drop"` (public/drop/drop.css), `"pane"` (public/pane/pane.css) or
+ *   `"splito"` (public/splito/splito.css).
  */
 export const APPS = {
-  drop: { name: "Drop", icon: "/drop/icon.png", iconClass: "mac-icon", source: "github" },
+  drop: {
+    name: "Drop",
+    source: "github",
+    layout: "drop",
+  },
   pane: {
     name: "Pane",
-    icon: "/pane/icon.png",
-    iconClass: "mac-icon",
     source: "github",
     layout: "pane",
   },
   splito: {
     name: "Splito",
-    icon: "/splito/icon.png",
-    iconClass: "phone-icon",
     source: "updates",
     stores: SPLITO_STORES,
     noindex: false,
@@ -118,11 +119,14 @@ const NOINDEX = "noindex";
 /** What `latestTag` answers, and caches, when the update server says there's no production release yet. */
 const NO_RELEASE = "none";
 
-/** The body font, preloaded so text paints in it straight away. Its `@font-face` is in public/styles.css. */
-const FONT_PRELOAD = `<link rel="preload" href="/fonts/manrope-v23-latin.woff2" as="font" type="font/woff2" crossorigin>`;
+const preload = (file) =>
+  `<link rel="preload" href="/fonts/${file}" as="font" type="font/woff2" crossorigin>`;
 
-/** Pane's font, on its own pages. Its `@font-face` is in public/pane/pane.css. */
-const PANE_FONT_PRELOAD = `<link rel="preload" href="/fonts/instrument-sans-a9074b05d8-latin.woff2" as="font" type="font/woff2" crossorigin>`;
+/** Each app's font, preloaded so text paints in it straight away. The `@font-face` is in the app's stylesheet. */
+const FONT_PRELOADS = {
+  drop: preload("archivo-390dad9bfa-latin.woff2"),
+  pane: preload("instrument-sans-a9074b05d8-latin.woff2"),
+};
 
 /**
  * Must match the default `/*` policy in public/_headers (a test checks):
@@ -196,7 +200,6 @@ export function compareVersions(a, b) {
 }
 
 function head(slug, { title, description, canonical }) {
-  const own = APPS[slug].layout === "pane";
   const robots = APPS[slug].noindex ? `\n<meta name="robots" content="${NOINDEX}">` : "";
   return `<!doctype html>
 <html lang="en">
@@ -215,8 +218,8 @@ function head(slug, { title, description, canonical }) {
 <link rel="canonical" href="${canonical}">
 <link rel="icon" href="/${slug}/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/${slug}/apple-touch-icon.png">
-${own ? PANE_FONT_PRELOAD : FONT_PRELOAD}
-${own ? PANE_STYLES : STUDIO_STYLES}
+${FONT_PRELOADS[APPS[slug].layout]}
+${STYLES[APPS[slug].layout]}
 ${SPECULATION_RULES}
 ${ANALYTICS}
 </head>
@@ -224,69 +227,10 @@ ${ANALYTICS}
 `;
 }
 
-const MENU_CHEVRON = `<svg class="menu-chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-
 /** A Mac app's download, the DMG of its latest GitHub release. */
 function dmgUrl(slug) {
   return `${GITHUB}/${slug}/releases/latest/download/${APPS[slug].name}.dmg`;
 }
-
-/** The app bar's action: a Mac app's Download, or a phone app's Get the app, which opens its page's store links. */
-function barAction(slug) {
-  return APPS[slug].stores
-    ? { href: `/${slug}#get`, label: "Get the app", menuLabel: "Get the app" }
-    : { href: dmgUrl(slug), label: "Download", menuLabel: "Download for Mac" };
-}
-
-/** The hero's buttons: the store links for a phone app, else the latest version's download. */
-function heroActions(slug, latest) {
-  const { stores } = APPS[slug];
-  const buttons = stores
-    ? stores.map(({ name, href }) => `<a class="button" href="${href}">${name}</a>`).join("")
-    : `<a class="button" href="${dmgUrl(slug)}">Download ${escapeHtml(latest)}</a>`;
-  return `<div class="actions">${buttons}</div>`;
-}
-
-/**
- * The top of a releases page: the skip link, the global header, then the app's sticky bar with Release notes
- * marked current (its Overview is the way back), as public/drop/index.html has it. On phones the bar's links and
- * its action fold into a popover menu; no script.
- */
-function heroStart(slug) {
-  const { name, icon, iconClass } = APPS[slug];
-  const action = barAction(slug);
-  const links = `<a href="/${slug}">Overview</a><a href="/${slug}/releases" aria-current="page">Release notes</a>`;
-  return `<a class="skip" href="#content">Skip to content</a>
-<div class="page">
-<header class="site">
-<a class="brand" href="/"><img class="mark-light" src="/mark.svg" alt=""><img class="mark-dark" src="/mark-on-dark.svg" alt="">Nidus <span>Labs</span></a>
-<nav class="site" aria-label="Main"><a href="/#apps">Apps</a><a href="mailto:hello@niduslabs.dev">Contact</a></nav>
-</header>
-</div>
-<nav class="appbar" aria-label="${name}"><div class="appbar-inner">
-<span class="app-title"><img class="app-icon ${iconClass}" src="${icon}" width="28" height="28" alt="">${name}</span>
-<span class="app-links">${links}</span>
-<div class="app-menu"><button type="button" class="app-menu-btn" popovertarget="app-pages"><span class="vh">${name} pages, </span>Release notes${MENU_CHEVRON}</button><div class="app-menu-panel" id="app-pages" popover>${links}<hr><a class="menu-download" href="${action.href}">${action.menuLabel}</a></div></div>
-<a class="button button-small" href="${action.href}">${action.label}</a>
-</div></nav>
-<div class="page">
-<main id="content">
-<section class="releases-hero">
-<h1>Release notes</h1>
-`;
-}
-
-/** The end of a releases page: the app's support address in the footer, as on the app's own page. */
-const FOOT = `</main>
-
-<footer class="site">
-<span>© 2026 Nidus Labs</span>
-<a href="mailto:support@niduslabs.dev">support@niduslabs.dev</a>
-</footer>
-</div>
-</body>
-</html>
-`;
 
 /**
  * The full releases page for one app.
@@ -297,51 +241,10 @@ const FOOT = `</main>
  * @param {Record<string, string>} [days] each version's first production day, `YYYY-MM-DD`, where known
  */
 export function renderReleasesPage(slug, tag, releases, days = {}) {
-  if (APPS[slug].layout === "splito") return splitoReleasesPage(tag, releases, days);
-  if (APPS[slug].layout === "pane") return paneReleasesPage(tag, releases);
-  const { name } = APPS[slug];
-  const latest = tag.replace(/^v/, "");
-  const description = `Every version of ${name}, newest first, with what changed in each.`;
-  const sections = releases
-    .map(({ version, lines }) => {
-      const id = `v${version.replaceAll(".", "-")}`;
-      const pill = version === latest ? ' <span class="pill">Latest</span>' : "";
-      const items = lines.map((line) => `<li>${escapeHtml(line)}</li>`).join("");
-      return `<section class="release" aria-labelledby="${escapeHtml(id)}"><h2 id="${escapeHtml(id)}">${escapeHtml(version)}${pill}</h2><ul>${items}</ul></section>\n`;
-    })
-    .join("");
-  return (
-    head(slug, {
-      title: `${name} release notes`,
-      description,
-      canonical: `${ORIGIN}/${slug}/releases`,
-    }) +
-    heroStart(slug) +
-    `<p class="sub">Every version of ${name}, newest first.</p>
-${heroActions(slug, latest)}
-</section>
-<div class="releases">
-${sections}</div>
-` +
-    FOOT
-  );
-}
-
-/** A releases page with no list: the app bar and hero, then `body` (a line and its buttons). */
-function heroOnlyPage(slug, body) {
-  const { name } = APPS[slug];
-  return (
-    head(slug, {
-      title: `${name} release notes`,
-      description: `Every version of ${name}, newest first, with what changed in each.`,
-      canonical: `${ORIGIN}/${slug}/releases`,
-    }) +
-    heroStart(slug) +
-    `${body}
-</section>
-` +
-    FOOT
-  );
+  const { layout } = APPS[slug];
+  if (layout === "splito") return splitoReleasesPage(tag, releases, days);
+  if (layout === "pane") return paneReleasesPage(tag, releases);
+  return dropReleasesPage(tag, releases);
 }
 
 /**
@@ -362,31 +265,21 @@ export function renderFallbackPage(slug) {
 `,
     );
   }
-  const body =
-    APPS[slug].source === "github"
-      ? `<p class="sub">The release notes can't be loaded right now. They're also on GitHub.</p>
-<div class="actions"><a class="button" href="${GITHUB}/${slug}/releases">Release notes on GitHub</a></div>`
-      : `<p class="sub">The release notes can't be loaded right now. Try again in a minute.</p>
-${heroActions(slug)}`;
-  return heroOnlyPage(slug, body);
+  return dropPage(
+    "The release notes can’t be loaded right now. They’re also on GitHub.",
+    { href: `${GITHUB}/drop/releases`, label: "Release notes on GitHub" },
+    "",
+  );
 }
 
-/** The page an `updates` app serves before its first production release: one quiet line and the store links. */
+/** The page an `updates` app (Splito) serves before its first production release: one quiet line and the store links. */
 export function renderEmptyPage(slug) {
-  const { name } = APPS[slug];
-  if (APPS[slug].layout === "splito") {
-    return splitoPage(
-      `${splitoHero(SPLITO_LEDE)}
+  return splitoPage(
+    `${splitoHero(SPLITO_LEDE)}
 <section class="timeline" aria-label="Versions"><div class="wrap"><div class="rel-col"><div class="line">
-<article class="rel is-soon"><p class="state-line">Release notes appear here once ${name} is out.</p></article>
+<article class="rel is-soon"><p class="state-line">Release notes appear here once ${APPS[slug].name} is out.</p></article>
 </div></div></div></section>
 `,
-    );
-  }
-  return heroOnlyPage(
-    slug,
-    `<p class="sub">Release notes appear here once ${name} is out.</p>
-${heroActions(slug)}`,
   );
 }
 
@@ -440,6 +333,60 @@ ${sections}</div>
 `);
 }
 
+/* Drop's page, in /drop's own design. */
+
+/**
+ * A Drop page: its header and hero on the moss wall, the slot, `body`, then /drop's closing band. The header and
+ * band match public/drop/index.html.
+ */
+function dropPage(lede, { href, label }, body) {
+  return (
+    head("drop", {
+      title: "Drop release notes",
+      description: "Every version of Drop, newest first, with what changed in each.",
+      canonical: `${ORIGIN}/drop/releases`,
+    }) +
+    `<a class="skip" href="#content">Skip to content</a>
+<main id="content">
+<div class="wall">
+<nav aria-label="Drop"><a class="brand" href="/drop"><img src="/drop/icon.png" width="168" height="168" alt="">Drop</a>
+<a href="/drop/releases" aria-current="page">Release notes</a><a href="${GITHUB}/drop">GitHub</a></nav>
+<section class="notes-head"><h1>Release notes</h1>
+<p>${lede}</p>
+<div class="get"><a class="button" href="${href}">${label}</a></div></section>
+</div>
+<div class="slot" aria-hidden="true"><i class="back"></i><i class="well"></i><i class="front"></i></div>
+${body}</main>
+<footer class="end">
+<div class="slot" aria-hidden="true"><i class="front"></i></div>
+<div class="wall">
+<div class="links"><span>© 2026 Nidus Labs</span><a href="/">More from Nidus Labs</a><a href="/drop">About Drop</a><a href="${GITHUB}/drop">GitHub</a><a href="mailto:support@niduslabs.dev">Support</a></div>
+</div>
+</footer>
+</body>
+</html>
+`
+  );
+}
+
+/** Drop's release notes: a row per version, its number beside what changed. */
+function dropReleasesPage(tag, releases) {
+  const latest = tag.replace(/^v/, "");
+  const rows = releases
+    .map(({ version, lines }) => {
+      const id = escapeHtml(`v${version.replaceAll(".", "-")}`);
+      const pill = version === latest ? " <small>Latest</small>" : "";
+      const items = lines.map((line) => `<li>${escapeHtml(line)}</li>`).join("");
+      return `<section class="note" aria-labelledby="${id}"><h2 id="${id}">${escapeHtml(version)}${pill}</h2><ul>${items}</ul></section>\n`;
+    })
+    .join("");
+  return dropPage(
+    "Every version of Drop, newest first.",
+    { href: dmgUrl("drop"), label: `Download ${escapeHtml(latest)}` },
+    `<div class="notes">\n${rows}</div>\n`,
+  );
+}
+
 /* Splito's page, in /splito's own design. */
 
 const SPLITO_LEDE = "Every version of Splito, newest first.";
@@ -451,7 +398,8 @@ const SPLITO_LEDE = "Every version of Splito, newest first.";
 export const SPLITO_MARK_GEOMETRY = {
   viewBox: "23 22.905 210 210.19",
   lead: "M115 34.905 A12 12 0 0 0 101.2 23.041 A92 92 0 0 0 101.2 204.959 A12 12 0 0 0 115 193.095 Z",
-  trail: "M141 62.905 A12 12 0 0 1 154.8 51.041 A92 92 0 0 1 154.8 232.959 A12 12 0 0 1 141 221.095 Z",
+  trail:
+    "M141 62.905 A12 12 0 0 1 154.8 51.041 A92 92 0 0 1 154.8 232.959 A12 12 0 0 1 141 221.095 Z",
 };
 /** The mark as inline SVG; `.lead` and `.trail` take their colours from splito.css. */
 const splitoMark = (className = "") =>
@@ -496,7 +444,7 @@ function splitoTop() {
 <link rel="icon" href="/splito/favicon-32.png" type="image/png">
 <link rel="apple-touch-icon" href="/splito/apple-touch-icon.png">
 <link rel="preload" href="/fonts/plus-jakarta-sans-v12-latin.woff2" as="font" type="font/woff2" crossorigin>
-${SPLITO_STYLES}
+${STYLES.splito}
 ${SPECULATION_RULES}
 ${ANALYTICS}
 </head>
@@ -555,7 +503,9 @@ function googlePlaySoon() {
 function splitoStores() {
   const [appStore, play] = APPS.splito.stores;
   const items = [
-    appStore.live ? appStoreBadge(appStore.href) : '<span class="soon">Coming soon to the App Store</span>',
+    appStore.live
+      ? appStoreBadge(appStore.href)
+      : '<span class="soon">Coming soon to the App Store</span>',
     play.live ? googlePlayBadge(play.href) : googlePlaySoon(),
   ];
   return `<div class="stores">

@@ -2,7 +2,7 @@
  * Builds the site into `dist/public/`, the folder cf serves and deploys:
  *
  * 1. copies `public/` (hand-written pages keep linking plain names like `/styles.css`);
- * 2. builds Splito's legal pages into it (`build-legal.mjs`);
+ * 2. builds Splito's legal pages (`build-legal.mjs`) and Device's docs (`build-docs.mjs`) into it;
  * 3. renames every CSS and JS file by its content hash (`styles.<hash>.css`) and
  *    points every page's links at the new names; the plain names aren't served;
  * 4. adds the Cloudflare Web Analytics tag to every page (`src/analytics.js`);
@@ -19,6 +19,7 @@ import { basename, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { withAnalytics } from "../src/analytics.js";
+import { buildDocs } from "./build-docs.mjs";
 import { buildLegal } from "./build-legal.mjs";
 import {
   FINGERPRINTED,
@@ -48,6 +49,7 @@ const sitePath = (file) => `/${relative(staging, file).split(sep).join("/")}`;
 await rm(staging, { recursive: true, force: true });
 await cp(source, staging, { recursive: true, filter: (path) => basename(path) !== ".DS_Store" });
 await buildLegal(staging);
+await buildDocs(staging);
 
 const all = await files(staging);
 const manifest = {};

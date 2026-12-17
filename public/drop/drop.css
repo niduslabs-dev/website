@@ -1,2 +1,1132 @@
-/* The Drop page. Everything shared with the other app pages is in /product.css;
-   this file holds only what is Drop's own. */
+/* Drop's own page and its release notes (/drop, /drop/releases): the app icon's slot, as wide as the page.
+   Its design, states and measurements: https://artifacts.niduslabs.dev/drop/boards/page-slot
+   It doesn't use /styles.css. */
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/archivo-390dad9bfa-latin.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400 800;
+  font-stretch: 100% 125%;
+}
+html {
+  color-scheme: light dark;
+  scrollbar-gutter: stable;
+}
+:root {
+  --moss: #4f7a4a;
+  --glow: #8dbb82;
+  --ink: #17161c;
+  --paper: #f4f4f6;
+  --muted: #6b6a73;
+  --muted-on-dark: #b9b8c2;
+  --wall: var(--moss);
+  --on-wall: var(--paper);
+  --floor: var(--paper);
+  --text: var(--ink);
+  --soft: var(--muted);
+  --link: var(--moss);
+  --rule: color-mix(in srgb, var(--ink) 16%, transparent);
+  --shade: color-mix(in srgb, var(--ink) 34%, transparent);
+  --gutter: max(1.25rem, 5vw);
+  --lip: 4.25rem;
+  --tile: 16rem;
+  --spot: 6.5rem;
+  --panel: 25rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --wall: color-mix(in srgb, var(--moss) 46%, var(--ink));
+    --floor: var(--ink);
+    --text: var(--paper);
+    --soft: var(--muted-on-dark);
+    --link: var(--glow);
+    --rule: color-mix(in srgb, var(--paper) 20%, transparent);
+    --shade: color-mix(in srgb, var(--ink) 70%, transparent);
+  }
+}
+* {
+  box-sizing: border-box;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+body {
+  margin: 0;
+  background: var(--floor);
+  color: var(--text);
+  font:
+    430 1.125rem/1.5 Archivo,
+    sans-serif;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+p,
+figure,
+dl,
+dd {
+  margin: 0;
+}
+h1,
+h2,
+.brand {
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(3.1rem, 8.3vw, 9.5rem);
+  line-height: 0.98;
+}
+h2 {
+  font-size: clamp(1.75rem, 3.5vw, 3.5rem);
+  line-height: 1.02;
+}
+.vh {
+  position: absolute;
+  width: 0.0625rem;
+  height: 0.0625rem;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+/* One ring everywhere, in the text's colour, hugging the shape of what it's on. */
+:focus-visible {
+  outline: 0.125rem solid currentColor;
+  outline-offset: 0.125rem;
+}
+/* A text link is 44 px tall to press; its ring sits close around the words. */
+nav a,
+.links a {
+  padding-inline: 0.75rem;
+  margin-inline: -0.75rem;
+  border-radius: 0.875rem;
+}
+nav a:focus-visible,
+.links a:focus-visible {
+  outline-offset: -0.375rem;
+}
+nav .brand:focus-visible {
+  outline-offset: 0;
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+}
+.wall {
+  background: var(--wall);
+  color: var(--on-wall);
+  padding: 0 var(--gutter);
+}
+nav {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  min-height: 5rem;
+  font-weight: 560;
+  font-size: 1rem;
+}
+nav a {
+  white-space: nowrap;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+}
+.brand {
+  margin-right: auto;
+  gap: 0.5rem;
+  font-size: 1.375rem;
+}
+.brand img {
+  width: 2.5rem;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panel);
+  gap: 0 4vw;
+  padding-top: 1.25rem;
+}
+.say {
+  padding-bottom: 3rem;
+}
+.say p {
+  font-size: clamp(1.125rem, 1.5vw, 1.5rem);
+  line-height: 1.4;
+  max-width: 29em;
+  margin-top: 1.6rem;
+}
+.get {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin-top: 2rem;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.5rem;
+  padding: 0 1.75rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 1.125rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+.button:focus-visible {
+  outline-color: var(--paper);
+}
+.button:hover {
+  text-decoration: none;
+  background: color-mix(in srgb, var(--paper) 88%, var(--ink));
+}
+.get small {
+  font-size: 1rem;
+}
+
+/* The panel is the real one. Its Install and Undo take the press; the other buttons are part of the picture. */
+.machine {
+  display: grid;
+  justify-items: center;
+}
+.panel {
+  position: relative;
+  width: 100%;
+  display: grid;
+  filter: drop-shadow(0 1.25rem 1.75rem var(--shade));
+}
+.panel picture {
+  grid-area: 1 / 1;
+  transition: opacity 0.16s;
+}
+.panel img {
+  width: 100%;
+}
+.panel [data-when] {
+  opacity: 0;
+}
+/* The installed panel fades in over the other one, which stays put, so nothing shows through. */
+.panel [data-when="ready"],
+.stage[data-state="done"] [data-when="done"] {
+  opacity: 1;
+}
+.press {
+  position: absolute;
+  border-radius: 999px;
+  color: var(--link);
+}
+.stage[data-state="ready"] .undo,
+.stage[data-state="done"] .install,
+.stage[data-state="falling"] .press {
+  visibility: hidden;
+}
+.press:after {
+  content: "";
+  position: absolute;
+  inset: -0.8rem -0.6rem;
+}
+.install {
+  right: 4.5%;
+  bottom: 7.3%;
+  width: 17.7%;
+  height: 11.8%;
+}
+.undo {
+  left: 3.8%;
+  bottom: 8.4%;
+  width: 10%;
+  height: 9%;
+  border-radius: 0.375rem;
+}
+.undo:after {
+  inset: -1rem -0.6rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .press {
+    transition:
+      background-color 0.12s,
+      transform 0.12s;
+  }
+  .button,
+  .quiet {
+    transition:
+      background-color 0.14s,
+      transform 0.14s;
+  }
+  .button:active,
+  .quiet:active {
+    transform: scale(0.97);
+  }
+}
+.install:active {
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+  transform: scale(0.97);
+}
+.install:hover {
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.hint {
+  position: relative;
+  min-height: 1.5em;
+  margin-top: 1.1rem;
+  font-weight: 600;
+  font-size: 1rem;
+  text-align: center;
+}
+
+/* The tile rests behind the front lip, as in the app icon. */
+.tile {
+  position: relative;
+  z-index: 2;
+  width: var(--tile);
+  height: var(--tile);
+  margin: 0.75rem 0 -6.4rem;
+  transform: rotate(-13deg);
+}
+.tile img {
+  width: 100%;
+}
+.slot {
+  position: relative;
+  height: calc(var(--lip) + 3.25rem);
+}
+.slot i {
+  position: absolute;
+  inset-inline: 0;
+  display: block;
+}
+.back {
+  top: 0;
+  height: 1rem;
+  z-index: 1;
+  background: linear-gradient(var(--glow), color-mix(in srgb, var(--moss) 45%, var(--ink)) 45%);
+}
+.well {
+  top: 0.9rem;
+  bottom: 1rem;
+  z-index: 1;
+  background:
+    radial-gradient(
+      ellipse 46rem 4.5rem at var(--drop-x, 81%) 2.6rem,
+      color-mix(in srgb, var(--glow) 90%, var(--paper)),
+      transparent 78%
+    ),
+    linear-gradient(var(--ink), color-mix(in srgb, var(--moss) 62%, var(--ink)) 2.4rem);
+}
+.glow {
+  top: 0.9rem;
+  bottom: 1rem;
+  z-index: 1;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse 30rem 4rem at var(--drop-x, 81%) 2.6rem,
+    color-mix(in srgb, var(--glow) 35%, var(--paper)),
+    transparent 80%
+  );
+}
+.front {
+  bottom: 0;
+  height: var(--lip);
+  z-index: 3;
+  background: linear-gradient(
+    color-mix(in srgb, var(--glow) 60%, var(--paper)) 0.22rem,
+    var(--glow) 0.3rem,
+    color-mix(in srgb, var(--moss) 82%, var(--ink)) 92%
+  );
+  box-shadow: 0 1.5rem 2.25rem -1rem var(--shade);
+}
+
+.shelf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panel);
+  gap: 0 4vw;
+  padding: 2.5rem var(--gutter) 0;
+  min-height: 13rem;
+  overflow-x: clip;
+}
+.shelf h2 {
+  font-size: clamp(1.375rem, 2vw, 1.875rem);
+}
+.shelf p {
+  color: var(--soft);
+  max-width: 21em;
+  margin-top: 0.4rem;
+}
+.row {
+  position: relative;
+  justify-self: center;
+  width: var(--spot);
+}
+.spot {
+  width: var(--spot);
+  height: var(--spot);
+  border: 0.14rem dashed var(--rule);
+  border-radius: 26%;
+  scale: 0.82;
+}
+.stage[data-state="done"] .spot {
+  border-color: transparent;
+}
+.name {
+  position: absolute;
+  inset-inline: -2rem;
+  text-align: center;
+  font-size: 0.9375rem;
+  font-weight: 560;
+  opacity: 0;
+}
+.stage[data-state="done"] .name {
+  opacity: 1;
+}
+.near {
+  position: absolute;
+  top: 0;
+  display: flex;
+  gap: 1rem;
+}
+.near.left {
+  right: calc(100% + 1rem);
+  flex-direction: row-reverse;
+}
+.near.right {
+  left: calc(100% + 1rem);
+}
+.near span,
+.near img {
+  flex: none;
+  width: var(--spot);
+  height: var(--spot);
+}
+.near span {
+  scale: 0.82;
+  border-radius: 26%;
+  background: color-mix(in srgb, var(--hue) var(--mix), var(--floor));
+  display: grid;
+  place-items: center;
+}
+.near span:before {
+  content: "";
+  width: 44%;
+  height: 44%;
+  background: var(--floor);
+  opacity: 0.85;
+  border-radius: var(--round);
+}
+
+.part {
+  padding: clamp(4rem, 8vw, 8rem) var(--gutter) 0;
+}
+.lead {
+  color: var(--soft);
+  max-width: 34em;
+  margin-top: 1rem;
+}
+
+.duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto 1fr;
+  grid-auto-flow: column;
+  gap: 1rem clamp(1.5rem, 4vw, 4rem);
+  margin-top: 2.5rem;
+  --tale-ground: var(--floor);
+}
+.way {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+h3 {
+  white-space: nowrap;
+  font-size: clamp(1.25rem, 1.9vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.clock {
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 2.75rem;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.clock small {
+  font-size: 0.45em;
+  letter-spacing: 0;
+  margin-left: 0.2em;
+}
+[data-way="drop"] .clock {
+  color: var(--link);
+}
+.quiet {
+  min-width: 11rem;
+  min-height: 3rem;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  font-weight: 650;
+  box-shadow: inset 0 0 0 0.125rem currentColor;
+}
+.quiet:hover {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.quiet[hidden] {
+  display: none;
+}
+.quiet {
+  margin-top: 1.75rem;
+}
+.method {
+  margin-top: 1.75rem;
+  max-width: 46em;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+.checks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem clamp(1.5rem, 3vw, 3rem);
+  margin-top: 2.75rem;
+}
+.checks figure {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 1.25rem;
+}
+.checks figcaption strong {
+  display: block;
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+.checks figcaption {
+  color: var(--soft);
+}
+.checks figcaption strong {
+  color: var(--text);
+}
+.checks img {
+  width: 100%;
+  filter: drop-shadow(0 0.75rem 1.25rem color-mix(in srgb, var(--ink) 16%, transparent));
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.25rem clamp(2rem, 6vw, 6rem);
+  margin-top: 2.5rem;
+}
+dt {
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+dd {
+  color: var(--soft);
+  margin-top: 0.35rem;
+  max-width: 33em;
+}
+
+.end {
+  margin-top: clamp(5rem, 9vw, 9rem);
+}
+.end .slot {
+  height: calc(var(--lip)*0.5);
+  background: none;
+}
+.end .front {
+  height: 100%;
+  box-shadow: none;
+}
+.end .wall {
+  padding-block: clamp(3.5rem, 6vw, 6rem) 1.5rem;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  margin-top: clamp(3rem, 6vw, 6rem);
+  font-size: 1rem;
+  font-weight: 540;
+}
+.links a,
+.links span {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+}
+.links span {
+  margin-right: auto;
+}
+
+@media (max-width: 70rem) {
+  :root {
+    --panel: 22rem;
+    --tile: 14rem;
+  }
+  .checks {
+    grid-template-columns: minmax(0, 27rem);
+    justify-content: start;
+  }
+  .near.left span:nth-child(n + 3) {
+    display: none;
+  }
+}
+@media (max-width: 54rem) {
+  :root {
+    --tile: 11rem;
+    --lip: 3.25rem;
+    --spot: 5.25rem;
+    --panel: min(25rem, 100%);
+  }
+  .hero,
+  .shelf {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+  .machine {
+    width: var(--panel);
+    margin: 2rem auto 0;
+  }
+  .say {
+    padding-bottom: 0;
+  }
+  .say p {
+    margin-top: 1.1rem;
+  }
+  .get {
+    margin-top: 1.4rem;
+  }
+  nav {
+    gap: 1.1rem;
+    min-height: 4.25rem;
+  }
+  .tile {
+    margin: 0.25rem 0 -5rem;
+  }
+  .slot {
+    --drop-x: 50%;
+  }
+  .shelf {
+    padding-top: 1.75rem;
+  }
+  .shelf > div:first-child {
+    order: 2;
+    margin-top: 2.75rem;
+  }
+  .duo {
+    grid-template: none/minmax(0, 1fr);
+    grid-auto-flow: row;
+  }
+  .duo [data-way="drop"] {
+    margin-top: 1.25rem;
+  }
+  .duo .tale {
+    order: 1;
+    margin-top: 1rem;
+  }
+  .duo .tale:before {
+    content: attr(data-title);
+    font-weight: 700;
+    font-size: 1.25rem;
+    margin-bottom: 0.5rem;
+  }
+  .duo [data-tale="drop"] {
+    border-top: 0.0625rem solid var(--rule);
+    padding-top: 1rem;
+  }
+  dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .quiet {
+    width: 100%;
+  }
+}
+@media (forced-colors: active) {
+  .button,
+  .quiet {
+    border: 0.0625rem solid;
+  }
+}
+
+/* The two installs, told step by step on two small desktops.
+   The scene is an SVG whose `data-step` says which windows show and where the pointer and the download are. */
+.scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+  overflow: hidden;
+  font:
+    600 0.9375rem Archivo,
+    sans-serif;
+}
+.scene {
+  --win: var(--paper);
+  --line: color-mix(in srgb, var(--ink) 22%, var(--paper));
+  --ink-on: var(--ink);
+  --mid: var(--muted);
+  --pick: var(--moss);
+  --desk: color-mix(in srgb, var(--ink) 26%, var(--paper));
+}
+@media (prefers-color-scheme: dark) {
+  .scene {
+    --win: color-mix(in srgb, var(--paper) 13%, var(--ink));
+    --line: color-mix(in srgb, var(--paper) 30%, var(--ink));
+    --ink-on: var(--paper);
+    --mid: var(--muted-on-dark);
+    --desk: color-mix(in srgb, var(--paper) 27%, var(--ink));
+  }
+}
+.scene[data-side="drop"] {
+  --desk: color-mix(in srgb, var(--glow) 62%, var(--paper));
+}
+@media (prefers-color-scheme: dark) {
+  .scene[data-side="drop"] {
+    --desk: color-mix(in srgb, var(--glow) 42%, var(--ink));
+  }
+}
+.scene text {
+  fill: var(--ink-on);
+}
+.scene .desk {
+  fill: var(--desk);
+}
+.scene .win {
+  fill: var(--win);
+  stroke: var(--line);
+}
+.scene .line {
+  fill: var(--line);
+}
+.scene .mid {
+  fill: var(--mid);
+}
+.scene .pick {
+  fill: var(--pick);
+}
+.scene .on-pick {
+  fill: var(--paper);
+}
+.scene .app {
+  fill: var(--pick);
+  stroke: var(--win);
+  stroke-width: 2;
+}
+.scene .app + .cut {
+  stroke: var(--paper);
+}
+.scene .glass {
+  fill: var(--win);
+  opacity: 0.72;
+}
+.scene .stroke {
+  fill: none;
+  stroke: var(--mid);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.scene .cut {
+  fill: none;
+  stroke: var(--win);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.scene .pointer {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 1.6;
+}
+.scene .w4 {
+  stroke-width: 4;
+}
+.scene .w5 {
+  stroke-width: 5;
+}
+.scene [data-on] {
+  opacity: 0;
+}
+.scene .show {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Windows grow a little as they open and simply fade as they close. */
+  .scene [data-on] {
+    transform-box: fill-box;
+    transform-origin: 50% 40%;
+    transition:
+      opacity 0.12s,
+      transform 0s 0.12s;
+  }
+  .scene [data-on]:not(.show) {
+    transform: scale(0.94);
+  }
+  .scene [data-on].show {
+    transition:
+      opacity 0.16s var(--wait, 0s),
+      transform 0.34s var(--wait, 0s) cubic-bezier(0.2, 0.9, 0.25, 1.12);
+  }
+  .scene[data-side="drop"] [data-on]:not(.show) {
+    transform: none;
+  }
+  .scene .move {
+    transition:
+      transform 0.4s cubic-bezier(0.45, 0, 0.15, 1),
+      opacity 0.16s;
+  }
+  .scene [data-on="1 2"]:not(.show) {
+    transition: opacity 0.12s 0.16s;
+  }
+  .scene[data-step="7"] [data-row] {
+    transition: opacity 0.16s 1.1s;
+  }
+  .tale button {
+    transition: background-color 0.16s;
+  }
+}
+
+.tale {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  align-content: start;
+}
+.tale button {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+  width: calc(100% + 1rem);
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
+  min-height: 2.75rem;
+  text-align: left;
+  font-weight: 560;
+  border-radius: 0.6rem;
+}
+.tale button:focus-visible {
+  outline-offset: -0.125rem;
+}
+.tale button:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.tale i {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  font:
+    700 0.9375rem/1 Archivo,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.tale .you i {
+  background: currentColor;
+}
+.tale .you i b {
+  color: var(--tale-ground);
+}
+.tale .mac i {
+  width: 0.6rem;
+  height: 0.6rem;
+  justify-self: center;
+  box-shadow: inset 0 0 0 0.125rem currentColor;
+}
+.tale .mac {
+  font-weight: 430;
+}
+.tale [aria-current="step"] {
+  background: var(--tale-mark, color-mix(in srgb, currentColor 12%, transparent));
+}
+.now {
+  display: none;
+  margin: 0.75rem 0 0;
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  min-height: 1.3em;
+}
+@media (max-width: 54rem) {
+  .now {
+    display: block;
+  }
+}
+
+.skip {
+  position: absolute;
+  left: 0.75rem;
+  top: -6rem;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 0.6rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 650;
+}
+.skip:focus-visible {
+  top: 0.75rem;
+  outline-color: var(--paper);
+}
+nav [aria-current="page"]:not(.brand) {
+  text-decoration: underline;
+  text-decoration-thickness: 0.125rem;
+  text-underline-offset: 0.35em;
+}
+.only-dark {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  .only-light {
+    display: none;
+  }
+  .only-dark {
+    display: inline;
+  }
+}
+/* Applications' neighbours are plain shapes, not real apps. */
+.near span:nth-child(1) {
+  --hue: var(--moss);
+  --mix: 60%;
+  --round: 50%;
+}
+.near span:nth-child(2) {
+  --hue: var(--soft);
+  --mix: 50%;
+  --round: 22%;
+}
+.near span:nth-child(3) {
+  --hue: var(--glow);
+  --mix: 55%;
+  --round: 50% 50% 0 50%;
+}
+.near span:nth-child(4) {
+  --hue: var(--soft);
+  --mix: 30%;
+  --round: 50%;
+}
+.near.right span:nth-child(1) {
+  --hue: var(--glow);
+  --mix: 70%;
+  --round: 22%;
+}
+.near.right span:nth-child(2) {
+  --hue: var(--soft);
+  --mix: 42%;
+  --round: 50% 0 50% 50%;
+}
+/* Without a script the page is a picture of the same story: no buttons that do nothing. */
+@media (scripting: none) {
+  .press,
+  .hint,
+  .quiet {
+    display: none;
+  }
+}
+
+/* Once, as the page opens: the download drops in and catches in the slot, then the panel asks about it. */
+@media (prefers-reduced-motion: no-preference) {
+  .stage .tile {
+    animation: catch 0.86s 0.18s backwards;
+  }
+  .stage .front {
+    animation: give 0.36s 0.6s ease-out;
+  }
+  .stage .panel {
+    animation: ask 0.52s 0.72s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .stage .hint {
+    animation: ask-hint 0.52s 1.1s backwards;
+  }
+}
+/* Once it is in the Trash, the download is out of its folder. */
+.scene[data-step="7"] [data-row] {
+  opacity: 0;
+}
+
+/* Install can't be pressed before it can be seen. */
+@media (prefers-reduced-motion: no-preference) {
+  .stage .install {
+    animation: unseen 0.01s 0.76s backwards;
+  }
+}
+@keyframes unseen {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes catch {
+  0% {
+    transform: translateY(-46rem) rotate(-34deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.95, 0.6);
+  }
+  50% {
+    transform: translateY(7%) rotate(-9deg);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  74% {
+    transform: translateY(-3.5%) rotate(-15deg);
+    animation-timing-function: ease-in-out;
+  }
+}
+@keyframes give {
+  50% {
+    transform: translateY(0.3rem);
+  }
+}
+@keyframes ask {
+  from {
+    transform: translateX(3.5rem);
+    opacity: 0;
+  }
+}
+@keyframes ask-hint {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The smallest phones: the header keeps to one line, and a caption that wraps has its room already. */
+@media (max-width: 24.5rem) {
+  .now {
+    min-height: 2.6em;
+  }
+}
+@media (max-width: 23rem) {
+  .clock {
+    font-size: 2.25rem;
+  }
+  nav {
+    gap: 0.8rem;
+    font-size: 0.9375rem;
+  }
+  .brand {
+    font-size: 1.2rem;
+  }
+  .brand img {
+    width: 2.125rem;
+  }
+}
+
+/* On a phone the header's links sit closer, so each gives up some of its padding. */
+@media (max-width: 54rem) {
+  nav a {
+    padding-inline: 0.5rem;
+    margin-inline: -0.5rem;
+  }
+  nav a:not(.brand):focus-visible {
+    outline-offset: -0.25rem;
+  }
+}
+@media (max-width: 23rem) {
+  nav a {
+    padding-inline: 0.375rem;
+    margin-inline: -0.375rem;
+  }
+}
+
+/* Release notes */
+.notes-head {
+  padding: clamp(1.5rem, 4vw, 3.5rem) 0 clamp(2.5rem, 5vw, 4.5rem);
+}
+.notes-head p {
+  font-size: clamp(1.125rem, 1.5vw, 1.5rem);
+  margin-top: 1.1rem;
+}
+.notes {
+  padding: clamp(1rem, 3vw, 2.5rem) var(--gutter) 0;
+}
+.note {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  gap: 0.5rem 4vw;
+  padding: 2rem 0;
+  border-bottom: 0.0625rem solid var(--rule);
+}
+.note {
+  align-items: baseline;
+}
+.note:last-child {
+  border-bottom: 0;
+}
+.note h2 {
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.note h2 small {
+  display: block;
+  width: max-content;
+  margin-top: 0.6rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--moss);
+  color: var(--paper);
+  font-size: 0.875rem;
+  font-stretch: 100%;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.note ul {
+  margin: 0.2rem 0 0;
+  padding-left: 1.2rem;
+  max-width: 44em;
+}
+.note li {
+  margin: 0.3rem 0;
+}
+.note li::marker {
+  color: var(--link);
+}
+@media (max-width: 54rem) {
+  .note {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.5rem 0;
+  }
+  .note h2 small {
+    display: inline-block;
+    margin: 0 0 0 0.7rem;
+    vertical-align: middle;
+  }
+}
+
+/* The release notes' closing band has only the links. */
+.end .wall:has(> .links:first-child) {
+  padding-block: 1.5rem;
+}
+.end .wall > .links:first-child {
+  margin-top: 0;
+}

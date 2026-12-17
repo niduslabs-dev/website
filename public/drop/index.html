@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drop · Nidus Labs</title>
-<meta name="description" content="Drop is a Mac app that installs apps from a disk image or zip in one click. No mounting, no dragging, no ejecting. Free and open source.">
+<meta name="description" content="Drop is a Mac app that installs apps straight from a disk image or zip. It shows who made the app, and one press puts it in Applications. Free and open source.">
 <meta property="og:title" content="Drop">
-<meta property="og:description" content="Install Mac apps in one click. No mounting, no dragging, no ejecting.">
+<meta property="og:description" content="Skip the disk image. Press Install and the app is in Applications.">
 <meta property="og:image" content="https://niduslabs.dev/drop/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -15,90 +15,103 @@
 <link rel="canonical" href="https://niduslabs.dev/drop">
 <link rel="icon" href="/drop/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/drop/apple-touch-icon.png">
-<link rel="preload" href="/fonts/manrope-v23-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="/product.css">
+<link rel="preload" href="/fonts/archivo-390dad9bfa-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/drop/drop.css">
+<script defer src="/drop/drop.js"></script>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.md"}},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
-<div class="page">
-<header class="site">
-<a class="brand" href="/"><img class="mark-light" src="/mark.svg" alt=""><img class="mark-dark" src="/mark-on-dark.svg" alt="">Nidus <span>Labs</span></a>
-<nav class="site" aria-label="Main"><a href="/#apps">Apps</a><a href="mailto:hello@niduslabs.dev">Contact</a></nav>
-</header>
-</div>
-<nav class="appbar" aria-label="Drop"><div class="appbar-inner">
-<span class="app-title"><img class="app-icon mac-icon" src="/drop/icon.png" width="28" height="28" alt="">Drop</span>
-<span class="app-links"><a href="/drop" aria-current="page">Overview</a><a href="/drop/releases">Release notes</a></span>
-<div class="app-menu"><button type="button" class="app-menu-btn" popovertarget="app-pages"><span class="vh">Drop pages, </span>Overview<svg class="menu-chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="app-menu-panel" id="app-pages" popover><a href="/drop" aria-current="page">Overview</a><a href="/drop/releases">Release notes</a><hr><a class="menu-download" href="https://github.com/niduslabs-dev/drop/releases/latest/download/Drop.dmg">Download for Mac</a></div></div>
-<a class="button button-small" href="https://github.com/niduslabs-dev/drop/releases/latest/download/Drop.dmg">Download</a>
-</div></nav>
-<div class="page">
 <main id="content">
-<section class="product-hero">
-<div class="product-title">
-<img src="/drop/icon.png" width="84" height="84" alt="">
-<div>
-<h1>Drop</h1>
-<p class="kind">DMG Installer for Mac</p>
+<div class="stage" data-state="ready">
+  <div class="wall">
+    <nav aria-label="Drop"><a class="brand" href="/drop" aria-current="page"><img src="/drop/icon.png" width="168" height="168" alt="">Drop</a>
+      <a href="/drop/releases">Release notes</a><a href="https://github.com/niduslabs-dev/drop">GitHub</a></nav>
+    <section class="hero">
+      <div class="say"><h1>Skip the disk image.</h1>
+        <p>When a Mac app finishes downloading, Drop shows you what it is and who made it. Press Install and it’s in Applications.</p>
+        <div class="get"><a class="button" href="https://github.com/niduslabs-dev/drop/releases/latest/download/Drop.dmg">Download for Mac</a><small>Free. macOS 15 or later, Apple silicon.</small></div></div>
+      <div class="machine">
+        <div class="panel" role="group" aria-label="Drop’s panel, try it">
+          <picture data-when="ready"><source srcset="/drop/pane-ready-dark.webp" media="(prefers-color-scheme: dark)"><img src="/drop/pane-ready-light.webp" width="800" height="504" alt="Drop’s panel for a new download: Pane, signed by Jatin Kumar and notarized by Apple."></picture>
+          <picture data-when="done"><source srcset="/drop/pane-installed-dark.webp" media="(prefers-color-scheme: dark)"><img src="/drop/pane-installed-light.webp" width="800" height="504" alt=""></picture>
+          <button class="press install" aria-label="Install Pane"></button>
+          <button class="press undo" aria-label="Undo"></button>
+        </div>
+        <p class="hint" role="status">Go on, press Install.</p>
+        <div class="tile" aria-hidden="true"><img src="/drop/pane-icon.webp" width="512" height="512" alt=""></div>
+      </div>
+    </section>
+  </div>
+  <div class="slot" aria-hidden="true"><i class="back"></i><i class="well"></i><i class="glow"></i><i class="front"></i></div>
+  <section class="shelf">
+    <div><h2>Applications</h2><p>Nothing to mount, drag or eject. The download goes to the Trash.</p></div>
+    <div class="row" aria-hidden="true"><div class="near left"><span></span><span></span><span></span><span></span></div><div class="spot"></div><div class="name">Pane</div><div class="near right"><span></span><span></span></div></div>
+  </section>
 </div>
-</div>
-<p class="tagline">Install Mac apps in one click. No mounting, no dragging, no ejecting.</p>
-<p class="sub">When a disk image or zip finishes downloading, or Safari unzips one, Drop shows the app, its version and who made it. Click Install and it's in Applications.</p>
-<div class="actions">
-<a class="button" href="https://github.com/niduslabs-dev/drop/releases/latest/download/Drop.dmg">Download for Mac</a>
-<a href="https://github.com/niduslabs-dev/drop">Source on GitHub</a>
-<a href="/drop/releases">Release notes</a>
-</div>
-<p class="fineprint">Free and open source. For macOS 15 or later.</p>
+
+<section class="part" data-race>
+  <h2>Five chores, or one press.</h2>
+  <p class="lead">The same download, all the way to Applications. Numbers are the things you do yourself.</p>
+  <button class="quiet" data-run="Watch both">Watch both</button>
+  <div class="duo">
+    <div class="way" data-way="usual"><h3>The usual way</h3><span class="clock"><span data-clock="usual">11.4</span><small>sec</small></span></div>
+    <div data-scene="usual"><svg class="scene" data-side="usual" viewBox="0 0 640 400" aria-hidden="true" data-step="4"><rect class="desk" width="640" height="400"></rect><rect class="glass" width="640" height="24"></rect><g class="mid"><circle cx="18" cy="12" r="5"></circle><rect x="34" y="8" width="44" height="8" rx="4"></rect><rect x="88" y="8" width="28" height="8" rx="4"></rect><rect x="126" y="8" width="32" height="8" rx="4"></rect><rect x="580" y="8" width="44" height="8" rx="4"></rect></g>
+    <rect class="glass" x="166" y="328" width="308" height="60" rx="17"></rect><g class="line"><rect x="180" y="339" width="38" height="38" rx="10"></rect><rect x="228" y="339" width="38" height="38" rx="10"></rect><rect x="276" y="339" width="38" height="38" rx="10"></rect><rect x="324" y="339" width="38" height="38" rx="10"></rect></g><g data-folder><g transform="translate(380 336) scale(0.65625)"><path class="mid" d="M2 16a7 7 0 0 1 7-7h15l7 7h24a7 7 0 0 1 7 7v26a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7z"></path><path class="cut w4" d="M32 24v20M23 36l9 9 9-9"></path></g></g>
+    <g data-trash><g transform="translate(430 338)"><path class="mid" d="M3 10h28l-3 28a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z"></path><rect class="mid" x="0" y="4" width="34" height="4" rx="2"></rect><path class="cut" d="M12 17l1 17M22 17l-1 17"></path></g></g>
+    <g data-on="1 2 3 7"><rect class="win" x="60" y="48" width="340" height="214" rx="12"></rect><g class="line"><circle cx="76" cy="63" r="4.5"></circle><circle cx="90" cy="63" r="4.5"></circle><circle cx="104" cy="63" r="4.5"></circle></g><text x="230" y="68" text-anchor="middle">Downloads</text><rect class="line" x="61" y="80" width="84" height="181" opacity=".35"></rect><g class="line"><rect x="74" y="94" width="54" height="8" rx="4"></rect><rect x="74" y="114" width="44" height="8" rx="4"></rect><rect x="74" y="134" width="50" height="8" rx="4"></rect></g>
+        <g data-row><rect class="pick" x="154" y="98" width="236" height="34" rx="7"></rect><text class="on-pick" x="192" y="120">Firefox.dmg</text><rect class="on-pick" x="166" y="106" width="15" height="18" rx="3"></rect></g>
+        <g class="line"><rect x="166" y="146" width="15" height="18" rx="3"></rect><rect x="192" y="151" width="120" height="8" rx="4"></rect><rect x="166" y="180" width="15" height="18" rx="3"></rect><rect x="192" y="185" width="84" height="8" rx="4"></rect></g></g>
+      <g data-on="3"><rect class="win" x="190" y="150" width="260" height="78" rx="12"></rect><text x="208" y="180">Opening Firefox.dmg</text><rect class="line" x="208" y="198" width="224" height="8" rx="4"></rect><rect class="pick" data-bar data-full="224" x="208" y="198" width="134.4" height="8" rx="4"></rect></g>
+      <g data-on="4 5 6" class="show"><g transform="translate(548 44)"><rect class="mid" width="52" height="34" rx="7"></rect><circle class="line" cx="41" cy="24" r="3.5"></circle><text x="26" y="54" text-anchor="middle">Firefox</text></g></g>
+      <g data-on="4 5" class="show"><rect class="win" x="110" y="56" width="400" height="212" rx="12"></rect><g class="line"><circle cx="126" cy="71" r="4.5"></circle><circle cx="140" cy="71" r="4.5"></circle><circle cx="154" cy="71" r="4.5"></circle></g><text x="310" y="76" text-anchor="middle">Firefox</text><g opacity=".4"><g transform="translate(166 130) scale(1.0625)"><rect class="app" width="64" height="64" rx="15"></rect><circle class="cut w5" cx="32" cy="32" r="14"></circle></g></g><path class="stroke" d="M272 166h66M324 152l15 14-15 14"></path><g transform="translate(376 128) scale(1.125)"><path class="mid" d="M2 16a7 7 0 0 1 7-7h15l7 7h24a7 7 0 0 1 7 7v26a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7z"></path><path class="cut w4" d="M23 46l9-20 9 20M27 39h10"></path></g><text x="200" y="226" text-anchor="middle">Firefox</text><text x="412" y="226" text-anchor="middle">Applications</text></g>
+      <g data-on="5"><rect class="win" x="170" y="196" width="300" height="80" rx="12"></rect><text x="190" y="227">Copying to Applications</text><rect class="line" x="190" y="246" width="260" height="8" rx="4"></rect><rect class="pick" data-bar data-full="260" x="190" y="246" width="156" height="8" rx="4"></rect></g>
+      <g data-on="6"><rect class="win" x="434" y="112" width="170" height="78" rx="10"></rect><rect class="pick" x="440" y="120" width="158" height="30" rx="6"></rect><text class="on-pick" x="452" y="140">Eject “Firefox”</text><rect class="line" x="452" y="166" width="90" height="8" rx="4"></rect></g>
+      <g data-on="4" class="show"><g class="move" data-ghost transform="translate(346 146)"><g transform="translate(0 0) scale(0.9375)"><rect class="app" width="64" height="64" rx="15"></rect><circle class="cut w5" cx="32" cy="32" r="14"></circle></g></g></g>
+    <g class="move" data-download transform="translate(388 336)" opacity="0"><rect class="win" width="32" height="38" rx="5" stroke-width="2"></rect><rect class="mid" x="7" y="11" width="18" height="12" rx="3"></rect><rect class="line" x="7" y="28" width="18" height="4" rx="2"></rect></g>
+    <g class="move" data-pointer transform="translate(386 188)"><g data-tip><path class="pointer" d="M0 0v22l5.5-5 4 9 4.5-2-4-8.5h8z"></path></g></g></svg><p class="now" data-now="usual" aria-hidden="true">Drag Firefox to Applications</p></div>
+    <ol class="tale" data-tale="usual" data-title="The usual way" aria-label="The usual way, step by step"><li><button disabled class="mac"><i></i><span><span class="vh">Your Mac: </span><span data-text>Firefox finishes downloading</span></span></button></li><li><button disabled class="you"><i><b>1</b></i><span><span class="vh">You: </span><span data-text>Open Downloads in Finder</span></span></button></li><li><button disabled class="you"><i><b>2</b></i><span><span class="vh">You: </span><span data-text>Open the disk image</span></span></button></li><li><button disabled class="mac"><i></i><span><span class="vh">Your Mac: </span><span data-text>Wait while macOS opens it</span></span></button></li><li><button disabled class="you" aria-current="step"><i><b>3</b></i><span><span class="vh">You: </span><span data-text>Drag Firefox to Applications</span></span></button></li><li><button disabled class="mac"><i></i><span><span class="vh">Your Mac: </span><span data-text>Wait for the copy</span></span></button></li><li><button disabled class="you"><i><b>4</b></i><span><span class="vh">You: </span><span data-text>Eject the disk image</span></span></button></li><li><button disabled class="you"><i><b>5</b></i><span><span class="vh">You: </span><span data-text>Put the download in the Trash</span></span></button></li></ol>
+    <div class="way" data-way="drop"><h3>With Drop</h3><span class="clock"><span data-clock="drop">1.4</span><small>sec</small></span></div>
+    <div data-scene="drop"><svg class="scene" data-side="drop" viewBox="0 0 640 400" aria-hidden="true" data-step="3"><rect class="desk" width="640" height="400"></rect><rect class="glass" width="640" height="24"></rect><g class="mid"><circle cx="18" cy="12" r="5"></circle><rect x="34" y="8" width="44" height="8" rx="4"></rect><rect x="88" y="8" width="28" height="8" rx="4"></rect><rect x="126" y="8" width="32" height="8" rx="4"></rect><rect x="580" y="8" width="44" height="8" rx="4"></rect></g>
+    <rect class="glass" x="166" y="328" width="308" height="60" rx="17"></rect><g class="line"><rect x="180" y="339" width="38" height="38" rx="10"></rect><rect x="228" y="339" width="38" height="38" rx="10"></rect><rect x="276" y="339" width="38" height="38" rx="10"></rect><rect x="324" y="339" width="38" height="38" rx="10"></rect></g><g data-folder><g transform="translate(380 336) scale(0.65625)"><path class="mid" d="M2 16a7 7 0 0 1 7-7h15l7 7h24a7 7 0 0 1 7 7v26a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7z"></path><path class="cut w4" d="M32 24v20M23 36l9 9 9-9"></path></g></g>
+    <g data-trash><g transform="translate(430 338)"><path class="mid" d="M3 10h28l-3 28a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z"></path><rect class="mid" x="0" y="4" width="34" height="4" rx="2"></rect><path class="cut" d="M12 17l1 17M22 17l-1 17"></path></g></g>
+    <g data-on="1 2"><image class="only-light" href="/drop/firefox-ready-light.webp"  x="262" y="36" width="360" height="227"/><image class="only-dark" href="/drop/firefox-ready-dark.webp"  x="262" y="36" width="360" height="227"/></g><g data-on="3" class="show"><image class="only-light" href="/drop/firefox-installed-light.webp"  x="262" y="36" width="360" height="227"/><image class="only-dark" href="/drop/firefox-installed-dark.webp"  x="262" y="36" width="360" height="227"/></g>
+    <g class="move" data-download transform="translate(431 304)" opacity="0"><rect class="win" width="32" height="38" rx="5" stroke-width="2"></rect><rect class="mid" x="7" y="11" width="18" height="12" rx="3"></rect><rect class="line" x="7" y="28" width="18" height="4" rx="2"></rect></g>
+    <g class="move" data-pointer transform="translate(574 232)"><g data-tip><path class="pointer" d="M0 0v22l5.5-5 4 9 4.5-2-4-8.5h8z"></path></g></g></svg><p class="now" data-now="drop" aria-hidden="true">Done. The download’s in the Trash</p></div>
+    <ol class="tale" data-tale="drop" data-title="With Drop" aria-label="With Drop, step by step"><li><button disabled class="mac"><i></i><span><span class="vh">Your Mac: </span><span data-text>Firefox finishes downloading</span></span></button></li><li><button disabled class="mac"><i></i><span><span class="vh">Your Mac: </span><span data-text>Drop checks it and gets it ready</span></span></button></li><li><button disabled class="you"><i><b>1</b></i><span><span class="vh">You: </span><span data-text>Press Install</span></span></button></li><li><button disabled class="mac" aria-current="step"><i></i><span><span class="vh">Your Mac: </span><span data-text>Done. The download’s in the Trash</span></span></button></li></ol>
+  </div>
+  <p class="method">Firefox, a 169 MB download, on an M3 Pro. Median of 5 runs, December 2026. The clock counts only your Mac’s work: macOS’s own tools opening, copying and ejecting, against Drop getting the app ready. It leaves out your clicks and Apple’s online notarization check. The desktops and pacing are an illustration. VLC took 22.9 seconds against 4.2. Rectangle took 3.8 against 0.1.</p>
+  <p class="vh" role="status" data-race-status></p>
 </section>
 
-<figure class="shot">
-<picture>
-<source srcset="/drop/screen-dark.png" media="(prefers-color-scheme: dark)">
-<img src="/drop/screen-light.png" width="400" height="252" alt="Drop's panel for a new download, Pane-1.2.4.dmg. It shows the app Pane, version 1.2.4, 47.2 MB, signed by Jatin Kumar and notarized by Apple, with Open disk image, Not now and Install buttons.">
-</picture>
-</figure>
-
-<section class="features" aria-label="Features">
-<div>
-<h2>It notices new downloads</h2>
-<p>A small panel slides in at the top right when a .dmg, .zip or unzipped app lands in Downloads. It never takes over what you're typing in.</p>
-</div>
-<div>
-<h2>You see who made it</h2>
-<p>The developer's name, and whether Apple has checked the app, before you install. Damaged apps are refused.</p>
-</div>
-<div>
-<h2>Fast</h2>
-<p>Drop reads the disk image itself and has the app ready before you click. Big apps install in about a second.</p>
-</div>
-<div>
-<h2>Out of the way</h2>
-<p>No Dock icon, no menu bar icon. About 12 MB of memory and no CPU while it waits.</p>
-</div>
-<div>
-<h2>macOS stays in charge</h2>
-<p>Apps keep their downloaded-from-the-internet record, so Gatekeeper still checks them the first time they open, unless you turn that prompt off for notarized apps in Settings.</p>
-</div>
-<div>
-<h2>Updates and licences</h2>
-<p>It replaces an older copy and sends it to the Trash, and shows a disk image's licence before installing.</p>
-</div>
+<section class="part">
+  <h2>See who made it, then install.</h2>
+  <div class="checks">
+    <figure><picture><source srcset="/drop/panel-signed-dark.webp" media="(prefers-color-scheme: dark)"><img src="/drop/panel-signed-light.webp" loading="lazy" width="800" height="504" alt="Panel: signed by Linea Software Ltd, notarized by Apple. Install."></picture><figcaption><strong>Checked by Apple</strong>The developer’s name, and one button.</figcaption></figure>
+    <figure><picture><source srcset="/drop/panel-unchecked-dark.webp" media="(prefers-color-scheme: dark)"><img src="/drop/panel-unchecked-light.webp" loading="lazy" width="800" height="554" alt="Panel: Apple hasn’t checked this app. Don’t Install is the main button."></picture><figcaption><strong>Not checked by Apple</strong>Drop tells you, and suggests you don’t.</figcaption></figure>
+    <figure><picture><source srcset="/drop/panel-damaged-dark.webp" media="(prefers-color-scheme: dark)"><img src="/drop/panel-damaged-light.webp" loading="lazy" width="800" height="524" alt="Panel: this app is damaged. Close."></picture><figcaption><strong>Damaged</strong>Drop won’t install it.</figcaption></figure>
+  </div>
+  <p class="lead">Linea and Tinkerpad are example apps.</p>
 </section>
 
-<section class="private">
-<h2>Private by design</h2>
-<p>No account and no analytics. Drop sends nothing to us. It asks Apple if an app is notarized, and checks GitHub for its own updates. Releases are signed with a Developer ID and notarized by Apple.</p>
+<section class="part">
+  <h2>Fair questions</h2>
+  <dl>
+    <div><dt>Does macOS still check the app?</dt><dd>Yes. Drop keeps the “downloaded from the internet” record, so Gatekeeper checks it the first time you open it. Settings can skip that prompt for notarized apps.</dd></div>
+    <div><dt>What does Drop send?</dt><dd>Nothing to us. It asks Apple if an app is notarized, and GitHub if there’s a newer Drop.</dd></div>
+    <div><dt>What does it install from?</dt><dd>Disk images, zips, and apps Safari has already unzipped. It watches Downloads, or a folder you choose.</dd></div>
+    <div><dt>What if I already have the app?</dt><dd>Drop replaces it, and warns you if the new copy is from a different developer. If the app is open, it’s asked to quit first.</dd></div>
+    <div><dt>Where does it live?</dt><dd>Out of sight. No Dock icon, no menu bar icon. Open Drop again to see Settings.</dd></div>
+    <div><dt>Is it really free?</dt><dd>Yes, and open source under GPL-3.0.</dd></div>
+  </dl>
 </section>
+
 </main>
-
-<footer class="site">
-<span>© 2026 Nidus Labs</span>
-<a href="mailto:support@niduslabs.dev">support@niduslabs.dev</a>
+<footer class="end">
+  <div class="slot" aria-hidden="true"><i class="front"></i></div>
+  <div class="wall"><h2>Drop comes in a disk image. Make it your last.</h2>
+    <div class="get"><a class="button" href="https://github.com/niduslabs-dev/drop/releases/latest/download/Drop.dmg">Download for Mac</a><small>Free. macOS 15 or later, Apple silicon.</small></div>
+    <div class="links"><span>© 2026 Nidus Labs</span><a href="/">More from Nidus Labs</a><a href="/drop/releases">Release notes</a><a href="https://github.com/niduslabs-dev/drop">GitHub</a><a href="mailto:support@niduslabs.dev">Support</a></div></div>
 </footer>
-</div>
 </body>
 </html>
