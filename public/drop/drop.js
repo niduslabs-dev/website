@@ -69,7 +69,7 @@ const POINTER = {
     [386, 188],
     [446, 178],
     [520, 138],
-    [446, 362],
+    [446, 310],
   ],
   drop: [
     [500, 280],
@@ -110,21 +110,49 @@ const move = (x, y, scale = 1) => `translate(${x}px,${y}px) scale(${scale})`;
 
 /**
  * The motion a step brings in, as pieces, keyframes and timing. Each says what caused it: a download falls into its
- * folder, the app travels with the pointer, a finished download drops into the Trash.
+ * folder, the app travels with the pointer, a finished download drops into the Trash. `from` is where the pointer is
+ * at that moment, so it always sets off from where it was last seen.
  */
 const ENTRANCES = {
   usual: {
     0: (svg) => arrive(svg),
-    4: (svg) => {
-      const drag = { duration: 640, delay: 160, fill: "backwards", easing: EASE_IN_OUT };
-      svg
-        .querySelector("[data-ghost]")
-        .animate([{ transform: move(168, 132) }, { transform: move(346, 146) }], drag);
+    4: (svg, from) => {
+      // Over to the app first, then across with it.
+      const total = 860;
+      const reach = 0.3;
       svg
         .querySelector("[data-pointer]")
-        .animate([{ transform: move(208, 174) }, { transform: move(386, 188) }], drag);
+        .animate(
+          [
+            { transform: from, easing: EASE_IN_OUT },
+            { transform: move(208, 174), offset: reach, easing: EASE_IN_OUT },
+            { transform: move(386, 188) },
+          ],
+          { duration: total },
+        );
+      svg
+        .querySelector("[data-ghost]")
+        .animate([{ transform: move(168, 132) }, { transform: move(346, 146) }], {
+          duration: total * (1 - reach),
+          delay: total * reach,
+          fill: "backwards",
+          easing: EASE_IN_OUT,
+        });
     },
-    7: (svg) => bin(svg, [166, 98], [178, 118]),
+    // A press on the disk opens its menu, then the pointer goes down to Eject.
+    6: (svg, from) =>
+      svg
+        .querySelector("[data-pointer]")
+        .animate(
+          [
+            { transform: from, easing: EASE_IN_OUT },
+            { transform: move(572, 64), offset: 0.38 },
+            { transform: move(572, 64), offset: 0.58, easing: EASE_IN_OUT },
+            { transform: move(520, 138) },
+          ],
+          { duration: 1000 },
+        ),
+    7: (svg, from) => bin(svg, [166, 98], from),
   },
   drop: {
     0: (svg) => arrive(svg),
@@ -163,30 +191,41 @@ function arrive(svg) {
     );
 }
 
-/** The download lifts out, arcs over the Trash and drops in. With `pointer` it's carried there by hand. */
+/**
+ * The download lifts out of where it was, arcs over the Trash and drops in. With `pointer` (where the pointer is) it's
+ * carried there by hand: the pointer goes to the file first, then takes it across.
+ */
 function bin(svg, from, pointer) {
-  // By hand, the Downloads window opens first.
-  const delay = pointer ? 260 : 0;
-  const timing = { duration: 720, delay, fill: pointer ? "none" : "backwards" };
+  const carry = 720;
+  const reach = pointer ? 440 : 0;
+  // How far through the carry the download has appeared, and is over the Trash about to fall.
+  const lifted = 0.08;
+  const over = 0.68;
   svg.querySelector("[data-download]").animate(
     [
-      { transform: move(...from), opacity: 1, easing: EASE_IN_OUT },
-      { transform: move(431, 286), opacity: 1, offset: 0.68, easing: "cubic-bezier(.5,0,.9,.5)" },
+      { transform: move(...from), opacity: 0 },
+      { transform: move(...from), opacity: 1, offset: lifted, easing: EASE_IN_OUT },
+      { transform: move(431, 286), opacity: 1, offset: over, easing: "cubic-bezier(.5,0,.9,.5)" },
       { transform: move(439, 338, 0.5), opacity: 0 },
     ],
-    timing,
+    { duration: carry, delay: reach },
   );
-  if (pointer)
-    svg
-      .querySelector("[data-pointer]")
-      .animate(
-        [
-          { transform: move(...pointer), easing: EASE_IN_OUT },
-          { transform: move(446, 310), offset: 0.68 },
-          { transform: move(446, 310) },
-        ],
-        timing,
-      );
+  if (pointer) {
+    const total = reach + carry * over;
+    svg.querySelector("[data-pointer]").animate(
+      [
+        { transform: pointer, easing: EASE_IN_OUT },
+        { transform: move(178, 118), offset: reach / total },
+        {
+          transform: move(178, 118),
+          offset: (reach + carry * lifted) / total,
+          easing: EASE_IN_OUT,
+        },
+        { transform: move(446, 310) },
+      ],
+      { duration: total },
+    );
+  }
   svg
     .querySelector("[data-trash]")
     .animate(
@@ -195,7 +234,7 @@ function bin(svg, from, pointer) {
         { transform: "translateY(5px)", offset: 0.25 },
         { transform: "none" },
       ],
-      { duration: 520, delay: delay + 690, easing: SPRING },
+      { duration: 520, delay: reach + carry - 30, easing: SPRING },
     );
 }
 
@@ -203,13 +242,15 @@ function bin(svg, from, pointer) {
 function showStep(root, side, step) {
   const svg = root.querySelector(`.scene[data-side=${side}]`);
   if (svg.dataset.step === String(step)) return;
+  const from = getComputedStyle(svg.querySelector("[data-pointer]")).transform;
   svg.dataset.step = step;
   // A window the pointer opens waits for the press.
   svg.style.setProperty("--wait", CLICKS[side].includes(step) ? `${TRAVEL_MS}ms` : "0ms");
-  for (const piece of svg.querySelectorAll("[data-bar]"))
-    piece.setAttribute("width", piece.dataset.full * RESTING_PART);
   for (const piece of svg.querySelectorAll("[data-on]"))
     piece.classList.toggle("show", piece.dataset.on.split(" ").includes(String(step)));
+  // Only a bar that's opening starts over; one that's closing stays full while it fades.
+  for (const piece of svg.querySelectorAll(".show [data-bar]"))
+    piece.setAttribute("width", piece.dataset.full * RESTING_PART);
   svg.querySelector("[data-pointer]").style.transform = move(...POINTER[side][step]);
   // The download shows as it lands in the Dock. After that it's in its folder, then in the Trash.
   const loose = step === 0;
@@ -219,7 +260,7 @@ function showStep(root, side, step) {
   if (!reducedMotion() && root.dataset.ready) {
     for (const animation of svg.getAnimations({ subtree: true }))
       if (!(animation instanceof CSSTransition)) animation.cancel();
-    ENTRANCES[side][step]?.(svg);
+    ENTRANCES[side][step]?.(svg, from);
     if (CLICKS[side].includes(step))
       svg
         .querySelector("[data-tip]")
@@ -250,6 +291,7 @@ function startRace(root) {
   for (const side of sides) {
     const list = root.querySelector(`[data-tale=${side}]`);
     list.querySelectorAll("button").forEach((button, step) => {
+      button.disabled = false;
       button.onclick = () => {
         rest();
         showStep(root, side, step);
