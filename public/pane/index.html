@@ -4,116 +4,113 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pane · Nidus Labs</title>
-<meta name="description" content="Pane is a Mac app that shows the Android emulator in a clean window, inside a device frame. Free and open source.">
+<meta name="description" content="Pane shows the Android emulator in a clean Mac window, with tools to inspect and measure what’s on it. Free and open source.">
 <meta property="og:title" content="Pane">
-<meta property="og:description" content="The Android emulator in a clean Mac window. Free and open source.">
+<meta property="og:description" content="The Android emulator in a clean Mac window, with the tools to measure what’s on it.">
 <meta property="og:image" content="https://niduslabs.dev/pane/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://niduslabs.dev/pane">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://niduslabs.dev/pane">
 <link rel="icon" href="/pane/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/pane/apple-touch-icon.png">
-<link rel="preload" href="/fonts/manrope-v23-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="/product.css">
+<link rel="preload" href="/fonts/instrument-sans-a9074b05d8-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/pane/pane.css">
+<script defer src="/pane/pane.js"></script>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.md"}},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
-<div class="page">
-<header class="site">
-<a class="brand" href="/"><img class="mark-light" src="/mark.svg" alt=""><img class="mark-dark" src="/mark-on-dark.svg" alt="">Nidus <span>Labs</span></a>
-<nav class="site" aria-label="Main"><a href="/#apps">Apps</a><a href="mailto:hello@niduslabs.dev">Contact</a></nav>
+<header class="bar">
+  <a class="brand" href="#top"><img src="/pane/icon.png" width="32" height="32" alt="">Pane</a>
+  <nav aria-label="Pane">
+    <a href="/pane/releases">Release notes</a>
+    <a href="https://github.com/niduslabs-dev/pane">GitHub</a>
+  </nav>
 </header>
-</div>
-<nav class="appbar" aria-label="Pane"><div class="appbar-inner">
-<span class="app-title"><img class="app-icon mac-icon" src="/pane/icon.png" width="28" height="28" alt="">Pane</span>
-<span class="app-links"><a href="/pane" aria-current="page">Overview</a><a href="/pane/releases">Release notes</a></span>
-<div class="app-menu"><button type="button" class="app-menu-btn" popovertarget="app-pages"><span class="vh">Pane pages, </span>Overview<svg class="menu-chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="app-menu-panel" id="app-pages" popover><a href="/pane" aria-current="page">Overview</a><a href="/pane/releases">Release notes</a><hr><a class="menu-download" href="https://github.com/niduslabs-dev/pane/releases/latest/download/Pane.dmg">Download for Mac</a></div></div>
-<a class="button button-small" href="https://github.com/niduslabs-dev/pane/releases/latest/download/Pane.dmg">Download</a>
-</div></nav>
-<div class="page">
+
 <main id="content">
-<section class="product-hero">
-<div class="product-title">
-<img src="/pane/icon.png" width="84" height="84" alt="">
-<div>
-<h1>Pane</h1>
-<p class="kind">Android Emulator Mirror for Mac</p>
-</div>
-</div>
-<p class="tagline">The Android emulator in a clean Mac window.</p>
-<p class="sub">Pane shows a running emulator inside a device frame it draws. Click, scroll and type as you would on the phone.</p>
-<div class="actions">
-<a class="button" href="https://github.com/niduslabs-dev/pane/releases/latest/download/Pane.dmg">Download for Mac</a>
-<a href="https://github.com/niduslabs-dev/pane">Source on GitHub</a>
-<a href="/pane/releases">Release notes</a>
-</div>
-<p class="fineprint">Free and open source. For macOS 15 or later.</p>
+<section class="hero" id="top">
+  <div class="words">
+    <h1 class="word" id="word">Pane</h1>
+    <p class="lead">The Android emulator in a clean Mac window. <span>Use it like the phone. Measure what’s on it.</span></p>
+    <div class="get">
+      <a class="download" href="https://github.com/niduslabs-dev/pane/releases/latest/download/Pane.dmg">Download for Mac</a>
+      <p class="fine">Free and open source. macOS 15 or later.</p>
+    </div>
+    <p class="hint"><span class="for-mouse">Pane’s tools work on this page too. Point at anything.</span><span class="for-touch">Pane’s tools work on this page too. Tap anything.</span></p>
+  </div>
+  <figure class="window" id="window">
+    <picture><source srcset="/pane/plain-dark.webp" media="(prefers-color-scheme: dark)"><img src="/pane/plain-light.webp" width="894" height="1898" alt="The Pane window: a Pixel 8 emulator running Splito, inside a drawn phone frame, with Home, Screenshot, Record and Rotate under it."></picture>
+  </figure>
 </section>
 
-<figure class="shot">
-<picture>
-<source srcset="/pane/screen-dark.png" media="(prefers-color-scheme: dark)">
-<img src="/pane/screen-light.png" width="894" height="1898" alt="The Pane window: a Pixel 8 emulator on Android 16 showing the Settings app, inside a drawn phone frame. Under it are buttons for Home, Screenshot, Record and Rotate.">
-</picture>
-</figure>
-
-<section class="features" aria-label="Features">
-<div>
-<h2>A real device frame</h2>
-<p>The emulator sits in a frame drawn to fit its screen. Clicks, scrolls and keys go straight to it, and the power and volume buttons work.</p>
-</div>
-<div>
-<h2>Tools for checking layouts</h2>
-<p>Inspect layout shows a view's frame, size and id in dp. Measure snaps to view edges. Pick colour copies a pixel's hex value.</p>
-</div>
-<div>
-<h2>Drop to install</h2>
-<p>Drop an app on the screen and Pane says whether it's new, an update or older before you let go. Other files go to the Download folder.</p>
-</div>
-<div>
-<h2>Screenshots and recordings</h2>
-<p>Save or copy screenshots, with the frame if you want it. Recordings show a timer and can be exported as a GIF.</p>
-</div>
-<div>
-<h2>Sizes you know</h2>
-<p>Physical Size, Point Accurate, Pixel Accurate and Fit Screen, like the iOS Simulator. Each emulator gets its own window.</p>
-</div>
-<div>
-<h2>Shared clipboard</h2>
-<p>Text you copy on the device reaches the Mac while Pane is in front. Command-V pastes the Mac's text on the device.</p>
-</div>
+<section class="tools">
+  <h2>Is that 16 dp <br>or 14?</h2>
+  <p class="lead small">Ask the screen. <span>Pane reads the layout from the emulator, so the answer is in dp, not a guess from a screenshot.</span></p>
+  <div class="proofs">
+    <figure><div class="crop"><picture><source srcset="/pane/inspect-dark.webp" media="(prefers-color-scheme: dark)"><img src="/pane/inspect-light.webp" width="894" height="1898" alt="Inspect layout on an expense row: its outline, size in dp, distances and a card with type, frame and pixels."></picture></div>
+      <figcaption><h3>Inspect layout</h3><kbd>⌥⌘I</kbd><p>Click a view for its size, position and type.</p></figcaption></figure>
+    <figure><div class="crop"><picture><source srcset="/pane/measure-dark.webp" media="(prefers-color-scheme: dark)"><img src="/pane/measure-light.webp" width="894" height="1898" alt="Measure: a line between two view edges with its length in dp and pixels."></picture></div>
+      <figcaption><h3>Measure</h3><kbd>⌥⌘M</kbd><p>Drag between two points. The line snaps to view edges.</p></figcaption></figure>
+  </div>
 </section>
 
-<section class="note">
-<h2>What it needs</h2>
-<p>macOS 15 or later, and the Android SDK with its emulator and at least one virtual device. Pane starts an emulator without its own window, or attaches to one already running. It works with the Android emulator only, not physical phones or the iOS Simulator.</p>
-<p>Emulator 37.3.9 or later is recommended. The current stable build, 37.2.13, can crash while anything streams its screen. Install the beta with <code>sdkmanager --channel=1 emulator</code>.</p>
+<section class="drop">
+  <div class="drop-words">
+    <h2>Know what you’re installing before you let go.</h2>
+    <p class="lead small">Hold an app over the screen. <span>Pane says whether it’s new, an update, older or the same version. Other files go to the Download folder.</span></p>
+    <div class="try">
+      <button class="apk" type="button" aria-pressed="false"><svg viewBox="0 0 32 40" aria-hidden="true"><path d="M3 1.5h17L29 10.5V36a2.5 2.5 0 0 1-2.5 2.5h-23A2.5 2.5 0 0 1 1 36V4a2.5 2.5 0 0 1 2-2.5Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 1.5v9h9" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="apk-name">panetest-1.5.0.apk</span></button>
+      <p class="fine" role="status"><span class="for-mouse">Drag it onto the window, or press it.</span><span class="for-touch">Tap it to hold it over the screen.</span></p>
+    </div>
+  </div>
+  <figure class="window target">
+    <img src="/pane/plain-dark.webp" width="894" height="1898" alt="The Pane window, dark, before an app is dragged over it.">
+    <img class="held" src="/pane/drop-dark.webp" width="894" height="1898" alt="An app held over the window: a card names the emulator, the file, the app, and its version against the one installed.">
+  </figure>
 </section>
 
-<section class="note">
-<h2>Show all emulators in Pane</h2>
-<p>An optional setting, off by default. When it's on, an emulator started anywhere, such as from Expo or a terminal, opens in Pane without its own window. It changes two things:</p>
-<ul>
-<li>Inside your Android SDK, the emulator launcher becomes a small script that opens Pane. The original is kept beside it as <code>emulator-real</code>.</li>
-<li>A small launch agent in <code>~/Library/LaunchAgents</code> puts the script back after an emulator update.</li>
-</ul>
-<p>Your shell files and <code>ANDROID_HOME</code> are not touched. Turn it off and Pane restores the original launcher and removes the agent. If Pane is missing, the emulator opens as usual.</p>
+<section class="keys">
+  <h2>The rest is <br>within reach.</h2>
+  <dl>
+    <div><dt>Switch emulator</dt><dd><kbd>⌘E</kbd></dd></div>
+    <div><dt>New window, one per emulator</dt><dd><kbd>⌘N</kbd></dd></div>
+    <div><dt>Open a link on the device</dt><dd><kbd>⌘L</kbd></dd></div>
+    <div><dt>Paste the Mac’s text on the device</dt><dd><kbd>⌘V</kbd></dd></div>
+    <div><dt>Save a screenshot, with the frame if you like</dt><dd><kbd>⌘S</kbd></dd></div>
+    <div><dt>Record the screen, then export a GIF</dt><dd>Toolbar</dd></div>
+    <div><dt>Pick a colour from the device’s own pixels</dt><dd><kbd>⌥⌘P</kbd></dd></div>
+    <div><dt>Physical, Point Accurate, Pixel Accurate, Fit Screen</dt><dd><kbd>⌘1</kbd> to <kbd>⌘4</kbd></dd></div>
+  </dl>
 </section>
 
-<section class="private">
-<h2>Private by design</h2>
-<p>No account and no analytics. Pane only goes online to check for its own updates. It isn't sandboxed, because it reads the emulator's files to find it. Releases are signed with a Developer ID and notarized by Apple, and the code is on <a href="https://github.com/niduslabs-dev/pane">GitHub</a> under GPL-3.0.</p>
+<section class="needs">
+  <h2>Before you download</h2>
+  <dl>
+    <div><dt>Needs</dt><dd>macOS 15 or later, and the Android SDK with its emulator and one virtual device.</dd></div>
+    <div><dt>Emulator</dt><dd>37.3.9 or later. The older 37.2.13 can crash while anything streams its screen. <a href="https://github.com/niduslabs-dev/pane#install">How to update</a></dd></div>
+    <div><dt>Doesn’t do</dt><dd>Physical phones or the iOS Simulator.</dd></div>
+    <div><dt>Expo, terminal</dt><dd>Emulators started elsewhere can open in Pane too. It’s off by default because it swaps a file in your SDK and adds a small launch agent. <a href="https://github.com/niduslabs-dev/pane#show-all-emulators-in-pane">What it changes</a></dd></div>
+    <div><dt>Privacy</dt><dd>No account, no analytics. Pane goes online only to check for its own updates. Signed with a Developer ID and notarized by Apple.</dd></div>
+  </dl>
+</section>
+
+<section class="last">
+  <a class="word word-link" href="https://github.com/niduslabs-dev/pane/releases/latest/download/Pane.dmg">Download</a>
 </section>
 </main>
-
-<footer class="site">
-<span>© 2026 Nidus Labs</span>
-<a href="mailto:support@niduslabs.dev">support@niduslabs.dev</a>
+<footer>
+  <a href="/">A Nidus Labs app</a>
+  <a href="mailto:support@niduslabs.dev">support@niduslabs.dev</a>
 </footer>
+
+<div class="pill" role="group" aria-label="Page tools">
+  <button type="button" data-tool="inspect" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2"/></svg>Inspect</button>
+  <button type="button" data-tool="measure" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5v10M17 5v10M3 10h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Measure</button>
+  <button type="button" class="done" data-tool="off">Done</button>
 </div>
+<div class="marks" aria-hidden="true"></div>
 </body>
 </html>

@@ -13,8 +13,8 @@
  *   which serve the copy each production ship writes, and
  *   `/<app>/releases/index.json`, the day each version first shipped.
  *
- * Drop and Pane use the studio's layout (the site header, the app bar);
- * Splito's page is its own (`layout: "splito"`): /splito's header, type,
+ * Drop uses the studio's layout (the site header, the app bar). Pane's page has
+ * /pane's own header, type and footer (`layout: "pane"`). Splito's is its own (`layout: "splito"`): /splito's header, type,
  * closing band and footer, with the versions on a timeline.
  *
  * A file at a tag never changes, so the page rendered for a tag is cached with
@@ -54,6 +54,7 @@ export function assetPath(path) {
 const STUDIO_STYLES = ["/styles.css", "/product.css", "/releases.css"]
   .map((path) => `<link rel="stylesheet" href="${assetPath(path)}">`)
   .join("\n");
+const PANE_STYLES = `<link rel="stylesheet" href="${assetPath("/pane/pane.css")}">`;
 const SPLITO_STYLES = `<link rel="stylesheet" href="${assetPath("/splito/splito.css")}">`;
 
 const ORIGIN = "https://niduslabs.dev";
@@ -81,11 +82,18 @@ const SPLITO_STORES = [
  * - `stores`: a phone app's store links, which replace the Mac apps' Download. Each has `live`: a live store shows its
  *   official badge as the link; one not yet live is dimmed, not a link, and says Coming soon, as on /splito.
  * - `noindex`: kept out of search engines (off now that Splito is live; the switch stays for a page not yet public).
- * - `layout`: `"splito"` renders the page in Splito's own design (public/splito/splito.css) instead of the studio's.
+ * - `layout`: `"splito"` or `"pane"` renders the page in that app's own design (public/splito/splito.css,
+ *   public/pane/pane.css) instead of the studio's.
  */
 export const APPS = {
   drop: { name: "Drop", icon: "/drop/icon.png", iconClass: "mac-icon", source: "github" },
-  pane: { name: "Pane", icon: "/pane/icon.png", iconClass: "mac-icon", source: "github" },
+  pane: {
+    name: "Pane",
+    icon: "/pane/icon.png",
+    iconClass: "mac-icon",
+    source: "github",
+    layout: "pane",
+  },
   splito: {
     name: "Splito",
     icon: "/splito/icon.png",
@@ -112,6 +120,9 @@ const NO_RELEASE = "none";
 
 /** The body font, preloaded so text paints in it straight away. Its `@font-face` is in public/styles.css. */
 const FONT_PRELOAD = `<link rel="preload" href="/fonts/manrope-v23-latin.woff2" as="font" type="font/woff2" crossorigin>`;
+
+/** Pane's font, on its own pages. Its `@font-face` is in public/pane/pane.css. */
+const PANE_FONT_PRELOAD = `<link rel="preload" href="/fonts/instrument-sans-a9074b05d8-latin.woff2" as="font" type="font/woff2" crossorigin>`;
 
 /**
  * Must match the default `/*` policy in public/_headers (a test checks):
@@ -185,6 +196,7 @@ export function compareVersions(a, b) {
 }
 
 function head(slug, { title, description, canonical }) {
+  const own = APPS[slug].layout === "pane";
   const robots = APPS[slug].noindex ? `\n<meta name="robots" content="${NOINDEX}">` : "";
   return `<!doctype html>
 <html lang="en">
@@ -203,8 +215,8 @@ function head(slug, { title, description, canonical }) {
 <link rel="canonical" href="${canonical}">
 <link rel="icon" href="/${slug}/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/${slug}/apple-touch-icon.png">
-${FONT_PRELOAD}
-${STUDIO_STYLES}
+${own ? PANE_FONT_PRELOAD : FONT_PRELOAD}
+${own ? PANE_STYLES : STUDIO_STYLES}
 ${SPECULATION_RULES}
 ${ANALYTICS}
 </head>
@@ -286,6 +298,7 @@ const FOOT = `</main>
  */
 export function renderReleasesPage(slug, tag, releases, days = {}) {
   if (APPS[slug].layout === "splito") return splitoReleasesPage(tag, releases, days);
+  if (APPS[slug].layout === "pane") return paneReleasesPage(tag, releases);
   const { name } = APPS[slug];
   const latest = tag.replace(/^v/, "");
   const description = `Every version of ${name}, newest first, with what changed in each.`;
@@ -341,6 +354,14 @@ export function renderFallbackPage(slug) {
       splitoHero("The release notes can’t be loaded right now. Try again in a minute."),
     );
   }
+  if (APPS[slug].layout === "pane") {
+    return panePage(
+      `<p class="lead">The release notes can’t be loaded right now. <span>They’re also on GitHub.</span></p>
+<a class="download" href="${GITHUB}/pane/releases">Release notes on GitHub</a>
+</section>
+`,
+    );
+  }
   const body =
     APPS[slug].source === "github"
       ? `<p class="sub">The release notes can't be loaded right now. They're also on GitHub.</p>
@@ -367,6 +388,56 @@ export function renderEmptyPage(slug) {
     `<p class="sub">Release notes appear here once ${name} is out.</p>
 ${heroActions(slug)}`,
   );
+}
+
+/* Pane's page, in /pane's own design: its header and footer are the ones in public/pane/index.html. */
+
+/** A Pane releases page. `main` starts inside the hero, under the heading, and closes it. */
+function panePage(main) {
+  return (
+    head("pane", {
+      title: "Pane release notes",
+      description: "Every version of Pane, newest first, with what changed in each.",
+      canonical: `${ORIGIN}/pane/releases`,
+    }) +
+    `<a class="skip" href="#content">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="/pane"><img src="/pane/icon.png" width="32" height="32" alt="">Pane</a>
+  <nav aria-label="Pane">
+    <a href="/pane/releases" aria-current="page">Release notes</a>
+    <a href="${GITHUB}/pane">GitHub</a>
+  </nav>
+</header>
+<main id="content">
+<section class="notes-hero">
+<h1>Release notes</h1>
+${main}</main>
+<footer>
+  <a href="/">A Nidus Labs app</a>
+  <a href="mailto:support@niduslabs.dev">support@niduslabs.dev</a>
+</footer>
+</body>
+</html>
+`
+  );
+}
+
+function paneReleasesPage(tag, releases) {
+  const latest = tag.replace(/^v/, "");
+  const sections = releases
+    .map(({ version, lines }) => {
+      const id = escapeHtml(`v${version.replaceAll(".", "-")}`);
+      const pill = version === latest ? " <span>Latest</span>" : "";
+      const items = lines.map((line) => `<li>${escapeHtml(line)}</li>`).join("");
+      return `<section class="note" aria-labelledby="${id}"><h2 id="${id}">${escapeHtml(version)}${pill}</h2><ul>${items}</ul></section>\n`;
+    })
+    .join("");
+  return panePage(`<p class="lead">Every version of Pane, newest first.</p>
+<a class="download" href="${dmgUrl("pane")}">Download ${escapeHtml(latest)}</a>
+</section>
+<div class="notes">
+${sections}</div>
+`);
 }
 
 /* Splito's page, in /splito's own design. */

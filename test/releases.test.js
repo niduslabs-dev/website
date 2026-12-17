@@ -73,7 +73,7 @@ describe("parseReleaseNotes", () => {
 });
 
 describe("renderReleasesPage", () => {
-  const html = renderReleasesPage("pane", "v1.0.2", parseReleaseNotes(NOTES));
+  const html = renderReleasesPage("drop", "v1.0.2", parseReleaseNotes(NOTES));
 
   it("escapes the notes", () => {
     assert.equal(
@@ -85,13 +85,13 @@ describe("renderReleasesPage", () => {
   });
 
   it("has its own title, description and canonical URL", () => {
-    assert.ok(html.includes("<title>Pane release notes · Nidus Labs</title>"));
+    assert.ok(html.includes("<title>Drop release notes · Nidus Labs</title>"));
     assert.ok(
       html.includes(
-        '<meta name="description" content="Every version of Pane, newest first, with what changed in each.">',
+        '<meta name="description" content="Every version of Drop, newest first, with what changed in each.">',
       ),
     );
-    assert.ok(html.includes('<link rel="canonical" href="https://niduslabs.dev/pane/releases">'));
+    assert.ok(html.includes('<link rel="canonical" href="https://niduslabs.dev/drop/releases">'));
     for (const path of ["/styles.css", "/product.css", "/releases.css"]) {
       assert.ok(html.includes(`<link rel="stylesheet" href="${ASSET_MANIFEST[path]}">`), path);
     }
@@ -102,25 +102,25 @@ describe("renderReleasesPage", () => {
     assert.ok(html.includes('<h2 id="v1-0-1">1.0.1</h2>'));
     assert.ok(
       html.includes(
-        'href="https://github.com/niduslabs-dev/pane/releases/latest/download/Pane.dmg">Download 1.0.2</a>',
+        'href="https://github.com/niduslabs-dev/drop/releases/latest/download/Drop.dmg">Download 1.0.2</a>',
       ),
     );
     assert.ok(html.indexOf("v1-0-2") < html.indexOf("v1-0-1"));
   });
 
   it("has the app bar with Release notes current, the skip link and its target", () => {
-    for (const page of [html, renderFallbackPage("pane")]) {
+    for (const page of [html, renderFallbackPage("drop")]) {
       assert.ok(page.includes('<a class="skip" href="#content">Skip to content</a>'));
       assert.ok(page.includes('<main id="content">'));
-      assert.ok(page.includes('<nav class="appbar" aria-label="Pane">'));
+      assert.ok(page.includes('<nav class="appbar" aria-label="Drop">'));
       assert.ok(
         page.includes(
-          '<a href="/pane">Overview</a><a href="/pane/releases" aria-current="page">Release notes</a>',
+          '<a href="/drop">Overview</a><a href="/drop/releases" aria-current="page">Release notes</a>',
         ),
       );
       assert.ok(
         page.includes(
-          'popovertarget="app-pages"><span class="vh">Pane pages, </span>Release notes',
+          'popovertarget="app-pages"><span class="vh">Drop pages, </span>Release notes',
         ),
       );
       assert.ok(page.includes('id="app-pages" popover>'));
@@ -149,6 +149,40 @@ describe("renderReleasesPage", () => {
       ),
     );
     assert.ok(!/fonts\.googleapis|fonts\.gstatic/.test(html));
+  });
+});
+
+describe("Pane's releases page", () => {
+  const html = renderReleasesPage("pane", "v1.0.2", parseReleaseNotes(NOTES));
+  const fallback = renderFallbackPage("pane");
+  const page = readFileSync(new URL("../public/pane/index.html", import.meta.url), "utf8");
+
+  it("uses /pane's stylesheet and font, not the studio's", () => {
+    for (const body of [html, fallback]) {
+      assert.ok(body.includes(`href="${ASSET_MANIFEST["/pane/pane.css"]}"`));
+      assert.ok(!body.includes(ASSET_MANIFEST["/styles.css"]));
+      const preload = /<link rel="preload" href="(\/fonts\/[^"]+)"/;
+      assert.equal(body.match(preload)[1], page.match(preload)[1]);
+    }
+  });
+
+  it("marks the latest version, offers its download and escapes the notes", () => {
+    assert.ok(html.includes('<h2 id="v1-0-2">1.0.2 <span>Latest</span></h2>'));
+    assert.ok(html.includes('<h2 id="v1-0-1">1.0.1</h2>'));
+    assert.ok(html.includes('/pane/releases/latest/download/Pane.dmg">Download 1.0.2</a>'));
+    assert.ok(html.includes("Newest &lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; co"));
+  });
+
+  it("has the page's header, footer and skip link, with Release notes current", () => {
+    for (const body of [html, fallback]) {
+      assert.ok(body.includes('<a href="/pane/releases" aria-current="page">Release notes</a>'));
+      assert.ok(body.includes('<a class="skip" href="#content">Skip to content</a>'));
+      assert.ok(body.includes('<main id="content">'));
+      const footer = /<footer>[\s\S]*<\/footer>/;
+      assert.equal(body.match(footer)[0], page.match(footer)[0]);
+      assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(body)));
+    }
+    assert.ok(fallback.includes('href="https://github.com/niduslabs-dev/pane/releases">Release notes on GitHub</a>'));
   });
 });
 
@@ -207,8 +241,9 @@ describe("static pages", () => {
 
   it("have no inline styles, and only approved scripts", () => {
     for (const [path, html] of pages) {
-      const demo = '<script defer src="/device/device.js"></script>';
-      assert.equal(html.includes(demo), path === "device/index.html", path);
+      const app = path.split("/")[0];
+      const demo = `<script defer src="/${app}/${app}.js"></script>`;
+      assert.equal(html.includes(demo), ["device/index.html", "pane/index.html"].includes(path), path);
       assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(html).replace(demo, "")), path);
     }
   });
@@ -890,6 +925,7 @@ describe("the built site", () => {
       "/device/device.js",
       "/drop/drop.css",
       "/pane/pane.css",
+      "/pane/pane.js",
       "/product.css",
       "/releases.css",
       "/splito/splito.css",
