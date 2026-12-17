@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Device · Nidus Labs</title>
+    <meta
+      name="description"
+      content="Device lets coding agents read, tap, type and scroll in the iOS Simulator and Android emulator. Try the interactive demo and install the CLI."
+    />
+    <meta property="og:title" content="Device · Give your agent a phone" />
+    <meta property="og:description" content="One CLI for the iOS Simulator and Android emulator." />
+    <meta name="twitter:image" content="https://niduslabs.dev/device/og.png" />
+    <meta property="og:image" content="https://niduslabs.dev/device/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="https://niduslabs.dev/device" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://niduslabs.dev/device" />
+    <link rel="icon" href="/device/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/device/apple-touch-icon.png" />
+    <link
+      rel="preload" href="/fonts/geist-736d7ef4fd-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/device/device.css" />
+    <script defer src="/device/device.js"></script>
+    <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.md"}},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <nav>
+      <div class="brand">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 32 32"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+        >
+          <rect x="7" y="2" width="18" height="28" rx="5" />
+          <path d="M1 16h30M13 25h6" /></svg
+        >Device
+      </div>
+      <div class="links">
+        <a href="#session">Try it</a
+        ><a href="https://github.com/niduslabs-dev/device#quickstart" target="_blank" rel="noopener"
+          >Docs ↗</a
+        ><a href="https://github.com/niduslabs-dev/device" target="_blank" rel="noopener"
+          >GitHub ↗</a
+        >
+      </div>
+    </nav>
+    <main id="content">
+      <section class="hero">
+        <div class="intro">
+          <h1>Give your<br />agent<br /><em>a phone.</em></h1>
+          <p>
+            One CLI lets your coding agent read, tap, type and scroll in the iOS Simulator and
+            Android emulator.
+          </p>
+          <button class="copy" disabled aria-label="Copy Homebrew install command">
+            <code>brew install niduslabs-dev/tap/device</code><span aria-live="polite">Copy</span>
+          </button>
+        </div>
+        <div
+          id="session"
+          class="demo"
+          role="region"
+          aria-label="Interactive replay of a Device session"
+        >
+          <div class="phone">
+            <div class="screen">
+              <picture class="off">
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="/device/settings-dark-off.webp"
+                />
+                <img
+                  src="/device/settings-light-off.webp"
+                  width="1206"
+                  height="2622"
+                  alt="iOS Settings, Show in App Library off"
+                /> </picture
+              ><picture class="on">
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="/device/settings-dark-on.webp"
+                />
+                <img
+                  src="/device/settings-light-on.webp"
+                  width="1206"
+                  height="2622"
+                  alt="iOS Settings, Show in App Library on"
+                />
+              </picture>
+              <div class="mark"></div>
+            </div>
+          </div>
+          <div>
+            <div class="label">What your agent sees</div>
+            <button class="line" disabled data-ref="e22" aria-pressed="false">
+              <b>e22</b> Add to Home Screen
+            </button>
+            <button class="line" disabled data-ref="e23" aria-pressed="false">
+              <b>e23</b> App Library Only
+            </button>
+            <button class="line" disabled data-ref="e25" aria-pressed="true">
+              <b>e25</b> Show in App Library
+            </button>
+            <button class="line" disabled data-ref="e28" aria-pressed="false">
+              <b>e28</b> Show on Home Screen
+            </button>
+
+            <button class="action" disabled>
+              <span>device mnj77bes tap e25</span><strong>Run ↵</strong>
+            </button>
+            <noscript>Enable JavaScript to try the demo.</noscript>
+            <div class="result" role="status">Run the command to flip the switch.</div>
+          </div>
+        </div>
+      </section>
+      <section class="story">
+        <span class="index">01 / Read</span>
+        <div>
+          <h2>Tap by reference.</h2>
+          <p>
+            Device turns the screen into a list of buttons, fields and switches. Your agent can tap
+            <code>e25</code> without guessing where a switch sits on the screen.
+          </p>
+        </div>
+      </section>
+      <section class="story">
+        <span class="index">02 / Tap</span>
+        <div>
+          <h2>See what <em>changed.</em></h2>
+          <p>
+            A tap returns the changes. In this session the switch flips, and Device skips eleven
+            controls that stayed the same.
+          </p>
+        </div>
+      </section>
+      <section class="story">
+        <span class="index">03 / Release</span>
+        <div>
+          <h2>One agent at a time.</h2>
+          <p>
+            Each session reserves a simulator or emulator. When the agent finishes,
+            <code>device $id done</code> releases it for the next task.
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <a href="/">Device by Nidus Labs</a>
+      <a href="https://github.com/niduslabs-dev/device#install" target="_blank" rel="noopener"
+        >Install guide ↗</a
+      >
+    </footer>
+  </body>
+</html>

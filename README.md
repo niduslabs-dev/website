@@ -7,15 +7,15 @@ The website of Nidus Labs, a one-person app studio. Live at [niduslabs.dev](http
 | Page | Path |
 |---|---|
 | Studio home | `/` |
-| App pages | `/splito`, `/drop`, `/pane` |
+| App pages | `/splito`, `/drop`, `/pane`, `/device` |
 | Splito's privacy policy and terms | `/splito/privacy`, `/splito/terms` |
 | The same policies as Markdown (the Splito app shows these) | `/splito/privacy.md`, `/splito/terms.md` |
 | Release notes (rendered live by the Worker) | `/drop/releases`, `/pane/releases`, `/splito/releases` |
 
 ## How it works
 
-- Plain HTML and CSS in `public/`.
-- `pnpm build` makes the served site in `dist/public/` (gitignored): `public/`, plus the legal pages, with every CSS file renamed by its content hash (`styles.<hash>.css`) so browsers can cache it for a year.
+- HTML and CSS live in `public/`. Device uses a local script to replay a simulator session and copy the Homebrew command. Its installer stays at `/device/install`
+- `pnpm build` makes the served site in `dist/public/` (gitignored): `public/`, plus the legal pages, with every CSS and JS file renamed by its content hash (`styles.<hash>.css`) so browsers can cache it for a year.
 - Served by a Cloudflare Worker with static assets.
 - Splito's privacy policy and terms are written in Markdown in `content/splito/`. The build turns them into the pages and also publishes the Markdown itself.
 - The three release-notes pages are the only paths that run Worker code (`src/`). Drop's and Pane's read their GitHub releases. Splito's reads Nidus Labs' update server.
@@ -26,7 +26,7 @@ Needs Node and pnpm.
 
 ```sh
 pnpm install
-pnpm build    # dist/public: public/, the legal pages, CSS renamed by content hash
+pnpm build    # dist/public: public/, the legal pages, CSS and JS renamed by content hash
 pnpm dev      # build, then http://localhost:8787 (rebuilds when public/ or content/ change)
 pnpm check    # build, then cf's dry-run deploy: reads the config and dist/public, uploads nothing
 pnpm test     # build, then the tests (node --test)
@@ -64,10 +64,11 @@ Only CI deploys (`.github/workflows/ci.yml`). Never `cf deploy` from a laptop.
 |---|---|
 | Icons, the mark, the link-preview image, and every app page's icons | [niduslabs-dev/assets](https://github.com/niduslabs-dev/assets): its build makes every size, and `npm run icons:sync` there copies them in (list: its `icons.consumers.json`) |
 | Drop's two screenshots | Real captures of the app's popup |
+| Device’s four demo screens | iOS Simulator captures from the editorial board |
 
 - Never resize or edit an icon here. Change it in the assets repo, build, run `npm run icons:sync` there, and commit the copies here.
 - Drop's styles live in `public/drop/drop.css`, so the default Content-Security-Policy applies.
-- Link CSS by its plain name (`/styles.css`); the build swaps in the hashed one.
+- Link CSS and JS by their plain names (`/styles.css`); the build swaps in the hashed one.
 
 ## Working on it
 

@@ -169,7 +169,7 @@ describe("SECURITY_HEADERS", () => {
     assert.equal(policies.length, 1, "one policy for every page, /splito included");
     for (const policy of [SECURITY_HEADERS["Content-Security-Policy"], ...policies]) {
       const directive = (name) => policy.split("; ").find((part) => part.startsWith(`${name} `));
-      assert.equal(directive("script-src"), `script-src ${hash} ${ANALYTICS_SCRIPT_ORIGIN}`, policy);
+      assert.equal(directive("script-src"), `script-src 'self' ${hash} ${ANALYTICS_SCRIPT_ORIGIN}`, policy);
       assert.equal(directive("connect-src"), `connect-src 'self' ${ANALYTICS_BEACON_ORIGIN}`, policy);
       assert.ok(ANALYTICS.includes(`src="${ANALYTICS_SCRIPT_ORIGIN}/`), ANALYTICS);
       assert.ok(policy.includes("font-src 'self';"), policy);
@@ -184,6 +184,7 @@ describe("static pages", () => {
   const pages = [
     "index.html",
     "404.html",
+    "device/index.html",
     "drop/index.html",
     "pane/index.html",
     "splito/index.html",
@@ -204,9 +205,11 @@ describe("static pages", () => {
     assert.ok(pages.find(([path]) => path === "index.html")[1].includes('<meta property="og:site_name" content="Nidus Labs">'));
   });
 
-  it("have no inline styles, and no scripts but the speculation rules and the site name", () => {
+  it("have no inline styles, and only approved scripts", () => {
     for (const [path, html] of pages) {
-      assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(html)), path);
+      const demo = '<script defer src="/device/device.js"></script>';
+      assert.equal(html.includes(demo), path === "device/index.html", path);
+      assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(html).replace(demo, "")), path);
     }
   });
 
@@ -881,8 +884,10 @@ describe("the built site", () => {
     ["splito empty", renderEmptyPage("splito")],
   ];
 
-  it("hashes every stylesheet in public/", () => {
+  it("hashes every stylesheet and script in public/", () => {
     assert.deepEqual(Object.keys(ASSET_MANIFEST).sort(), [
+      "/device/device.css",
+      "/device/device.js",
       "/drop/drop.css",
       "/pane/pane.css",
       "/product.css",
@@ -893,7 +898,7 @@ describe("the built site", () => {
   });
 
   it("links only hashed names, from every built page and every Worker page", () => {
-    assert.ok(builtPages.length >= 8, "the static pages and the legal pages");
+    assert.ok(builtPages.length >= 9, "the static pages and the legal pages");
     for (const [where, html] of [...builtPages, ...workerPages]) {
       assert.deepEqual(unhashedReferences(html, ASSET_MANIFEST), [], where);
       assert.ok(html.includes('rel="stylesheet"'), where);

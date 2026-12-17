@@ -119,7 +119,7 @@ const FONT_PRELOAD = `<link rel="preload" href="/fonts/manrope-v23-latin.woff2" 
  */
 export const SECURITY_HEADERS = {
   "Content-Security-Policy":
-    "default-src 'self'; script-src 'sha256-847EZdFsX2cco7+bqj5pOFUdrNS1p98vdmlYxGOZNig=' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "default-src 'self'; script-src 'self' 'sha256-847EZdFsX2cco7+bqj5pOFUdrNS1p98vdmlYxGOZNig=' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "X-Content-Type-Options": "nosniff",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
