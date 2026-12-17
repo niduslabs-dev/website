@@ -152,6 +152,39 @@ describe("renderReleasesPage", () => {
   });
 });
 
+describe("Drop's releases page", () => {
+  const html = renderReleasesPage("drop", "v1.0.2", parseReleaseNotes(NOTES));
+  const index = readFileSync(new URL("../public/drop/index.html", import.meta.url), "utf8");
+
+  it("uses /drop's own design, not the studio's", () => {
+    for (const page of [html, renderFallbackPage("drop")]) {
+      assert.deepEqual(
+        [...page.matchAll(/rel="stylesheet" href="([^"]+)"/g)].map((match) => match[1]),
+        [ASSET_MANIFEST["/drop/drop.css"]],
+      );
+      assert.ok(!page.includes('class="appbar"'));
+      assert.ok(page.includes('<a class="skip" href="#content">Skip to content</a>'));
+      assert.ok(page.includes('<main id="content">'));
+      assert.ok(page.includes('<a href="/drop/releases" aria-current="page">Release notes</a>'));
+      assert.ok(page.includes("mailto:support@niduslabs.dev"));
+    }
+  });
+
+  it("preloads the same font file as /drop, which is the one its stylesheet names", () => {
+    const font = /rel="preload" href="([^"]+)"/.exec(index)[1];
+    assert.equal(/rel="preload" href="([^"]+)"/.exec(html)[1], font);
+    const css = readFileSync(new URL("../public/drop/drop.css", import.meta.url), "utf8");
+    assert.ok(css.includes(`url("${font}")`));
+    assert.ok(existsSync(new URL(`../public${font}`, import.meta.url)));
+  });
+
+  it("marks the tag's version Latest, offers its download and lists each change", () => {
+    assert.ok(html.includes('<h2 id="v1-0-2">1.0.2 <small>Latest</small></h2>'));
+    assert.ok(html.includes('<h2 id="v1-0-1">1.0.1</h2>'));
+    assert.ok(html.includes('/drop/releases/latest/download/Drop.dmg">Download 1.0.2</a>'));
+  });
+});
+
 describe("SECURITY_HEADERS", () => {
   const headers = readFileSync(new URL("../public/_headers", import.meta.url), "utf8");
 
@@ -207,8 +240,9 @@ describe("static pages", () => {
 
   it("have no inline styles, and only approved scripts", () => {
     for (const [path, html] of pages) {
-      const demo = '<script defer src="/device/device.js"></script>';
-      assert.equal(html.includes(demo), path === "device/index.html", path);
+      const app = /^(device|drop)\/index\.html$/.exec(path)?.[1];
+      const demo = `<script defer src="/${app}/${app}.js"></script>`;
+      assert.equal(html.includes(demo), app !== undefined, path);
       assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(html).replace(demo, "")), path);
     }
   });
@@ -316,7 +350,7 @@ describe("serveReleases", () => {
       SECURITY_HEADERS["Content-Security-Policy"],
     );
     const html = await first.text();
-    assert.ok(html.includes('1.0.5 <span class="pill">Latest</span>'));
+    assert.ok(html.includes("1.0.5 <small>Latest</small>"));
     assert.ok(html.includes("<li>Rolls</li>"));
     assert.deepEqual(github.calls, [
       "HEAD https://github.com/niduslabs-dev/drop/releases/latest",
@@ -349,7 +383,7 @@ describe("serveReleases", () => {
       "the request that finds the new tag still gets the page it already had",
     );
     const html = await (await serve()).text();
-    assert.ok(html.includes('1.0.6 <span class="pill">Latest</span>'));
+    assert.ok(html.includes("1.0.6 <small>Latest</small>"));
     assert.ok(html.includes("Download 1.0.6"));
   });
 
@@ -452,7 +486,7 @@ describe("serveReleases", () => {
     const response = await serve();
     assert.equal(response.status, 503);
     const text = await response.text();
-    assert.ok(text.includes("They're also on GitHub."));
+    assert.ok(text.includes("They’re also on GitHub."));
     assert.ok(!text.includes("appear here once"));
   });
 
@@ -889,6 +923,7 @@ describe("the built site", () => {
       "/device/device.css",
       "/device/device.js",
       "/drop/drop.css",
+      "/drop/drop.js",
       "/pane/pane.css",
       "/product.css",
       "/releases.css",

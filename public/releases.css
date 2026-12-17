@@ -1,4 +1,4 @@
-/* The release notes pages, /drop/releases and /pane/releases, rendered by the
+/* The release notes page /pane/releases, rendered by the
    Worker (src/releases.js). The hero's actions and button come from /product.css. */
 
 .releases-hero { padding: 40px 0 24px; }

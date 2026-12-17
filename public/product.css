@@ -1,4 +1,4 @@
-/* Shared by every app page (/drop, /pane) and their releases pages: the app bar, hero, screenshot, features.
+/* Shared by the studio-layout app page (/pane) and its releases page: the app bar, hero, screenshot, features.
    Colours, type, the button and the actions row come from /styles.css. A page's own CSS file holds only what is
    different about that page, so the app pages keep one look. */
 
@@ -67,7 +67,7 @@
   white-space: nowrap;
 }
 
-/* The app bar on an app's pages (/drop, /pane and their releases pages): the global header scrolls away and the bar
+/* The app bar on /pane and its releases page: the global header scrolls away and the bar
    sticks to the top. CSS only: sticky positioning, and on phones a popover menu (popovertarget, no script).
    Approved on the website navigation board, 2026-11-18. */
 :root { --bar: 56px; } /* 44 px targets plus 6 px above and below */
