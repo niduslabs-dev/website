@@ -82,9 +82,9 @@ nav {
   font-weight: 750;
   gap: 0.45rem;
 }
-.brand svg {
+.brand img {
   width: 1.25em;
-  color: var(--signal);
+  height: auto;
 }
 a,
 button {
@@ -235,7 +235,7 @@ em {
   border-top: var(--k-hairline) solid var(--rule);
   text-align: left;
 }
-.line[aria-pressed="true"] {
+.line[aria-current] {
   color: var(--signal);
   background: color-mix(in srgb, var(--signal) 8%, transparent);
 }
@@ -353,9 +353,80 @@ h2 {
 .demo[data-ref="e28"] .locator {
   --row: 52%;
 }
-.demo[data-on="true"] .off,
-.demo:not([data-on="true"]) .on {
-  display: none;
+.line .state {
+  margin-inline-start: auto;
+  color: var(--signal);
+}
+/* Only the moving parts are drawn. Sizes are pixels of the 1206 px wide iOS captures, and the cover hides theirs. */
+@property --knob-left {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 921px;
+}
+@property --knob-right {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 1032px;
+}
+.controls {
+  --ios-row: #fff;
+  --ios-off: #c5c5c7;
+  --ios-on: #34c759;
+  --ios-tint: #0088ff;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cover {
+  fill: var(--ios-row);
+}
+.track {
+  fill: var(--ios-off);
+}
+.knob {
+  --knob-left: 921px;
+  --knob-right: 1032px;
+  x: var(--knob-left);
+  width: calc(var(--knob-right) - var(--knob-left));
+  fill: #fff;
+}
+.demo[data-e25="on"] .switch[data-ref="e25"] .track,
+.demo[data-e28="on"] .switch[data-ref="e28"] .track {
+  fill: var(--ios-on);
+}
+.demo[data-e25="on"] .switch[data-ref="e25"] .knob,
+.demo[data-e28="on"] .switch[data-ref="e28"] .knob {
+  --knob-left: 987px;
+  --knob-right: 1098px;
+}
+.tick {
+  fill: none;
+  stroke: var(--ios-tint);
+  stroke-width: 6.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.demo[data-choice="e22"] .tick[data-ref="e22"],
+.demo[data-choice="e23"] .tick[data-ref="e23"] {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+.row {
+  fill: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  .controls {
+    --ios-row: #1c1c1e;
+    --ios-off: #5a5a5e;
+    --ios-on: #30d158;
+    --ios-tint: #0091ff;
+  }
 }
 a,
 button {
@@ -394,7 +465,7 @@ a {
   .mark {
     border: 2px solid ButtonText;
   }
-  .line[aria-pressed="true"] {
+  .line[aria-current] {
     outline: 2px solid Highlight;
   }
 }
@@ -404,6 +475,7 @@ a {
   --press: 120ms;
   --hover: 160ms;
   --reveal: 220ms;
+  --glide: 320ms;
 }
 .links a,
 footer a {
@@ -513,6 +585,30 @@ footer a:focus-visible {
   }
   .copy[data-copied] .face::before {
     animation: sweep var(--reveal) linear;
+  }
+  .track {
+    transition: fill var(--reveal) var(--ease-out);
+  }
+  /* The leading edge moves first and the trailing edge follows, so the knob stretches on its way. */
+  .knob {
+    transition:
+      --knob-left var(--press) var(--ease-out),
+      --knob-right var(--glide) var(--ease-out);
+  }
+  .demo[data-e25="on"] .switch[data-ref="e25"] .knob,
+  .demo[data-e28="on"] .switch[data-ref="e28"] .knob {
+    transition:
+      --knob-left var(--glide) var(--ease-out),
+      --knob-right var(--press) var(--ease-out);
+  }
+  .tick {
+    transition:
+      opacity var(--press),
+      stroke-dashoffset 0s var(--press);
+  }
+  .demo[data-choice="e22"] .tick[data-ref="e22"],
+  .demo[data-choice="e23"] .tick[data-ref="e23"] {
+    transition: stroke-dashoffset var(--reveal) var(--ease-out);
   }
   .value {
     animation: flash var(--reveal) var(--ease-out);

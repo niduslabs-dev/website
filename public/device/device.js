@@ -1,36 +1,64 @@
 const demo = document.querySelector("#session");
 const lines = demo.querySelectorAll(".line");
 const action = demo.querySelector(".action");
+const sent = demo.querySelector(".command");
 const result = demo.querySelector(".result");
 const copy = document.querySelector(".copy");
 const command = copy.querySelector("code");
 const announcement = document.querySelector(".announce");
 const feedbackDuration = 2000;
+/** The ref in the command line, which Run taps again. */
+let target = "e25";
 
 function highlight(ref) {
   demo.dataset.ref = ref;
   for (const line of lines) {
-    line.setAttribute("aria-pressed", String(line.dataset.ref === ref));
+    if (line.dataset.ref === ref) line.setAttribute("aria-current", "true");
+    else line.removeAttribute("aria-current");
   }
 }
 
+function print(text, value, rest) {
+  const changed = document.createElement("span");
+  changed.className = "value";
+  changed.textContent = value;
+  result.replaceChildren(text, changed, rest);
+}
+
+/** Replays `device tap` on a row. The output is what Device 0.5.0 prints on this screen. */
+function tap(ref) {
+  target = ref;
+  highlight(ref);
+  sent.textContent = `device mnj77bes tap ${ref}`;
+  const state = demo.querySelector(`.line[data-ref="${ref}"] .state`);
+  if (state) {
+    const before = state.textContent;
+    const after = before === "on" ? "off" : "on";
+    state.textContent = after;
+    demo.dataset[ref] = after;
+    print(`${ref}  `, `${before} → ${after}`, "  ·  11 unchanged");
+  } else {
+    demo.dataset.choice = ref;
+    print("", "no change", "  ·  Take a shot to see the checkmark.");
+  }
+}
+
+for (const row of demo.querySelectorAll(".line, .row")) {
+  const { ref } = row.dataset;
+  row.addEventListener("mouseenter", () => highlight(ref));
+  row.addEventListener("mouseleave", () => highlight(target));
+  row.addEventListener("click", () => tap(ref));
+}
+
+// Only the list takes focus. A focus listener would make the phone's shapes focusable too.
 for (const line of lines) {
   line.disabled = false;
-  for (const event of ["focus", "mouseenter", "click"]) {
-    line.addEventListener(event, () => highlight(line.dataset.ref));
-  }
+  line.addEventListener("focus", () => highlight(line.dataset.ref));
+  line.addEventListener("blur", () => highlight(target));
 }
 
 action.disabled = false;
-action.addEventListener("click", () => {
-  const on = demo.dataset.on !== "true";
-  demo.dataset.on = String(on);
-  highlight("e25");
-  const value = document.createElement("span");
-  value.className = "value";
-  value.textContent = on ? "off → on" : "on → off";
-  result.replaceChildren("e25  ", value, "  ·  11 unchanged");
-});
+action.addEventListener("click", () => tap(target));
 
 let resetFeedback;
 copy.disabled = false;
