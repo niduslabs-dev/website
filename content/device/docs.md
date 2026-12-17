@@ -115,7 +115,7 @@ Scrolls the screen.
 
 #### `device <id> swipe left|right [<ref>]`
 
-Swipes across the ref, or across the middle of the screen.
+Swipes across the ref, or across the middle of the screen. On Android, a list that doesn't scroll sideways takes a swipe as a tap on its row. When a swipe or scroll opens a new screen of the same app, the output starts with a line that says so. A screen opened inside the same window, as in most React Native apps, isn't caught.
 
 #### `device <id> back`
 
