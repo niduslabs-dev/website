@@ -201,13 +201,14 @@ em {
 }
 .mark {
   position: absolute;
-  left: 3%;
-  width: 94%;
-  height: 6.2%;
+  /* The row and 12 px of the capture more on every side. */
+  left: 2.985%;
+  width: 94.03%;
+  height: 6.865%;
   top: 0;
   transform: translateY(-50%);
   border: 0.15em solid var(--signal);
-  border-radius: 1.4em;
+  border-radius: 50vmax;
   background: color-mix(in srgb, var(--signal) 9%, transparent);
 }
 .label,
@@ -303,9 +304,6 @@ h2 {
 @media (max-width: 36rem) {
   .links {
     gap: 1rem;
-  }
-  .links a[href="#session"] {
-    display: none;
   }
   .copy {
     font-size: clamp(0.58rem, 3.4vw, 0.8rem);
@@ -613,7 +611,8 @@ footer a:focus-visible {
   .value {
     animation: flash var(--reveal) var(--ease-out);
   }
-  button:active .face {
+  button:active .face,
+  .action[data-pressed] .face {
     transform: scale(0.975);
   }
   @media (hover: hover) and (pointer: fine) {

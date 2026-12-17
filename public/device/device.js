@@ -67,6 +67,72 @@ for (const line of lines) {
 action.disabled = false;
 action.addEventListener("click", () => tap(target));
 
+/**
+ * The replay plays itself once, the first time its command is in view (on a phone that is below the first screen): two taps, then the visitor's turn. Pointing at it,
+ * focusing it or pressing anything in it stops it for good. Reduced motion doesn't play it.
+ */
+const SHOWN_TAPS = ["e25", "e23"];
+const SETTLE_MS = 700; // before the first tap, once the page has arrived
+const KEY_MS = 24; // between typed characters
+const PRESS_MS = 160; // Run stays down
+const READ_MS = 1300; // to read a tap's result
+const invitation = result.textContent;
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+let playing = false;
+
+function stop() {
+  if (!playing) return;
+  playing = false;
+  action.removeAttribute("data-pressed");
+  result.removeAttribute("aria-live");
+  sent.textContent = `device mnj77bes tap ${target}`;
+}
+
+/** Waits, then says whether the replay is still playing. */
+async function still(ms) {
+  await wait(ms);
+  return playing;
+}
+
+async function play() {
+  playing = true;
+  result.setAttribute("aria-live", "off"); // nobody asked for these results, so they aren't read out
+  while (document.documentElement.dataset.moving !== undefined) await wait(PRESS_MS); // move.js
+  if (!(await still(SETTLE_MS))) return;
+  for (const ref of SHOWN_TAPS) {
+    target = ref;
+    highlight(ref);
+    const text = `device mnj77bes tap ${ref}`;
+    for (let end = 1; end <= text.length; end++) {
+      sent.textContent = text.slice(0, end);
+      if (!(await still(KEY_MS))) return;
+    }
+    action.setAttribute("data-pressed", "");
+    if (!(await still(PRESS_MS))) return;
+    action.removeAttribute("data-pressed");
+    tap(ref);
+    if (!(await still(READ_MS))) return;
+  }
+  result.textContent = `Your turn. ${invitation}`;
+  stop();
+}
+
+demo.addEventListener("pointerover", (event) => event.pointerType === "mouse" && stop());
+demo.addEventListener("focusin", stop);
+demo.addEventListener("click", stop, true);
+
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const seen = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      seen.disconnect();
+      if (!demo.matches(":hover, :focus-within")) play();
+    },
+    { threshold: 1 },
+  );
+  seen.observe(action);
+}
+
 let resetFeedback;
 copy.disabled = false;
 copy.addEventListener("click", async () => {

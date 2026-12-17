@@ -225,9 +225,11 @@ describe("static pages", () => {
 
   it("have no inline styles, and only approved scripts", () => {
     for (const [path, html] of pages) {
-      const script = `<script defer src="${PAGE_SCRIPTS[path]}"></script>`;
+      const script = `<script defer${path === "index.html" ? ' blocking="render"' : ""} src="${PAGE_SCRIPTS[path]}"></script>`;
       assert.equal(html.includes(script), path in PAGE_SCRIPTS, path);
-      assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(html).replace(script, "")), path);
+      // The home page and the app pages also share the move between them.
+      assert.equal(html.includes(MOVE_SCRIPT) && html.includes('href="/move.css"'), path in PAGE_SCRIPTS, path);
+      assert.ok(!/<script|<style|\sstyle=/i.test(withoutRules(html).replace(script, "").replace(MOVE_SCRIPT, "")), path);
     }
   });
 
@@ -238,6 +240,8 @@ describe("static pages", () => {
     }
   });
 });
+
+const MOVE_SCRIPT = '<script src="/move.js"></script>';
 
 /** The pages that run a script of their own, from a file. */
 const PAGE_SCRIPTS = { "index.html": "/home.js", "device/index.html": "/device/device.js", "drop/index.html": "/drop/drop.js", "pane/index.html": "/pane/pane.js", "splito/index.html": "/splito/splito.js" };
@@ -908,6 +912,8 @@ describe("the built site", () => {
       "/drop/drop.js",
       "/home.css",
       "/home.js",
+      "/move.css",
+      "/move.js",
       "/pane/pane.css",
       "/pane/pane.js",
       "/splito/splito.css",

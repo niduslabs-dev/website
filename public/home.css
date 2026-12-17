@@ -8,7 +8,7 @@
   --gap: 0.75rem;                                /* between rooms */
   --closed: 9rem;                                /* a closed room's width */
   --in: 2rem;                                    /* a room's inner edge */
-  --corner: 2.25rem;
+  --corner: var(--room-corner);                  /* move.css, which also holds the rooms' colours */
   --dot: 1.25rem;                                /* the dot while it travels */
   --pill: 3rem;                                  /* the button it becomes */
   --pill-width: 10.5rem;
@@ -65,10 +65,10 @@
   transition: flex-grow var(--move) var(--glide);
 }
 .home .room.open { flex-grow: 1; }
-.home .splito { --wall: #6559b3; }
-.home .drop { --wall: #323137; }
-.home .pane { --wall: #c3d9bf; color: var(--ink); }
-.home .device { --wall: #143de0; }
+.home .splito { --wall: var(--room-splito); }
+.home .drop { --wall: var(--room-drop); }
+.home .pane { --wall: var(--room-pane); color: var(--ink); }
+.home .device { --wall: var(--room-device); }
 .home .door { position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
 .home .open .door { pointer-events: none; }
 .home .rooms .icon { position: absolute; top: var(--in); left: var(--in); width: calc(var(--closed) - 2 * var(--in)); border-radius: var(--icon-radius); box-shadow: 0 0 0 0.0625rem rgb(255 255 255 / 0.2); }
@@ -187,7 +187,7 @@
 .js .inside:not(.play) .swap .after { opacity: 0; filter: blur(0.375rem); }
 .home :is(.handset, .window) { align-self: start; width: min(clamp(17rem, 38dvh, 28rem), 100%); margin-top: clamp(4rem, 12.5dvh, 9rem); }
 .home .handset { padding: 2.4%; border-radius: 15.5% / 7.4%; background: var(--ink); box-shadow: 0 0 0 0.0625rem rgb(244 244 246 / 0.24); }
-.home .glass { overflow: hidden; border-radius: 13.5% / 6.3%; }
+.home .glass { position: relative; overflow: hidden; border-radius: 13.5% / 6.3%; }
 .home .lift {
   position: absolute;
   left: 6.27%;                                   /* exactly over the card in the capture under it */
@@ -204,9 +204,47 @@
 .home .press { position: absolute; right: 4.5%; bottom: 7.5%; width: 17.6%; height: 11.9%; border-radius: 3rem; background: var(--paper); opacity: 0; }
 .js .play .press { animation: press 420ms 620ms; }
 @keyframes press { 40% { opacity: 0.45; transform: scale(0.94); } }
-.home .ring { position: absolute; left: 4.5%; top: 36.4%; width: 91%; height: 6%; border: 0.1875rem solid #5b7cff; border-radius: 2rem; transition: opacity 180ms 1000ms; }
-.js .inside:not(.play) .ring { opacity: 0; }
-.home .device .inside { --beat: 1350ms; }
+/*
+ * Device's tap, drawn over the capture in its own pixels (1206 wide), like the demo on /device: the switch slides, and
+ * the outline follows the row with the same gap all round. The thumb's leading edge moves first, so it stretches.
+ */
+@property --thumb-left { syntax: "<length>"; inherits: false; initial-value: 987px; }
+@property --thumb-right { syntax: "<length>"; inherits: false; initial-value: 1098px; }
+.home .touch {
+  --row: #fff;
+  --off: #c5c5c7;
+  --on: #34c759;
+  --tap: 1350ms;                                 /* when the switch turns on, after the command and the outline */
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@media (prefers-color-scheme: dark) {
+  .home .touch { --row: #1c1c1e; --off: #5a5a5e; --on: #30d158; }
+}
+.home .cover { fill: var(--row); }
+.home .rail { fill: var(--on); transition: fill 260ms ease-out var(--tap); }
+.home .thumb {
+  --thumb-left: 987px;
+  --thumb-right: 1098px;
+  x: var(--thumb-left);
+  width: calc(var(--thumb-right) - var(--thumb-left));
+  fill: #fff;
+  transition: --thumb-right 180ms cubic-bezier(0.23, 1, 0.32, 1) var(--tap), --thumb-left 420ms cubic-bezier(0.23, 1, 0.32, 1) var(--tap);
+}
+.home .ring {
+  fill: none;
+  stroke: #5b7cff;
+  stroke-width: 0.1875rem;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 160ms 960ms, transform 360ms cubic-bezier(0.23, 1, 0.32, 1) 960ms;
+}
+.js .inside:not(.play) .rail { fill: var(--off); }
+.js .inside:not(.play) .thumb { --thumb-left: 921px; --thumb-right: 1032px; }
+.js .inside:not(.play) .ring { opacity: 0; transform: scale(1.05, 1.3); }
 .home .command {
   position: absolute;
   left: -14%;
@@ -223,7 +261,7 @@
 }
 .home .command code { display: block; font: inherit; clip-path: inset(0); transition: clip-path 700ms steps(23) 250ms; }
 .js .inside:not(.play) code { clip-path: inset(0 100% 0 0); }
-.js .inside:not(.play) :is(picture, .lift, .ring, code) { transition: none; }
+.js .inside:not(.play) :is(picture, .lift, .rail, .thumb, .ring, code) { transition: none; }
 
 /*
  * Opening: the page is the logo, and the logo becomes the rooms. Its ring is four joined pieces, one lying under each
@@ -340,7 +378,7 @@
 
 /* Small laptops and wide tablets: slimmer closed rooms leave the open one its space. */
 @media (64rem <= width < 80rem) {
-  .home { --closed: 6.5rem; --in: 1.25rem; --pill-width: 9rem; --corner: 1.75rem; }
+  .home { --closed: 6.5rem; --in: 1.25rem; --pill-width: 9rem; }
   .home .name { font-size: 1.125rem; }
   .home .about { display: none; }
   .home .say { width: 38%; }

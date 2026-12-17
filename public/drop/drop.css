@@ -32,6 +32,7 @@ html {
   --tile: 16rem;
   --spot: 6.5rem;
   --panel: 25rem;
+  --fall: 46rem; /* how far above its slot the tile starts: off the screen */
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -142,6 +143,7 @@ nav .brand:focus-visible {
   background: var(--wall);
   color: var(--on-wall);
   padding: 0 var(--gutter);
+  overflow-x: clip; /* the panel slides in from past a phone's edge */
 }
 nav {
   display: flex;
@@ -991,7 +993,7 @@ nav [aria-current="page"]:not(.brand) {
 }
 @keyframes catch {
   0% {
-    transform: translateY(-46rem) rotate(-34deg);
+    transform: translateY(calc(-1 * var(--fall))) rotate(-34deg);
     animation-timing-function: cubic-bezier(0.55, 0, 0.95, 0.6);
   }
   50% {
@@ -1039,6 +1041,13 @@ nav [aria-current="page"]:not(.brand) {
   }
   .brand img {
     width: 2.125rem;
+  }
+}
+
+/* Stacked, the slot is lower down the screen. */
+@media (max-width: 54rem) {
+  :root {
+    --fall: calc(100svh + 4rem);
   }
 }
 

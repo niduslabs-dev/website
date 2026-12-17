@@ -18,8 +18,10 @@
 <link rel="preload" href="/fonts/manrope-v23-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/home/splito-expense.webp" as="image" type="image/webp">
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/move.css">
 <link rel="stylesheet" href="/home.css">
-<script defer src="/home.js"></script>
+<script src="/move.js"></script>
+<script defer blocking="render" src="/home.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Nidus Labs","url":"https://niduslabs.dev/"}</script>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.md"}},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
 </head>
@@ -76,7 +78,7 @@
 <span class="name" aria-hidden="true">Device</span>
 <span class="sign" aria-hidden="true"><i class="track"><i class="knob"></i></i></span>
 <div class="inside">
-<div class="scene"><div class="handset"><div class="glass swap"><picture class="before"><source srcset="/home/device-off-dark.webp" media="(prefers-color-scheme: dark)"><img decoding="async" src="/home/device-off-light.webp" width="720" height="1566" alt="iOS Settings with a switch off" fetchpriority="low"></picture><picture class="after"><source srcset="/home/device-on-dark.webp" media="(prefers-color-scheme: dark)"><img decoding="async" src="/home/device-on-light.webp" width="720" height="1566" alt="The same switch, on" fetchpriority="low"></picture></div><i class="ring"></i><p class="command"><code>device mnj77bes tap e25</code></p></div></div>
+<div class="scene"><div class="handset"><div class="glass"><picture><source srcset="/home/device-off-dark.webp" media="(prefers-color-scheme: dark)"><img decoding="async" src="/home/device-off-light.webp" width="720" height="1566" alt="iOS Settings: Device turns on Show in App Library" fetchpriority="low"></picture><svg class="touch" viewBox="0 0 1206 2622" aria-hidden="true"><rect class="cover" x="911" y="987" width="197" height="92"/><rect class="rail" x="915" y="991" width="189" height="84" rx="42"/><rect class="thumb" y="997" height="72" rx="36"/><rect class="ring" x="34" y="941" width="1138" height="184" rx="92"/></svg></div><p class="command"><code>device mnj77bes tap e25</code></p></div></div>
 <h2 class="say">Give your agent a phone. <span>One CLI for simulators and emulators.</span></h2>
 <a class="go" href="/device"><span>See Device</span></a>
 <a class="also" href="https://github.com/niduslabs-dev/device">GitHub</a>

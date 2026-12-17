@@ -1,0 +1,66 @@
+/*
+ * Moving between the home page and an app's page: the app's room grows into its page, and the page closes back into its
+ * room. Only these five pages link this file, so release notes, docs and policies change at once. move.js names what
+ * travels and gives the room's box; browsers without page transitions, and Reduce Motion, change pages at once.
+ */
+:root {
+  --room-corner: 2.25rem;
+  --room-splito: #6559b3;
+  --room-drop: #323137;
+  --room-pane: #c3d9bf;
+  --room-device: #143de0;
+  --move-time: 520ms;
+  --move-ease: cubic-bezier(0.45, 0, 0.1, 1);
+}
+@media (64rem <= width < 80rem) {
+  :root { --room-corner: 1.75rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+
+/* Without a room in view, a short fade. */
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 200ms; }
+
+/* A page's own opening waits until the page has arrived. */
+[data-moving] :is(*, ::before, ::after) { animation-play-state: paused !important; }
+
+[data-room] {
+  --room-shape: inset(var(--room-y) calc(100% - var(--room-x) - var(--room-w)) calc(100% - var(--room-y) - var(--room-h)) var(--room-x) round var(--room-corner));
+  --page-shape: inset(0 round 0);
+}
+[data-app="splito"] { --room-wall: var(--room-splito); }
+[data-app="drop"] { --room-wall: var(--room-drop); }
+[data-app="pane"] { --room-wall: var(--room-pane); }
+[data-app="device"] { --room-wall: var(--room-device); }
+
+/* The room's wall covers the page and is cut to the same shape, so the two grow as one. What was in the room stays put. */
+[data-room]::view-transition-group(room) {
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  background: var(--room-wall);
+}
+[data-room]::view-transition-image-pair(room) { inset: var(--room-y) auto auto var(--room-x); width: var(--room-w); height: var(--room-h); }
+[data-room]::view-transition-group(icon), [data-room]::view-transition-group(dot) { z-index: 2; }
+[data-room]::view-transition-group(icon) { animation-duration: var(--move-time); animation-timing-function: var(--move-ease); }
+[data-room]::view-transition-old(root), [data-room]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* Into the page: the room empties, grows, and its wall clears once the icon has all but landed beside the app's name. */
+[data-room="in"]::view-transition-new(root) { animation: room-grow var(--move-time) var(--move-ease) both; }
+[data-room="in"]::view-transition-group(room) { animation: room-grow var(--move-time) var(--move-ease) both, room-clear 250ms 270ms ease-out both; }
+[data-room="in"]::view-transition-old(room) { animation: room-clear 160ms ease-out both; }
+[data-room="in"]::view-transition-old(dot) { animation: room-clear 120ms ease-out both; }
+
+/* Back home: the wall covers the page, shrinks to the room, and the room fills again. */
+[data-room="out"]::view-transition-old(root) { z-index: 1; animation: room-shrink var(--move-time) var(--move-ease) both; }
+[data-room="out"]::view-transition-group(room) { animation: room-shrink var(--move-time) var(--move-ease) both, room-fill 180ms ease-out both; }
+[data-room="out"]::view-transition-new(room) { animation: room-fill 220ms 300ms ease-out both; }
+[data-room="out"]::view-transition-new(dot) { animation: room-fill 180ms 340ms ease-out both; }
+[data-room="out"]::view-transition-new(icon):only-child { animation: room-fill 220ms 300ms ease-out both; }
+
+@keyframes room-grow { from { clip-path: var(--room-shape); } to { clip-path: var(--page-shape); } }
+@keyframes room-shrink { from { clip-path: var(--page-shape); } to { clip-path: var(--room-shape); } }
+@keyframes room-clear { from { opacity: 1; } to { opacity: 0; } }
+@keyframes room-fill { from { opacity: 0; } to { opacity: 1; } }
