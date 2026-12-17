@@ -70,7 +70,8 @@ for (const file of all.filter((path) => path.endsWith(".html"))) {
   await writeFile(file, html);
 }
 
-await appendFile(join(staging, "_headers"), immutableHeaders(manifest));
+const fonts = all.filter((path) => path.endsWith(".woff2")).map(sitePath);
+await appendFile(join(staging, "_headers"), immutableHeaders(manifest, fonts));
 
 await rm(site, { recursive: true, force: true });
 await rename(staging, site);

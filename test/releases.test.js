@@ -960,7 +960,10 @@ describe("the built site", () => {
       assert.ok(!existsSync(new URL(`.${plain}`, site)), plain);
       assert.ok(headers.includes(`${hashed}\n  Cache-Control: public, max-age=31536000, immutable\n`), hashed);
     }
-    assert.ok(headers.includes("/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n"));
+    assert.ok(
+      headers.includes("/fonts/manrope-v23-latin.woff2\n  Cache-Control: public, max-age=31536000, immutable\n"),
+    );
+    assert.ok(!headers.includes("/fonts/*"));
   });
 
   it("fails loudly for a file the build didn't hash", () => {

@@ -4,9 +4,17 @@
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
-# Self-hosted fonts (AGENTS.md, Fonts). A changed font gets a new file name, so a file never changes.
-/fonts/*
-  Cache-Control: public, max-age=31536000, immutable
+# Pictures and icons: kept for an hour, then shown from the saved copy while it refreshes in the background.
+# Not longer: Cloudflare sends this header with a 404 too. Fonts, CSS and JS are kept for a year, each by
+# its exact name, in the rules the build adds below.
+/*.webp
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/*.png
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/*.svg
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/*.ico
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
 
 # The legal pages' Markdown, which the Splito app reads and shows natively.
 /splito/privacy.md

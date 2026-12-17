@@ -61,11 +61,15 @@ export function unhashedReferences(html, manifest) {
  * The `_headers` rules that make each hashed file immutable, appended to the
  * site's own `_headers`.
  *
+ * Each file is named, never a whole folder: Cloudflare sends a rule's headers with a 404
+ * too, so a missing file under a wildcard would be kept for a year as missing.
+ *
  * @param {Record<string, string>} manifest
+ * @param {string[]} [fonts] site paths of the fonts, which get a new name when they change
  */
-export function immutableHeaders(manifest) {
-  const rules = Object.values(manifest)
+export function immutableHeaders(manifest, fonts = []) {
+  const rules = [...Object.values(manifest), ...fonts]
     .sort()
     .map((path) => `${path}\n  Cache-Control: ${IMMUTABLE}`);
-  return `\n# Built by scripts/build.mjs: CSS and JS named by their content hash never change.\n${rules.join("\n")}\n`;
+  return `\n# Built by scripts/build.mjs: CSS and JS named by their content hash, and fonts, never change under a name.\n${rules.join("\n")}\n`;
 }
