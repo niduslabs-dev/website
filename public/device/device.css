@@ -62,9 +62,8 @@ nav,
 footer,
 .links,
 .brand,
-.copy,
-.line,
-.action {
+.face,
+.line {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -99,10 +98,7 @@ button {
   padding: 0;
   font: inherit;
 }
-a:hover,
-button:hover {
-  text-decoration: underline;
-}
+
 :focus-visible {
   outline: 0.16rem solid var(--signal);
   outline-offset: 0.23rem;
@@ -145,11 +141,16 @@ em {
 .copy {
   font: 500 clamp(0.72rem, 1vw, 1rem) var(--mono);
   letter-spacing: -0.04em;
+  display: block;
+  max-width: 100%;
+  border-radius: 0.6rem;
+}
+/* Buttons keep still and their face moves, so the pointer never loses the edge. */
+.copy .face {
   background: var(--ink);
   color: var(--paper);
   padding: 1.2em;
   border-radius: 0.6rem;
-  max-width: 100%;
 }
 
 .demo {
@@ -202,7 +203,7 @@ em {
   left: 3%;
   width: 94%;
   height: 6.2%;
-  top: 39.4%;
+  top: 0;
   transform: translateY(-50%);
   border: 0.15em solid var(--signal);
   border-radius: 1.4em;
@@ -241,12 +242,16 @@ em {
   color: var(--signal);
 }
 .action {
+  display: block;
   width: 100%;
+  margin-top: 1.5em;
+  border-radius: 0.45em;
+}
+.action .face {
   padding: 1em;
   background: var(--signal);
   color: var(--paper);
   border-radius: 0.45em;
-  margin-top: 1.5em;
 }
 .result {
   margin-top: 1em;
@@ -303,6 +308,8 @@ h2 {
   }
   .copy {
     font-size: clamp(0.58rem, 2.7vw, 0.8rem);
+  }
+  .copy .face {
     gap: 0.55em;
   }
   .demo {
@@ -317,7 +324,7 @@ h2 {
     inset: -3% 0 35%;
   }
   .line,
-  .action {
+  .action .face {
     min-height: 3.1rem;
   }
   .story {
@@ -331,14 +338,22 @@ h2 {
 .phone img {
   height: auto;
 }
-.demo[data-ref="e22"] .mark {
-  top: 21%;
+/* Row centres in the full-height Settings captures. */
+.locator {
+  --row: 39.4%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateY(var(--row));
 }
-.demo[data-ref="e23"] .mark {
-  top: 26.8%;
+.demo[data-ref="e22"] .locator {
+  --row: 21%;
 }
-.demo[data-ref="e28"] .mark {
-  top: 52%;
+.demo[data-ref="e23"] .locator {
+  --row: 26.8%;
+}
+.demo[data-ref="e28"] .locator {
+  --row: 52%;
 }
 .demo[data-on="true"] .off,
 .demo:not([data-on="true"]) .on {
@@ -355,9 +370,7 @@ a {
 .copy code {
   font: inherit;
 }
-.copy span {
-  min-width: 8ch;
-}
+
 .action strong {
   white-space: nowrap;
 }
@@ -385,5 +398,185 @@ a {
   }
   .line[aria-pressed="true"] {
     outline: 2px solid Highlight;
+  }
+}
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --press: 120ms;
+  --hover: 160ms;
+  --reveal: 220ms;
+}
+.links a,
+footer a {
+  position: relative;
+}
+.arrow {
+  margin-inline-start: 0.3em;
+  overflow: hidden;
+  line-height: 1.15;
+  display: inline-grid;
+}
+.arrow::before,
+.arrow::after {
+  content: "↗";
+  grid-area: 1/1;
+}
+.arrow::after {
+  transform: translate(-1.2em, 1.2em);
+}
+.links a:first-child::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0.42em;
+  height: 0.12em;
+  background: var(--signal);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.copy .face {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 0.4em;
+  overflow: hidden;
+}
+.message {
+  width: 8ch;
+  text-align: start;
+}
+.feedback svg {
+  width: 1.35em;
+  height: 1.35em;
+  overflow: visible;
+}
+.check {
+  opacity: 0;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.copy[data-copied] .sheet {
+  opacity: 0;
+}
+.copy[data-copied] .check {
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+.copy .face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 15%, var(--signal), transparent 85%);
+  opacity: 0.18;
+  transform: translateX(-100%);
+  z-index: -1;
+}
+.links a:focus-visible,
+footer a:focus-visible {
+  color: var(--signal);
+}
+.links a:first-child:focus-visible::after {
+  transform: scaleX(1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .links a:hover,
+  footer a:hover {
+    color: var(--signal);
+  }
+  .links a:first-child:hover::after {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .links a,
+  footer a {
+    transition: color var(--hover) var(--ease-out);
+  }
+  .links a:first-child::after,
+  .locator {
+    transition: transform var(--reveal) var(--ease-out);
+  }
+  .face {
+    transition: transform var(--press) var(--ease-out);
+  }
+  .sheet {
+    transition:
+      transform var(--hover) var(--ease-out),
+      opacity var(--press);
+  }
+  .check {
+    transition:
+      stroke-dashoffset var(--reveal) var(--ease-out),
+      opacity var(--press);
+  }
+  .copy[data-copied] .face::before {
+    animation: sweep var(--reveal) linear;
+  }
+  .copy[data-copied] .message {
+    animation: roll var(--reveal) var(--ease-out);
+  }
+  .value {
+    animation: flash var(--reveal) var(--ease-out);
+  }
+  button:active .face {
+    transform: scale(0.975);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .copy:hover:not(:active) .face,
+    .action:hover:not(:active) .face {
+      transform: translateY(-0.12rem);
+    }
+    .copy:hover path.sheet {
+      transform: translate(-1px, -1px);
+    }
+    .copy:hover rect.sheet {
+      transform: translate(1px, 1px);
+    }
+    .arrow::before,
+    .arrow::after {
+      transition: transform var(--reveal) var(--ease-out);
+    }
+    a:hover .arrow::before {
+      transform: translate(1.2em, -1.2em);
+    }
+    a:hover .arrow::after {
+      transform: none;
+    }
+  }
+}
+@keyframes sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes roll {
+  from {
+    opacity: 0;
+    transform: translateY(75%);
+  }
+}
+@keyframes flash {
+  from {
+    background: var(--signal);
+    color: var(--paper);
+  }
+}
+@media (forced-colors: active) {
+  .links a:first-child::after {
+    background: Highlight;
   }
 }
