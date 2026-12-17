@@ -229,8 +229,8 @@
  * Opening: the page is the logo, and the logo becomes the rooms. Its ring is four joined pieces, one lying under each
  * room. Its ink turns into the rooms' colours while it thickens, closing in around the dot as one shape. Then the pieces
  * draw apart into the cards and the dot glides to the first room and opens into its button. The real rooms stay see-through
- * over the pieces until the two match exactly, so nothing fades out or jumps. It plays once, and not when you come
- * from another page here (.seen). INTRO_MS in home.js is when it ends.
+ * over the pieces until the two match exactly, so nothing fades out or jumps. It plays once per load, and not when
+ * you come from another page here (.seen), unless you reload. INTRO_MS in home.js is when it ends.
  */
 .home .ring-of-rooms { display: none; }
 .home .rooms::after { content: ""; position: absolute; opacity: 0; pointer-events: none; }

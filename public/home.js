@@ -11,8 +11,10 @@ const IN_VIEW = 0.3; // low enough for a phone held sideways, where a room is ta
 
 const root = document.documentElement;
 root.classList.add("js");
+// A reload keeps the referrer, so it is checked apart: reloading always plays the opening.
+const reloaded = performance.getEntriesByType("navigation")[0]?.type === "reload";
 const fromHere = document.referrer.startsWith(`${location.origin}/`);
-if (fromHere) root.classList.add("seen");
+if (fromHere && !reloaded) root.classList.add("seen");
 
 const sideBySide = matchMedia("(width >= 64rem)");
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
