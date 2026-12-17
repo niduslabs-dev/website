@@ -1,6 +1,6 @@
 # Splito privacy policy
 
-Last updated 12 December 2026
+Last updated 18 December 2026
 
 Splito helps you keep track of shared expenses with friends and groups. It's made by Nidus Labs, the studio of Jatin, an independent developer in India. This policy explains what Splito collects, why, who it's shared with, and what you can do about it. Questions go to [support@niduslabs.dev](mailto:support@niduslabs.dev).
 
@@ -24,7 +24,7 @@ The short version: Splito collects only what it needs to split expenses with the
 
 ## Scanning a bill
 
-Splito reads a bill you scan, or a screenshot you pick or share to it, on your phone. The photo never leaves your phone and isn't kept anywhere, by Splito or anyone else. Only the text read from it is sent to Splito's server, which uses Cloudflare's AI service (Workers AI) to find the items and sends them back. That text is processed and not retained: it isn't stored or logged, and nothing is saved until you check the items and tap Save. No image of a bill is stored or sent anywhere. Splito keeps only who did each read and when, for 48 hours, to limit how many a day one person can do.
+Splito reads a bill you scan, pick or share. Some app orders are read entirely on your phone, and nothing about them is sent. For other bills, the photo, or the text your phone read from it, is sent to Splito's server and read by an AI model on Cloudflare (Workers AI), which sends the items back. Before sending, the photo is made smaller and its location and camera details are removed. Neither Splito nor Cloudflare keeps the photo or its text, logs them, or uses them to train AI, and nothing is saved until you check the items and tap Save. Splito keeps only who did each read and when, for 48 hours, to limit how many a day one person can do.
 
 ## How people connect
 
@@ -52,8 +52,8 @@ You can add a friend by name before they use Splito. Only that name is stored, p
 
 Splito uses these companies to run. Each handles data only to provide its service:
 
-- **Cloudflare**: runs Splito's server, keeps its logs for 7 days and its encrypted backups for 14 days, and reads the text of a bill you scan or paste to find its items (Workers AI). It doesn't keep that text or train on it.
-- **Google ML Kit** (Android): reads bills on your phone. The photo stays on your phone; ML Kit sends Google anonymous usage statistics. On iPhone, Apple's on-device text recognition (Vision) is used.
+- **Cloudflare**: runs Splito's server, keeps its logs for 7 days and its encrypted backups for 14 days, and reads the photo or text of a bill you scan, pick or paste to find its items (Workers AI). It doesn't keep the photo or text, or train on them.
+- **Google ML Kit** (Android): reads the text of a bill on your phone first. ML Kit sends Google anonymous usage statistics. On iPhone, Apple's on-device text recognition (Vision) is used.
 - **PlanetScale**: hosts Splito's database, in Mumbai, and keeps its own backups of it for 2 days.
 - **Google and Apple**: sign-in.
 - **Expo, Apple and Google**: deliver notifications. A notification's text (who added what, the description and the amount) passes through Expo and then Apple's or Google's push service to reach your device. When one person makes many changes at once, Splito holds the rest of their notifications on Cloudflare for up to an hour and then sends one summary.
