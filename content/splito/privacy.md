@@ -1,6 +1,6 @@
 # Splito privacy policy
 
-Last updated 19 December 2026
+Last updated 22 December 2026
 
 Splito helps you keep track of shared expenses with friends and groups. It's made by Nidus Labs, the studio of Jatin, an independent developer in India. This policy explains what Splito collects, why, who it's shared with, and what you can do about it. Questions go to [support@niduslabs.dev](mailto:support@niduslabs.dev).
 
@@ -28,7 +28,9 @@ Splito reads a bill you scan, pick or share. Some app orders are read entirely o
 
 ## Speaking an expense
 
-You can hold Add expense and say an expense, such as "Dinner 2400 with Krrish". Splito uses the microphone only while you hold the button, and only after you allow it. Your phone's own speech recognition turns your voice into text: on-device where your phone and language support it, otherwise through Apple's speech service (iPhone) or Google's (Android), under their privacy terms. Splito reads that text on your phone to fill in the expense. The recording and the text aren't sent to Splito's server, kept or logged; nothing is saved until you check the expense and tap Save, and then only the expense itself, as if you'd typed it.
+You can hold Add expense and say an expense, such as "Dinner 2400 with Krrish". Splito uses the microphone only while you hold the button, and only after you allow it. When you let go, the recording is sent to Splito's server, where AI models on Cloudflare (Workers AI) turn it into text and fill in the expense. The names of your friends and groups, and the expense you're changing if there is one, go with it so names are matched correctly. Splito doesn't keep the recording or its text, or write them to its logs. Cloudflare doesn't keep them after answering, or use them to train AI. No expense is saved until you check it and tap Save. Splito keeps only who used voice and when, for 48 hours, to limit how much one person can use it in a day.
+
+Older versions of Splito use your phone's own speech recognition instead: on-device where your phone and language support it, otherwise through Apple's speech service (iPhone) or Google's (Android), under their privacy terms. Those versions don't send the recording or its text to Splito's server.
 
 ## How people connect
 
@@ -56,10 +58,10 @@ You can add a friend by name before they use Splito. Only that name is stored, p
 
 Splito uses these companies to run. Each handles data only to provide its service:
 
-- **Cloudflare**: runs Splito's server, keeps its logs for 7 days and its encrypted backups for 14 days, and reads the photo or text of a bill you scan, pick or paste to find its items (Workers AI). It doesn't keep the photo or text, or train on them.
+- **Cloudflare**: runs Splito's server, keeps its logs for 7 days and its encrypted backups for 14 days, reads the photo or text of a bill you scan, pick or paste to find its items, and turns an expense you speak into text and fills it in (Workers AI). It doesn't keep the photo, recording or text after answering, or train on them.
 - **Google ML Kit** (Android): reads the text of a bill on your phone first. ML Kit sends Google anonymous usage statistics. On iPhone, Apple's on-device text recognition (Vision) is used.
 - **PlanetScale**: hosts Splito's database, in Mumbai, and keeps its own backups of it for 2 days.
-- **Google and Apple**: sign-in, and speech recognition when you speak an expense and your phone can't do it on-device (Apple on iPhone, Google on Android). They receive the audio only for that, under their own privacy terms.
+- **Google and Apple**: sign-in, and, in older versions of Splito, speech recognition when you speak an expense and your phone can't do it on-device (Apple on iPhone, Google on Android). They receive the audio only for that, under their own privacy terms.
 - **Expo, Apple and Google**: deliver notifications. A notification's text (who added what, the description and the amount) passes through Expo and then Apple's or Google's push service to reach your device. When one person makes many changes at once, Splito holds the rest of their notifications on Cloudflare for up to an hour and then sends one summary.
 - **Sentry**: receives the scrubbed crash and error reports, kept for 30 days.
 - **Cloudflare Web Analytics**: counts page views on niduslabs.dev, Splito's website. It uses no cookies and doesn't identify you.
@@ -68,7 +70,7 @@ Some of these are outside India, so your data may be processed in other countrie
 
 ## How long it's kept
 
-Your account and what you record are kept while you use Splito. Signed-out sessions are deleted after 30 days, sign-in challenges an hour after they expire, and bill-read and reminder records after 48 hours. Server logs last 7 days, crash reports 30 days and backups 14 days.
+Your account and what you record are kept while you use Splito. Signed-out sessions are deleted after 30 days, sign-in challenges an hour after they expire, and bill-read, voice and reminder records after 48 hours. Server logs last 7 days, crash reports 30 days and backups 14 days.
 
 Encrypted backups of the database are kept for 14 days so Splito can recover from a failure. Something you delete stays in those backups until they expire, and is never restored from them except to recover the whole service.
 
