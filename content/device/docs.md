@@ -72,9 +72,11 @@ device $id done                         # release it
 
 Shows who has what.
 
-#### `device use ios|android --as <name>`
+#### `device use ios|android --as <name> [--keep <duration>]`
 
 Reserves a device and prints a short id once it's ready. If several are running, it lists them: pass `ios:<udid>` or `android:<serial>`. If the device is taken it exits with code 3 and says by whom, for how long and when they last acted.
+
+A session ends after 10 minutes with no calls. `--keep 30m` makes that longer, up to `1h`, for an agent that drives the device with its own touch tool in between. Every call starts it again.
 
 #### `device <id> done`
 
@@ -108,7 +110,7 @@ Taps once. With `--expect` it waits for that exact label, which must not be on s
 
 `--frames` and `--trace` measure the opened app on Android. After the tap nothing reads the screen for 1.8 seconds, so reading doesn't slow the app down. `--expect` is checked after that.
 
-- `--frames` prints how many frames were drawn, how many were late, and the longest one with when it came. A frame is late when it misses the deadline Android gave it. Frames that were left out or lost are listed. A freeze between two frames isn't counted as a slow frame.
+- `--frames` prints how many frames were drawn, how many were late, and the longest one with when it came. That one counts from when it was due, so it includes the wait for a busy app and can be longer than in Perfetto. A frame is late when it misses the deadline Android gave it. Frames that were left out or lost are listed. A freeze between two frames isn't counted as a slow frame.
 - `--trace <file>` saves a [Perfetto](https://ui.perfetto.dev) trace of the tap. If the trace can't start, no tap is sent.
 
 #### `device <id> type <ref> <text>`
@@ -251,7 +253,7 @@ A permission prompt or Android's "keeps stopping" starts with a `system-dialog` 
 
 - Only the session that holds a device can act on it. Anyone else is told who has it, for how long and when they last acted.
 - The id is also the credential. Keep it to yourself and pass it to each call.
-- A session ends with `done`, or after 10 minutes with no calls.
+- A session ends with `done`, or after 10 minutes with no calls, or as long as `--keep` said.
 - If a session's process is killed, the next `use` waits for its cleanup and takes over.
 - After `done`, the iOS runner is kept for 2 minutes, so the next `use ios` is ready in about 0.15 s instead of 2.4 s. The simulator is free meanwhile.
 - A reservation is a promise between Device users. It doesn't block tools such as `adb` or `xcrun simctl`.
@@ -292,7 +294,7 @@ No. That is the point. The second one is told who has it and can wait or pick an
 
 ### What if an agent crashes?
 
-The session expires after 10 minutes with no calls. If its process was killed, the next `use` takes over after the cleanup.
+The session expires after 10 minutes with no calls, or up to an hour with `--keep`. If its process was killed, the next `use` takes over after the cleanup.
 
 ### Does it send anything anywhere?
 
