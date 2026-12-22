@@ -28,8 +28,8 @@ The macOS binaries are signed with a Developer ID and notarized. Check the insta
 
 - macOS or Linux, on arm64 or amd64.
 - **iOS:** a Mac with Xcode and a booted simulator. Developed on Xcode 27.3 and iOS 27.3.
-- **Android:** `adb` on your PATH and a running emulator with Android 14 or newer. Tested on Android 16. On Linux, Device drives Android only.
-- **Android phones, experimental:** USB debugging, or wireless debugging after `adb pair`. Tested on a Pixel 7a. [Setting a phone up](https://github.com/niduslabs-dev/device/blob/main/docs/android-phones.md)
+- **Android:** `adb` on your PATH and a running emulator with Android 13 or newer. Tested on Android 13 and 16. On Linux, Device drives Android only.
+- **Android phones, experimental:** Android 13 or newer, with USB debugging, or wireless debugging after `adb pair`. Tested on a Pixel 7a, not yet on an Android 13 phone. Some phones block Android's screen recorder, and `record` then needs [scrcpy](https://github.com/Genymobile/scrcpy) 2.5 or newer. [Setting a phone up](https://github.com/niduslabs-dev/device/blob/main/docs/android-phones.md)
 
 ### Teach your agent
 
@@ -98,9 +98,14 @@ Installs a `.app` built for the simulator, or an `.apk`. An app that is already 
 
 ### Act
 
-#### `device <id> tap <ref> [--expect <label>]`
+#### `device <id> tap <ref> [--expect <label>] [--frames] [--trace <file>]`
 
 Taps once. With `--expect` it waits for that exact label, which must not be on screen yet. If another control or the keyboard covers the ref, it taps a clear part of it, or sends nothing and says what is on top.
+
+`--frames` and `--trace` measure the opened app on Android. After the tap nothing reads the screen for 1.8 seconds, so reading doesn't slow the app down. `--expect` is checked after that.
+
+- `--frames` prints how many frames were drawn, how many were late, and the longest one with when it came. A frame is late when it misses the deadline Android gave it. Frames that were left out or lost are listed. A freeze between two frames isn't counted as a slow frame.
+- `--trace <file>` saves a [Perfetto](https://ui.perfetto.dev) trace of the tap. If the trace can't start, no tap is sent.
 
 #### `device <id> type <ref> <text>`
 
@@ -150,6 +155,8 @@ Saves a PNG and prints its path. Without a path it goes in the temp folder.
 
 Records the screen and prints where the video will be. `record stop [path]` ends it and prints the mp4's path. `done` and idle expiry finish a running recording too.
 
+Android 13 can limit a recording to 3 minutes. `record start` says so, and `record stop` says when a recording ended by itself.
+
 ### Debug
 
 #### `device <id> logs [--last <duration>]`
@@ -158,7 +165,7 @@ Prints what the opened app logged in the last minute, or in `30s` to `1h`. At mo
 
 #### `device <id> perf`
 
-Prints the opened app's CPU over one second and its memory. On Android it adds frames drawn and how many were janky. The simulator doesn't report frames.
+Prints the opened app's CPU over one second and its memory. On Android it adds frames drawn and how many were janky. For one slow moment after a tap, use `tap --frames`: `perf` averages it away. The simulator doesn't report frames.
 
 #### `device <id> react [filter]`
 
@@ -205,7 +212,7 @@ A permission prompt or Android's "keeps stopping" starts with a `system-dialog` 
 
 ### JSON
 
-`--json` always prints every element with its frame, in points on iOS and pixels on Android. It adds `changes` when the text output would list changes. A selected element has `"selected": true`. Errors come as `{"error":{"code":"…","message":"…"}}`.
+`--json` always prints every element with its frame, in points on iOS and pixels on Android. It adds `changes` when the text output would list changes. A selected element has `"selected": true`. `tap --frames` adds `frames` and `tap --trace` adds `trace`. Errors come as `{"error":{"code":"…","message":"…"}}`.
 
 ### Error codes
 
