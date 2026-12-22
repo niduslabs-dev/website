@@ -121,7 +121,7 @@ Long-presses, with the same covering check as `tap`.
 
 #### `device <id> scroll up|down`
 
-Scrolls the screen.
+Scrolls the screen. With the software keyboard up, `scroll` and `swipe` stay above it. If there is too little room, nothing is sent: run `hide-keyboard` first.
 
 #### `device <id> swipe left|right|up|down [<ref>]`
 
