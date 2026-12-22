@@ -110,7 +110,7 @@ Taps once. With `--expect` it waits for that exact label, which must not be on s
 
 `--frames` and `--trace` measure the opened app on Android. After the tap nothing reads the screen for 1.8 seconds, so reading doesn't slow the app down. `--expect` is checked after that.
 
-- `--frames` prints how many frames were drawn, how many were late, and the longest one with when it came. That one counts from when it was due, so it includes the wait for a busy app and can be longer than in Perfetto. A frame is late when it misses the deadline Android gave it. Frames that were left out or lost are listed. A freeze between two frames isn't counted as a slow frame.
+- `--frames` prints how many frames were drawn, how many were late, and the longest one with when it came. That one counts from when it was due, so it includes the wait for a busy app and can be longer than in Perfetto. If the app was busy for 2 ms or more before starting on it, the line says for how long (`longest_wait_ms` in `--json`). A frame is late when it misses the deadline Android gave it. Frames that were left out or lost are listed. A freeze between two frames isn't counted as a slow frame.
 - `--trace <file>` saves a [Perfetto](https://ui.perfetto.dev) trace of the tap. If the trace can't start, no tap is sent.
 
 #### `device <id> type <ref> <text>`
