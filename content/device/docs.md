@@ -256,7 +256,7 @@ A permission prompt or Android's "keeps stopping" starts with a `system-dialog` 
 | `install_failed` | The build was refused and nothing was installed. |
 | `not_sent` | The action was refused before it reached the device. |
 | `not_restored` | The device was released, but a setting could not be put back. The next `use` tries again. |
-| `outcome_unknown` | The action may or may not have arrived. Run `see` before retrying. |
+| `outcome_unknown` | The action may or may not have arrived. Run `see` before retrying. If it says the runner stopped, run `done`, reserve again, then check the screen. |
 | `screen_unread` | The action was sent and the new screen couldn't be read. |
 | `backend_stopped` | Run `done` and reserve again. |
 | `unsupported` | The platform can't do this yet. Nothing was sent. |
