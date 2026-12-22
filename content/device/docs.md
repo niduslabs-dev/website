@@ -92,6 +92,10 @@ The screen is printed once the app's own UI is up, not the home screen, a splash
 
 Stops and starts the app opened in this session, or the one named, and prints the screen.
 
+#### `device <id> stop [app]`
+
+Closes the opened app, or the one named, without starting it again. Its data stays. Use `open` before reading or tapping again.
+
 #### `device <id> install <path>`
 
 Installs a `.app` built for the simulator, or an `.apk`. An app that is already there is replaced and keeps its data. A build that doesn't fit, or an APK signed with another key, is refused with the reason. It never uninstalls anything.
@@ -119,9 +123,9 @@ Long-presses, with the same covering check as `tap`.
 
 Scrolls the screen.
 
-#### `device <id> swipe left|right [<ref>]`
+#### `device <id> swipe left|right|up|down [<ref>]`
 
-Swipes across the ref, or across the middle of the screen. On Android, a list that doesn't scroll sideways takes a swipe as a tap on its row. When a swipe or scroll opens a new screen of the same app, the output starts with a line that says so. A screen opened inside the same window, as in most React Native apps, isn't caught.
+Swipes from the ref, or across the middle of the screen. The direction is the finger's: `swipe down` pulls to refresh or closes a sheet. An unchanged screen is watched for a second after it, so use `wait` for slower data. On Android, a list that doesn't scroll sideways takes a swipe as a tap on its row. When a swipe or scroll opens a new screen of the same app, the output starts with a line that says so. A screen opened inside the same window, as in most React Native apps, isn't caught.
 
 #### `device <id> back`
 
@@ -130,6 +134,16 @@ Goes back. On iOS it needs a single Back button.
 #### `device <id> home`
 
 Presses Home and prints the home screen. On iOS, `tap`, `hold` and `type` are refused there, since Device can't follow an app opened from an icon. Use `open` to start one.
+
+#### `device <id> set appearance light|dark`
+
+Switches the whole device to light or dark mode. Colours don't show in the printed screen, so take a `shot`.
+
+#### `device <id> set text-size small|normal|large|accessibility`
+
+Changes the text size of the whole device. `normal` is the default, and `accessibility` is about twice that.
+
+`done` puts both settings back to what they were, and so does an expired session. After a killed session the next `use` does it.
 
 #### `device <id> hide-keyboard`
 
@@ -224,6 +238,7 @@ A permission prompt or Android's "keeps stopping" starts with a `system-dialog` 
 | `wait_timeout` | The label never appeared. |
 | `install_failed` | The build was refused and nothing was installed. |
 | `not_sent` | The action was refused before it reached the device. |
+| `not_restored` | The device was released, but a setting could not be put back. The next `use` tries again. |
 | `outcome_unknown` | The action may or may not have arrived. Run `see` before retrying. |
 | `screen_unread` | The action was sent and the new screen couldn't be read. |
 | `backend_stopped` | Run `done` and reserve again. |
