@@ -62,7 +62,7 @@ Splito uses these companies to run. Each handles data only to provide its servic
 - **Google ML Kit** (Android): reads the text of a bill on your phone first. ML Kit sends Google anonymous usage statistics. On iPhone, Apple's on-device text recognition (Vision) is used.
 - **PlanetScale**: hosts Splito's database, in Mumbai, and keeps its own backups of it for 2 days.
 - **Google and Apple**: sign-in, and, in older versions of Splito, speech recognition when you speak an expense and your phone can't do it on-device (Apple on iPhone, Google on Android). They receive the audio only for that, under their own privacy terms.
-- **Expo, Apple and Google**: deliver notifications. A notification's text (who added what, the description and the amount) passes through Expo and then Apple's or Google's push service to reach your device. When one person makes many changes at once, Splito holds the rest of their notifications on Cloudflare for up to an hour and then sends one summary.
+- **Expo, Apple and Google**: deliver notifications. A notification's text (who added what, the description and the amount) passes through Expo and then Apple's or Google's push service to reach your device. When one person makes many changes at once, Splito holds the rest of their notifications on Cloudflare for up to an hour and then sends one summary. When people are picking their items on a bill, Splito waits up to an hour and sends one notification with your part.
 - **Sentry**: receives the scrubbed crash and error reports, kept for 30 days.
 - **Cloudflare Web Analytics**: counts page views on niduslabs.dev, Splito's website. It uses no cookies and doesn't identify you.
 
