@@ -73,11 +73,13 @@ device $id done                         # release it
 
 Shows who has what.
 
-#### `device use ios|android --as <name> [--keep <duration>]`
+#### `device use ios|android --as <name> [--keep <duration>] [--wait <duration>]`
 
 Reserves a device and prints a short id once it's ready. If several are running, it lists them: pass `ios:<udid>` or `android:<serial>`. If the device is taken it exits with code 3 and says by whom, for how long and when they last acted.
 
 A session ends after 10 minutes with no calls. `--keep 30m` makes that longer, up to `1h`, for an agent that drives the device with its own touch tool in between. Every call starts it again.
+
+`--wait 30m` waits in line for a taken device, up to `1h`, and reserves it when it's your turn. First come, first served. While waiting, stderr says who holds the device and your place in line, and stdout stays empty until the id. If the time runs out it exits with code 3 and reserves nothing. While others wait, a `use` without `--wait` is refused, and plain `device` lists them. Versions before 0.13.0 don't see the line and can skip it.
 
 #### `device <id> done`
 
@@ -190,6 +192,18 @@ Prints the opened app's mounted React components with their props and state hook
 
 Values under names like token, secret, password, authorization or cookie, and long opaque strings, print as `[redacted]`. A short secret under an ordinary name is still printed.
 
+### Look back
+
+#### `device trail`
+
+Lists the sessions of the last 3 days, newest first. `device trail <n>` shows one step by step: the command, what it touched, how long it took and what changed. `device trail <n> <step>` shows one step with the screens before and after it.
+
+It is on for simulators and emulators, and off for phones until you run `device trail on android:<serial>`. `device trail off` turns it off everywhere and deletes nothing.
+
+- The files stay on your computer, readable only by you. They go after 3 days, or sooner if they pass 200 MB in all.
+- Never saved: session ids, the text you give to `type`, password fields, keyboard keys, link queries, and what `logs` and `react` print.
+- Text typed into an ordinary field can show on a saved screen. A secret in a link's path is saved. An app that swaps in a new field to show a password can get past the filter.
+
 ## Reading the screen
 
 A screen is one element per line: a ref, a role and a label. A field's text and a toggle's state follow.
@@ -238,7 +252,7 @@ A permission prompt or Android's "keeps stopping" starts with a `system-dialog` 
 | `stale_ref` | The ref is gone. Run `see`. |
 | `expect_already_visible` | The label was on screen before the tap. Nothing was sent. |
 | `expect_not_seen` | The tap was sent and the label never appeared. |
-| `wait_timeout` | The label never appeared. |
+| `wait_timeout` | The label never appeared, or with `use --wait` the device did not come free. |
 | `install_failed` | The build was refused and nothing was installed. |
 | `not_sent` | The action was refused before it reached the device. |
 | `not_restored` | The device was released, but a setting could not be put back. The next `use` tries again. |
