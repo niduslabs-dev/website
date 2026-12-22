@@ -30,6 +30,7 @@ The macOS binaries are signed with a Developer ID and notarized. Check the insta
 - **iOS:** a Mac with Xcode and a booted simulator. Developed on Xcode 27.3 and iOS 27.3.
 - **Android:** `adb` on your PATH and a running emulator with Android 13 or newer. Tested on Android 13 and 16. On Linux, Device drives Android only.
 - **Android phones, experimental:** Android 13 or newer, with USB debugging, or wireless debugging after `adb pair`. Tested on a Pixel 7a, not yet on an Android 13 phone. Some phones block Android's screen recorder, and `record` then needs [scrcpy](https://github.com/Genymobile/scrcpy) 2.5 or newer. [Setting a phone up](https://github.com/niduslabs-dev/device/blob/main/docs/android-phones.md)
+- **A second adb server:** `device` runs your `adb`, so its settings apply. For a server on another port: `ANDROID_ADB_SERVER_PORT=5038 device use android:<serial> --as <name>`. Only `use` needs it.
 
 ### Teach your agent
 
