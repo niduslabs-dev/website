@@ -79,6 +79,8 @@ Reserves a device and prints a short id once it's ready. If several are running,
 
 A session ends after 10 minutes with no calls. `--keep 30m` makes that longer, up to `1h`, for an agent that drives the device with its own touch tool in between. Every call starts it again.
 
+While someone waits for the device with `--wait`, a session with no call for 2 minutes ends, even with a longer `--keep`. It has at least 30 seconds from when they start to wait. A call in progress is never cut off, and a running recording counts as activity for its first 3 minutes. Each call says on stderr when others are waiting. If you lose the device, the next call fails with `session_expired` and says how to queue again.
+
 `--wait 30m` waits in line for a taken device, up to `1h`, and reserves it when it's your turn. First come, first served. While waiting, stderr says who holds the device and your place in line, and stdout stays empty until the id. If the time runs out it exits with code 3 and reserves nothing. While others wait, a `use` without `--wait` is refused, and plain `device` lists them. Versions before 0.13.0 don't see the line and can skip it.
 
 #### `device <id> done`
@@ -190,9 +192,15 @@ On iOS it first closes the field's edit menu if that is open, and the keyboard t
 
 Reads the screen again and prints all of it.
 
-#### `device <id> wait <label> [--timeout <seconds>]`
+#### `device <id> wait <label> [--gone] [--contains] [--value <value>] [--timeout <seconds>]`
 
-Waits for that exact label and prints the screen. The default is 10 seconds and the most is 60. On a timeout it exits non-zero and prints the last screen. It sends no input.
+Waits until that exact label is on screen, then prints the screen or what changed. The default is 10 seconds and the most is 60. On a timeout it exits non-zero, says what was there instead, and prints the last screen. It sends no input.
+
+- `--gone` waits until nothing has this label. An unreadable screen, a system dialog or another app in front doesn't count. It passes at once if the label was never there.
+- `--contains` waits for a label or value with this text in it. It works with `--gone` too.
+- `--value "₹570"` waits until the element with this label has exactly this value. A switch is `on` or `off`. It can't be combined with the other two.
+
+Capitals matter. A no-break space counts as a space. On Android, some apps put the value in the label, so use `--contains` there. A switch printed with an `#id` can't be found by its row's name.
 
 #### `device <id> shot [path]`
 
@@ -219,6 +227,32 @@ Prints the opened app's CPU over one second and its memory. On Android it adds f
 Prints the opened app's mounted React components with their props and state hooks. It needs a React Native dev build loaded from Metro on port 8081, or `--port <n>`. At most 300 components, and it only reads.
 
 Values under names like token, secret, password, authorization or cookie, and long opaque strings, print as `[redacted]`. A short secret under an ordinary name is still printed.
+
+### Run a whole check
+
+#### `device <id> run <file>`
+
+Runs many steps in one call, with no pause between them. Write one command on each line, without `device <id>`:
+
+```text
+# Add an expense
+open myapp://home
+tap "Add expense"
+taps 4 5 0
+type "Description" "Dinner"
+tap "Save"
+wait "Expense added"
+shot expense.png
+```
+
+- `tap`, `hold` and `type` take a control's exact label here, not a ref, because refs change between runs.
+- Each step waits up to 10 seconds for its control, and acts once it is there, still and not covered. Two controls with the same label stop the run.
+- The whole file is checked first. Mistakes are listed with their line numbers, and then nothing is sent.
+- It stops at the first step that fails and prints the line, the reason and the screen. If all goes well, it prints the time of each step and the last screen.
+- Lines that start with `#` are comments. `run -` reads the steps from standard input. The limits are 200 steps and 10 minutes.
+- It takes `open`, `relaunch`, `stop`, `tap`, `taps`, `hold`, `type`, `scroll`, `swipe`, `back`, `home`, `hide-keyboard`, `wait`, `shot` and `set`.
+
+After an action that takes time, `wait` for something only the new screen has. If a slow app shows a spinner over the old form, the run can't tell that it is still the old one. After typing on Android, use `hide-keyboard` before tapping a control whose name the keyboard may suggest.
 
 ### Look back
 
@@ -261,6 +295,8 @@ After an action on the same screen, only what changed is printed: `+` new, `-` g
 ### Refs
 
 - An element keeps its ref for as long as it is certainly the same element, so a ref that isn't mentioned still works.
+- Refs stay the same while you type and while the keyboard opens, closes or changes.
+- `see` also lists rows that are off screen. A tap on a row that its list cuts off goes to the part that shows. If too little shows, nothing is sent, and the message says which way to scroll.
 - When in doubt, such as a reused list row, it gets a new number. A number is never reused.
 - A ref that is no longer on screen sends nothing.
 - When two elements would print the same line, each gets the first nearby text that tells them apart: `e4  button  "Open Coffee"  ("$4.50")`.
@@ -280,7 +316,8 @@ A permission prompt or Android's "keeps stopping" starts with a `system-dialog` 
 | `stale_ref` | The ref is gone. Run `see`. |
 | `expect_already_visible` | The label was on screen before the tap or taps. Nothing was sent. |
 | `expect_not_seen` | The tap or taps were sent and the label never appeared. |
-| `wait_timeout` | The label never appeared, or with `use --wait` the device did not come free. |
+| `wait_timeout` | The check didn't come true in time, or with `use --wait` the device did not come free. |
+| `password_field` | `wait --value` was asked about a password field. Its value is never compared. |
 | `install_failed` | The build was refused and nothing was installed. |
 | `not_sent` | The action was refused before it reached the device. |
 | `not_restored` | The device was released, but a setting could not be put back. The next `use` tries again. |
@@ -296,7 +333,7 @@ A permission prompt or Android's "keeps stopping" starts with a `system-dialog` 
 
 - Only the session that holds a device can act on it. Anyone else is told who has it, for how long and when they last acted.
 - The id is also the credential. Keep it to yourself and pass it to each call.
-- A session ends with `done`, or after 10 minutes with no calls, or as long as `--keep` said.
+- A session ends with `done`, or after 10 minutes with no calls, or as long as `--keep` said. While someone waits for the device, 2 minutes with no calls ends it.
 - If a session's process is killed, the next `use` waits for its cleanup and takes over.
 - After `done`, the iOS runner is kept for 2 minutes, so the next `use ios` is ready in about 0.15 s instead of 2.4 s. The simulator is free meanwhile.
 - A reservation is a promise between Device users. It doesn't block tools such as `adb` or `xcrun simctl`.
@@ -319,7 +356,7 @@ A switch tap on iOS prints 64 bytes instead of the whole screen's 903. The metho
 
 - **iPhones aren't supported.** Android phones are, as an experiment. While a phone's screen is off or it's locked, nothing is read or sent.
 - **One tool at a time on Android.** A session holds the emulator's one UiAutomation connection. `uiautomator dump`, Maestro and Appium can't read it until `done`, and a session can't start while one of them is connected.
-- **The keyboard differs.** Its keys are listed on iOS and not on Android, though `taps` finds them by label on both. Android leaves out elements that are wholly under the keyboard.
+- **The keyboard is one line,** such as `keyboard: letters` (`keyboard: up` on Android), plus return, done, next and delete on iOS. `taps` finds every key by its label. `--json` lists all of them on iOS. Android leaves out elements that are wholly under the keyboard.
 - **Covered refs:** a view on top that isn't a control isn't detected.
 - **Typing:** iOS replaces text with Select All and Delete. Android sets the text through accessibility, so the field isn't focused and the keyboard doesn't come up.
 - **System dialogs** can take a second or two to appear, after the tap's screen is printed. Use `tap --expect`, `wait` or `see`.
@@ -337,7 +374,7 @@ No. That is the point. The second one is told who has it and can wait or pick an
 
 ### What if an agent crashes?
 
-The session expires after 10 minutes with no calls, or up to an hour with `--keep`. If its process was killed, the next `use` takes over after the cleanup.
+The session expires after 10 minutes with no calls, or up to an hour with `--keep`, and after 2 minutes while someone waits for the device. If its process was killed, the next `use` takes over after the cleanup.
 
 ### Does it send anything anywhere?
 
