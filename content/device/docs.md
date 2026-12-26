@@ -116,6 +116,34 @@ Taps once. With `--expect` it waits for that exact label, which must not be on s
 - `--frames` prints how many frames were drawn, how many were late, and the longest one with when it came. That one counts from when it was due, so it includes the wait for a busy app and can be longer than in Perfetto. If the app was busy for 2 ms or more before starting on it, the line says for how long (`longest_wait_ms` in `--json`). A frame is late when it misses the deadline Android gave it. Frames that were left out or lost are listed. A freeze between two frames isn't counted as a slow frame.
 - `--trace <file>` saves a [Perfetto](https://ui.perfetto.dev) trace of the tap. If the trace can't start, no tap is sent.
 
+#### `device <id> taps <ref or label>... [--gap <duration>] [--expect <label>]`
+
+Taps several controls quickly, with no read in between. Use it for keypads, steppers and anything that needs fast taps.
+
+```sh
+device $id taps 4 5 0 + 1 2 0         # by label
+device $id taps e12 e15 Delete:x5     # tap Delete 5 times
+device $id taps 4 5 0 Delete:800ms 7  # hold Delete for 800 ms
+```
+
+- **Targets:** a ref, or a control's exact label, with the same capitals. A label that fits two controls is refused, so use a ref there. A hold is `100ms` to `10s`.
+- **`--gap`** is the time from the start of one tap to the start of the next: `30ms` to `300ms`, `100ms` by default.
+- **Limits:** 50 taps and 10 seconds in one call, counting one gap after each hold.
+- **`--expect`** waits for a label after the last tap, as with `tap`.
+
+Every target is checked first, with the same covering check as `tap`. If one is wrong, nothing is sent. The screen is printed once, at the end, under a line with the gap that was really measured:
+
+```text
+7 taps, gap 100 ms asked, 100 ms measured
+```
+
+If the gap couldn't be measured, the line says `not measured`.
+
+- **On iOS** it works only in portrait. In landscape nothing is sent, so use `tap`. A gap of `30ms` comes out at about 33 ms, and the tap after a hold comes at once. A run can't be stopped once it is sent. If the keypad closes partway, the remaining taps press whatever is there, and a note says so.
+- **On Android** the tap after a hold comes one gap after the finger lifts. If the keys move, change or go away, the run stops and says after which tap. A key that opens another page of the keyboard ends the run too. The last taps sent may have landed on what replaced the keys.
+- **Android's software keyboard:** `taps` finds its keys by label, and one run can mix them with the app's own buttons. `see` doesn't list the keys.
+- **When Android's keyboard is up but hides its keys,** they are sent as key presses, and the output says `sent as key presses, not touches`. This works for single characters and Delete, without holds. To get Gboard's full keyboard on an emulator, turn off **Use stylus to write in text fields** in Gboard's settings, under **Write in text fields**.
+
 #### `device <id> type <ref> <text>`
 
 Replaces a field's text. A ref that is a button inside a field, such as iOS's "Clear text", sends nothing. Put `--` before text that starts with `--`.
@@ -138,7 +166,7 @@ Goes back. On iOS it needs a single Back button.
 
 #### `device <id> home`
 
-Presses Home and prints the home screen. On iOS, `tap`, `hold` and `type` are refused there, since Device can't follow an app opened from an icon. Use `open` to start one.
+Presses Home and prints the home screen. On iOS, `tap`, `taps`, `hold` and `type` are refused there, since Device can't follow an app opened from an icon. Use `open` to start one.
 
 #### `device <id> set appearance light|dark`
 
@@ -243,15 +271,15 @@ A permission prompt or Android's "keeps stopping" starts with a `system-dialog` 
 
 ### JSON
 
-`--json` always prints every element with its frame, in points on iOS and pixels on Android. It adds `changes` when the text output would list changes. A selected element has `"selected": true`. `tap --frames` adds `frames` and `tap --trace` adds `trace`. Errors come as `{"error":{"code":"…","message":"…"}}`.
+`--json` always prints every element with its frame, in points on iOS and pixels on Android. It adds `changes` when the text output would list changes. A selected element has `"selected": true`. `taps` adds `taps`, with the asked and measured gap. `tap --frames` adds `frames` and `tap --trace` adds `trace`. Errors come as `{"error":{"code":"…","message":"…"}}`.
 
 ### Error codes
 
 | Code | What it means |
 | --- | --- |
 | `stale_ref` | The ref is gone. Run `see`. |
-| `expect_already_visible` | The label was on screen before the tap. Nothing was sent. |
-| `expect_not_seen` | The tap was sent and the label never appeared. |
+| `expect_already_visible` | The label was on screen before the tap or taps. Nothing was sent. |
+| `expect_not_seen` | The tap or taps were sent and the label never appeared. |
 | `wait_timeout` | The label never appeared, or with `use --wait` the device did not come free. |
 | `install_failed` | The build was refused and nothing was installed. |
 | `not_sent` | The action was refused before it reached the device. |
@@ -291,7 +319,7 @@ A switch tap on iOS prints 64 bytes instead of the whole screen's 903. The metho
 
 - **iPhones aren't supported.** Android phones are, as an experiment. While a phone's screen is off or it's locked, nothing is read or sent.
 - **One tool at a time on Android.** A session holds the emulator's one UiAutomation connection. `uiautomator dump`, Maestro and Appium can't read it until `done`, and a session can't start while one of them is connected.
-- **The keyboard differs.** Its keys are listed on iOS and not on Android. Android leaves out elements that are wholly under the keyboard.
+- **The keyboard differs.** Its keys are listed on iOS and not on Android, though `taps` finds them by label on both. Android leaves out elements that are wholly under the keyboard.
 - **Covered refs:** a view on top that isn't a control isn't detected.
 - **Typing:** iOS replaces text with Select All and Delete. Android sets the text through accessibility, so the field isn't focused and the keyboard doesn't come up.
 - **System dialogs** can take a second or two to appear, after the tap's screen is printed. Use `tap --expect`, `wait` or `see`.
