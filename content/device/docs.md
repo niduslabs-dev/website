@@ -234,7 +234,7 @@ It is on for simulators and emulators, and off for phones until you run `device 
 
 ## Reading the screen
 
-A screen is one element per line: a ref, a role and a label. A field's text and a toggle's state follow.
+A screen is one element per line: a ref, a role and a label. A field's text and a toggle's state follow. A text field goes by its accessibility label, or by its placeholder if it has none.
 
 ```text
 e4   button  "Add to Home Screen"  selected
