@@ -128,7 +128,7 @@ device $id taps 4 5 0 Delete:800ms 7  # hold Delete for 800 ms
 
 - **Targets:** a ref, or a control's exact label, with the same capitals. A label that fits two controls is refused, so use a ref there. A hold is `100ms` to `10s`.
 - **`--gap`** is the time from the start of one tap to the start of the next: `30ms` to `300ms`, `100ms` by default.
-- **Limits:** 50 taps and 10 seconds in one call, counting one gap after each hold.
+- **Limits:** 50 taps and 10 seconds in one call, counting one gap after each hold and gaps as iOS rounds them up.
 - **`--expect`** waits for a label after the last tap, as with `tap`.
 
 Every target is checked first, with the same covering check as `tap`. If one is wrong, nothing is sent. The screen is printed once, at the end, under a line with the gap that was really measured:
@@ -139,7 +139,7 @@ Every target is checked first, with the same covering check as `tap`. If one is 
 
 If the gap couldn't be measured, the line says `not measured`.
 
-- **On iOS** it works only in portrait. In landscape nothing is sent, so use `tap`. A gap of `30ms` comes out at about 33 ms, and the tap after a hold comes at once. A run can't be stopped once it is sent. If the keypad closes partway, the remaining taps press whatever is there, and a note says so.
+- **On iOS** it works only in portrait. In landscape nothing is sent, so use `tap`. The gap is rounded up to whole frames of 1/60 second, so `30ms` comes out at about 33 ms and `60ms` at about 67 ms. The tap after a hold comes at once. A run can't be stopped once it is sent. If the keypad closes partway, the remaining taps press whatever is there, and a note says so.
 - **On Android** the tap after a hold comes one gap after the finger lifts. If the keys move, change or go away, the run stops and says after which tap. A key that opens another page of the keyboard ends the run too. The last taps sent may have landed on what replaced the keys.
 - **Android's software keyboard:** `taps` finds its keys by label, and one run can mix them with the app's own buttons. `see` doesn't list the keys.
 - **When Android's keyboard is up but hides its keys,** they are sent as key presses, and the output says `sent as key presses, not touches`. This works for single characters and Delete, without holds. To get Gboard's full keyboard on an emulator, turn off **Use stylus to write in text fields** in Gboard's settings, under **Write in text fields**.
@@ -182,7 +182,7 @@ Changes the text size of the whole device. `normal` is the default, and `accessi
 
 Closes the software keyboard and prints the screen. It doesn't press Return or go back. With no keyboard up it says so and sends nothing.
 
-On iOS it first closes the field's edit menu if that is open, and the keyboard then stays away until the field loses focus or the next `type`.
+On iOS it first closes the field's edit menu if that is open, and the keyboard then stays away while that field keeps the focus. It comes back for another field, on the same screen or a new one, and for the next `type`.
 
 ### Read
 
