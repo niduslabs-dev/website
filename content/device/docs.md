@@ -93,11 +93,15 @@ Releases the device.
 
 Takes a bundle id, a package name, or a link with a scheme such as `myapp://settings`. On iOS a link opens in the one installed app that declares its scheme, and `http` links open in Safari.
 
-The screen is printed once the app's own UI is up, not the home screen, a splash or a loading screen with nothing to tap. A freshly started app has to hold still first, for 3 seconds on iOS and 0.6 on Android. After 15 seconds what's there is printed, with a line saying the app may still be loading.
+The screen is printed once the app's own UI is up, not the home screen, a splash or a loading screen with nothing to tap. A freshly started app has to hold still for 0.6 seconds first. Expo's development launcher counts as loading, for up to 10 seconds. After 15 seconds what's there is printed, with a line saying the app may still be loading.
 
-#### `device <id> relaunch [app]`
+A link can make a running app reload. On Android the new screen is printed. On iOS the app can keep its old screen for some seconds, so the output says when the screen is the same as before the link. To start fresh, use `relaunch` with the link.
+
+#### `device <id> relaunch [app or link]`
 
 Stops and starts the app opened in this session, or the one named, and prints the screen.
+
+With a link, it stops the app opened in this session and starts it with the link, in one call. Nothing is sent if no app is open or the link belongs to another app.
 
 #### `device <id> stop [app]`
 
