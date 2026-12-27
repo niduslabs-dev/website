@@ -251,7 +251,8 @@ shot expense.png
 
 - `tap`, `hold` and `type` take a control's exact label here, not a ref, because refs change between runs.
 - `tap "Krrish" --contains` is for the one control with this text in its label. Use it when part of the label changes, such as an amount. `hold` takes it too. If two controls have the text, the run stops with nothing sent and names them. It looks at labels only, and leaves out password fields, the keyboard and system dialogs.
-- Each step waits up to 10 seconds for its control, and acts once it is there, still and not covered. Two controls with the same label stop the run.
+- `type "0" "250" --beside "Vikram"` is for the one control with this label that has exactly this text in its row. `tap` and `hold` take it too, also together with `--contains`. It is checked even when only one control has the label. If none or several fit, nothing is sent and the message lists the texts to choose from.
+- Each step waits up to 10 seconds for its control, and acts once it is there, still and not covered. Two controls with the same label stop the run, unless `--beside` picks one.
 - The whole file is checked first. Mistakes are listed with their line numbers, and then nothing is sent.
 - It stops at the first step that fails and prints the line, the reason and the screen. If all goes well, it prints the time of each step and the last screen.
 - Lines that start with `#` are comments. `run -` reads the steps from standard input. The limits are 200 steps and 10 minutes.
