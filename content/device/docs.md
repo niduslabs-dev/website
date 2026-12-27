@@ -327,6 +327,7 @@ A permission prompt or Android's "keeps stopping" starts with a `system-dialog` 
 | `install_failed` | The build was refused and nothing was installed. |
 | `not_sent` | The action was refused before it reached the device. |
 | `not_restored` | The device was released, but a setting could not be put back. The next `use` tries again. |
+| `not_typed` | The field got the focus, but then it changed or the app stopped answering. No text was typed. Run `see`, then type again. |
 | `outcome_unknown` | The action may or may not have arrived. Run `see` before retrying. On iOS it can take up to a minute, and it says what became of the action. If it says the runner stopped, run `done`, reserve again, then check the screen. |
 | `screen_unread` | The action was sent and the new screen couldn't be read. |
 | `backend_stopped` | Run `done` and reserve again. |
@@ -364,7 +365,7 @@ A switch tap on iOS prints 64 bytes instead of the whole screen's 903. The metho
 - **One tool at a time on Android.** A session holds the emulator's one UiAutomation connection. `uiautomator dump`, Maestro and Appium can't read it until `done`, and a session can't start while one of them is connected.
 - **The keyboard is one line,** such as `keyboard: letters` (`keyboard: up` on Android), plus return, done, next and delete on iOS. `taps` finds every key by its label. `--json` lists all of them on iOS. Android leaves out elements that are wholly under the keyboard.
 - **Covered refs:** a view on top that isn't a control isn't detected.
-- **Typing:** iOS replaces text with Select All and Delete. Android sets the text through accessibility, so the field isn't focused and the keyboard doesn't come up.
+- **Typing:** iOS replaces text with Select All and Delete. Android gives the field the focus and sets the text through accessibility. The keyboard comes up only if the app opens it. If no field has the focus and another text field comes first on the screen, only the text is set: tap the field first if you need what the app shows on focus.
 - **System dialogs** can take a second or two to appear, after the tap's screen is printed. Use `tap --expect`, `wait` or `see`.
 - **Android transitions:** after `--expect` the screen can include elements that are still animating out. iOS waits for the animation to end.
 
