@@ -246,6 +246,7 @@ shot expense.png
 ```
 
 - `tap`, `hold` and `type` take a control's exact label here, not a ref, because refs change between runs.
+- `tap "Krrish" --contains` is for the one control with this text in its label. Use it when part of the label changes, such as an amount. `hold` takes it too. If two controls have the text, the run stops with nothing sent and names them. It looks at labels only, and leaves out password fields, the keyboard and system dialogs.
 - Each step waits up to 10 seconds for its control, and acts once it is there, still and not covered. Two controls with the same label stop the run.
 - The whole file is checked first. Mistakes are listed with their line numbers, and then nothing is sent.
 - It stops at the first step that fails and prints the line, the reason and the screen. If all goes well, it prints the time of each step and the last screen.
