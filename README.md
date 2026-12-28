@@ -8,6 +8,7 @@ The website of Nidus Labs, a one-person app studio. Live at [niduslabs.dev](http
 |---|---|
 | Studio home | `/` |
 | App pages | `/splito`, `/drop`, `/pane`, `/device` |
+| Join Splito's Android test (not linked, not in search) | `/splito/android` |
 | Splito's privacy policy and terms | `/splito/privacy`, `/splito/terms` |
 | The same policies as Markdown (the Splito app shows these) | `/splito/privacy.md`, `/splito/terms.md` |
 | Release notes (rendered live by the Worker) | `/drop/releases`, `/pane/releases`, `/splito/releases` |
@@ -18,7 +19,7 @@ The website of Nidus Labs, a one-person app studio. Live at [niduslabs.dev](http
 - `pnpm build` makes the served site in `dist/public/` (gitignored): `public/`, plus the legal pages, with every CSS and JS file renamed by its content hash (`styles.<hash>.css`) so browsers can cache it for a year.
 - Served by a Cloudflare Worker with static assets.
 - Splito's privacy policy and terms are written in Markdown in `content/splito/`. The build turns them into the pages and also publishes the Markdown itself.
-- The three release-notes pages are the only paths that run Worker code (`src/`). Drop's and Pane's read their GitHub releases. Splito's reads Nidus Labs' update server.
+- The three release-notes pages and the Android join page's API (`/api/android-join`) are the only paths that run Worker code (`src/`). Drop's and Pane's read their GitHub releases. Splito's reads Nidus Labs' update server. The API adds people to Google Play's tester list with a Google session kept, encrypted, in a Durable Object.
 
 ## Run it
 
@@ -37,6 +38,18 @@ pnpm test     # build, then the tests (node --test)
 - Put `UPDATES_ORIGIN=http://127.0.0.1:8795` in `.dev.vars` (gitignored).
 - Splito's API also uses 8787, so run this site on another port when both are up: `pnpm dev --port 8796`.
 
+**The Android join page:**
+
+```sh
+cp .dev.vars.example .dev.vars    # test values for this machine only
+pnpm dev --port 8797              # then http://localhost:8797/splito/android
+```
+
+- With no Google session loaded, Join answers "Couldn’t add you right now".
+- How the session is doing: `curl -H "Authorization: Bearer local-session-token" http://localhost:8797/api/android-join/session`
+- The hourly check doesn't run by itself locally: `curl http://localhost:8797/cdn-cgi/local/scheduled`
+- A real session and list number would change the real tester list, even from a dev copy.
+
 ## Deploying
 
 Only CI deploys (`.github/workflows/ci.yml`). Never `cf deploy` from a laptop.
@@ -54,6 +67,7 @@ Only CI deploys (`.github/workflows/ci.yml`). Never `cf deploy` from a laptop.
 3. When that sentence changes, update `expected` in both steps of the workflow.
 
 **Secrets and runners:**
+- The Worker's own secrets (`bindings.secret()` in `cloudflare.config.ts`) must be set before a deploy.
 - Needs `CLOUDFLARE_API_TOKEN` in the `production` environment (main only): a token that can deploy the `niduslabs-website` Worker and nothing else.
 - Deploying runs use the `LINUX_RUNNER` variable when set, else `ubuntu-latest`. Reason given: the zone's Bot Fight Mode challenges GitHub's own runners, so the live check can't pass from them. (check: Bot Fight Mode has been off since 2026-11-16)
 - Pull requests (forks too) run on GitHub's own `ubuntu-latest`, without the secret, and never on the self-hosted Mac.

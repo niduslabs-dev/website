@@ -184,8 +184,9 @@ describe("SECURITY_HEADERS", () => {
     const json = SPECULATION_RULES.replace(/^<script[^>]*>/, "").replace(/<\/script>$/, "");
     const hash = `'sha256-${createHash("sha256").update(json).digest("base64")}'`;
     const policies = [...headers.matchAll(/Content-Security-Policy: (.+)/g)].map((m) => m[1]);
-    assert.equal(policies.length, 1, "one policy for every page, /splito included");
-    for (const policy of [SECURITY_HEADERS["Content-Security-Policy"], ...policies]) {
+    // The second is the Android join page's, which test/android-join.test.js checks against the first.
+    assert.equal(policies.length, 2, "one policy for every page but /splito/android");
+    for (const policy of [SECURITY_HEADERS["Content-Security-Policy"], policies[0]]) {
       const directive = (name) => policy.split("; ").find((part) => part.startsWith(`${name} `));
       assert.equal(directive("script-src"), `script-src 'self' ${hash} ${ANALYTICS_SCRIPT_ORIGIN}`, policy);
       assert.equal(directive("connect-src"), `connect-src 'self' ${ANALYTICS_BEACON_ORIGIN}`, policy);
@@ -916,6 +917,8 @@ describe("the built site", () => {
       "/move.js",
       "/pane/pane.css",
       "/pane/pane.js",
+      "/splito/android.css",
+      "/splito/android.js",
       "/splito/splito.css",
       "/splito/splito.js",
       "/styles.css",

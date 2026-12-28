@@ -1,0 +1,9 @@
+# Copy to .dev.vars for pnpm dev. These work only on this machine.
+# Cloudflare's public always-passes test secret. The always-fails one is 2x0000000000000000000000000000000AA
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+ANDROID_SESSION_TOKEN=local-session-token
+# Test key. Make a real one with: openssl rand -base64 32
+ANDROID_SESSION_KEY=dGVzdCBrZXksIHRoaXMgbWFjaGluZSBvbmx5ISEhISE=
+# Test numbers, so no real list can be changed: developer/app/list from Play Console's addresses.
+ANDROID_PLAY_LIST=1/2/3
+ANDROID_ALERT_TO=alerts@example.com

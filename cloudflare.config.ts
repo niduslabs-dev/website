@@ -1,4 +1,4 @@
-import { bindings, defineConfig } from "cf/config";
+import { bindings, defineConfig, exports, triggers } from "cf/config";
 
 export default defineConfig({
 	// The Nidus Labs Cloudflare account, which also holds the niduslabs.dev zone.
@@ -6,8 +6,9 @@ export default defineConfig({
 	worker: {
 		name: "niduslabs-website",
 		compatibilityDate: "2026-10-08",
-		// Only the live releases pages run the Worker (src/releases.js); every
-		// other path is a static asset from public/, served without invoking it.
+		// Only the live releases pages (src/releases.js) and the Android join
+		// page's API (src/android-join.js) run the Worker; every other path is a
+		// static asset from public/, served without invoking it.
 		entrypoint: "src/worker.js",
 		workersDev: false,
 		observability: {
@@ -23,7 +24,17 @@ export default defineConfig({
 				"/pane/releases/",
 				"/splito/releases",
 				"/splito/releases/",
+				"/api/android-join",
+				"/api/android-join/*",
 			],
+		},
+		// Reads Google Play's tester list once an hour, which keeps the session fresh.
+		triggers: [
+			triggers.scheduled({ schedule: "17 * * * *" }),
+		],
+		// Holds the Google session and adds people one at a time (src/play-session.js).
+		exports: {
+			PlaySession: exports.durableObject({ storage: "sqlite" }),
 		},
 		domains: [
 			"niduslabs.dev",
@@ -33,6 +44,25 @@ export default defineConfig({
 			// that changes the markup renders each page afresh.
 			CF_VERSION_METADATA: bindings.versionMetadata(),
 			ASSETS: bindings.assets(),
+			// Joins per IP address.
+			ANDROID_JOIN_LIMIT: bindings.rateLimit({
+				namespace: "1001",
+				simple: { limit: 5, period: 60 },
+			}),
+			// Emails Jatin when adding people stops. Email Routing is enough for this:
+			// it only reaches addresses verified in the account.
+			ANDROID_ALERT: bindings.sendEmail({
+				allowedSenderAddresses: ["splito-alerts@niduslabs.dev"],
+			}),
+			// Where that email goes: a verified destination address.
+			ANDROID_ALERT_TO: bindings.secret(),
+			TURNSTILE_SECRET: bindings.secret(),
+			// Encrypts the Google session: 32 random bytes in base64.
+			ANDROID_SESSION_KEY: bindings.secret(),
+			// Lets `play-session` load a session.
+			ANDROID_SESSION_TOKEN: bindings.secret(),
+			// Which Play Console list: developer/app/list, all numbers.
+			ANDROID_PLAY_LIST: bindings.secret(),
 		},
 	},
 });

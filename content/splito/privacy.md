@@ -1,6 +1,6 @@
 # Splito privacy policy
 
-Last updated 22 December 2026
+Last updated 28 December 2026
 
 Splito helps you keep track of shared expenses with friends and groups. It's made by Nidus Labs, the studio of Jatin, an independent developer in India. This policy explains what Splito collects, why, who it's shared with, and what you can do about it. Questions go to [support@niduslabs.dev](mailto:support@niduslabs.dev).
 
@@ -32,6 +32,15 @@ You can hold Add expense and say an expense, such as "Dinner 2400 with Krrish". 
 
 Older versions of Splito use your phone's own speech recognition instead: on-device where your phone and language support it, otherwise through Apple's speech service (iPhone) or Google's (Android), under their privacy terms. Those versions don't send the recording or its text to Splito's server.
 
+## Joining the Android test
+
+You can join Splito's Android test at niduslabs.dev/splito/android. You don't need a Splito account. The page asks for the email address of your Google Play account and uses it only to add you to the test. Splito passes it to Google Play and doesn't store it.
+
+- **Google Play** gets your email address, because the test is open only to the addresses on its tester list. A separate Google account of ours manages that list. Your address stays on it until we clear the list after the test, or until you ask us to remove it.
+- **Cloudflare** runs the page and checks that you're not a bot (Turnstile). For that check, Cloudflare gets your IP address and details about your browser. Your IP address is also used to limit how often one connection can try.
+
+To leave the test or be removed from the list, email [support@niduslabs.dev](mailto:support@niduslabs.dev).
+
 ## How people connect
 
 Nobody can find you in Splito: there's no search by name or email, and Splito doesn't ask for phone numbers or read your contacts. People connect only through links someone chose to share:
@@ -58,7 +67,7 @@ You can add a friend by name before they use Splito. Only that name is stored, p
 
 Splito uses these companies to run. Each handles data only to provide its service:
 
-- **Cloudflare**: runs Splito's server, keeps its logs for 7 days and its encrypted backups for 14 days, reads the photo or text of a bill you scan, pick or paste to find its items, and turns an expense you speak into text and fills it in (Workers AI). It doesn't keep the photo, recording or text after answering, or train on them.
+- **Cloudflare**: runs Splito's server, keeps its logs for 7 days and its encrypted backups for 14 days, reads the photo or text of a bill you scan, pick or paste to find its items, and turns an expense you speak into text and fills it in (Workers AI). It doesn't keep the photo, recording or text after answering, or train on them. For the Android test, it passes the email you enter to Google Play and runs the bot check.
 - **Google ML Kit** (Android): reads the text of a bill on your phone first. ML Kit sends Google anonymous usage statistics. On iPhone, Apple's on-device text recognition (Vision) is used.
 - **PlanetScale**: hosts Splito's database, in Mumbai, and keeps its own backups of it for 2 days.
 - **Google and Apple**: sign-in, and, in older versions of Splito, speech recognition when you speak an expense and your phone can't do it on-device (Apple on iPhone, Google on Android). They receive the audio only for that, under their own privacy terms.

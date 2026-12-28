@@ -2,7 +2,7 @@ node_modules/
 .wrangler/
 # Built by cf build.
 .cloudflare/
-# Local Worker variables for pnpm dev (UPDATES_ORIGIN); never committed.
+# Local Worker variables for pnpm dev (example: .dev.vars.example); never committed.
 .dev.vars
 .DS_Store
 # The built site cf serves and deploys, and its asset manifest (scripts/build.mjs).
