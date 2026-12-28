@@ -80,7 +80,7 @@ const SPLITO_STORES = [
  * - `name`: what the page calls the app.
  * - `source`: where the tag and notes come from (`github` or `updates`, above).
  * - `stores`: a phone app's store links, which replace the Mac apps' Download. Each has `live`: a live store shows its
- *   official badge as the link; one not yet live is dimmed, not a link, and says Coming soon, as on /splito.
+ *   official badge as the link; one not yet live is dimmed, not a link, with a link to the Android test under it, as on /splito.
  * - `noindex`: kept out of search engines (off now that Splito is live; the switch stays for a page not yet public).
  * - `layout`: whose design the page uses: `"drop"` (public/drop/drop.css), `"pane"` (public/pane/pane.css) or
  *   `"splito"` (public/splito/splito.css).
@@ -476,12 +476,12 @@ function googlePlayBadge(href) {
   return `<a class="store-badge" href="${href}"><img class="play" src="/splito/store/google-play.png" width="184" height="71" alt="Get it on Google Play"></a>`;
 }
 
-/** Google Play before it is live: the official badge dimmed and not a link, with Coming soon beside it. */
+/** Google Play before it is live: the official badge dimmed and not a link, with a link to the Android test under it. */
 function googlePlaySoon() {
-  return `<span class="store-soon" aria-disabled="true"><img class="play" src="/splito/store/google-play.png" width="184" height="71" alt="Google Play, coming soon"><span class="soon">Coming soon</span></span>`;
+  return `<span class="store-soon"><img class="play" src="/splito/store/google-play.png" width="184" height="71" alt="Google Play, coming soon"><a class="soon" href="/splito/android">Join the Android test ›</a></span>`;
 }
 
-/** The store row: a live store shows its official badge as a link; Google Play before launch shows its badge dimmed and not a link. */
+/** The store row: a live store shows its official badge as a link; Google Play before launch shows its badge dimmed, with a link to the Android test. */
 function splitoStores() {
   const [appStore, play] = APPS.splito.stores;
   const items = [

@@ -621,7 +621,7 @@ describe("Splito's releases page", () => {
     }
   });
 
-  it("shows the App Store badge as a link and the Google Play badge dimmed, as Coming soon", () => {
+  it("shows the App Store badge as a link and the Google Play badge dimmed, with a link to the Android test", () => {
     for (const page of [html, renderEmptyPage("splito"), renderFallbackPage("splito")]) {
       assert.ok(
         page.includes(
@@ -630,7 +630,7 @@ describe("Splito's releases page", () => {
       );
       assert.ok(
         page.includes(
-          '<span class="store-soon" aria-disabled="true"><img class="play" src="/splito/store/google-play.png" width="184" height="71" alt="Google Play, coming soon"><span class="soon">Coming soon</span></span>',
+          '<span class="store-soon"><img class="play" src="/splito/store/google-play.png" width="184" height="71" alt="Google Play, coming soon"><a class="soon" href="/splito/android">Join the Android test ›</a></span>',
         ),
       );
       assert.ok(!page.includes("play.google.com"));
@@ -648,7 +648,7 @@ describe("Splito's releases page", () => {
           '<a class="store-badge" href="https://play.google.com/store/apps/details?id=dev.niduslabs.splito"><img class="play" src="/splito/store/google-play.png" width="184" height="71" alt="Get it on Google Play"></a>',
         ),
       );
-      assert.ok(!page.includes("Coming soon"));
+      assert.ok(!page.includes("/splito/android"));
     } finally {
       play.live = false;
     }

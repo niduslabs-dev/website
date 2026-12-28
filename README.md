@@ -8,7 +8,7 @@ The website of Nidus Labs, a one-person app studio. Live at [niduslabs.dev](http
 |---|---|
 | Studio home | `/` |
 | App pages | `/splito`, `/drop`, `/pane`, `/device` |
-| Join Splito's Android test (not linked, not in search) | `/splito/android` |
+| Join Splito's Android test (not in search) | `/splito/android` |
 | Splito's privacy policy and terms | `/splito/privacy`, `/splito/terms` |
 | The same policies as Markdown (the Splito app shows these) | `/splito/privacy.md`, `/splito/terms.md` |
 | Release notes (rendered live by the Worker) | `/drop/releases`, `/pane/releases`, `/splito/releases` |

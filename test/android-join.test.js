@@ -612,9 +612,9 @@ describe("the page", () => {
     assert.equal(policies[1].replace(` ${check};`, ";").replace(` frame-src ${check};`, ""), policies[0]);
   });
 
-  it("isn't linked from Splito's page", () => {
+  it("is linked under both Google Play badges on Splito's page", () => {
     const splito = readFileSync(new URL("../dist/public/splito/index.html", import.meta.url), "utf8");
-    assert.ok(!splito.includes("/splito/android"));
+    assert.equal(splito.split('href="/splito/android"').length - 1, 2);
   });
 
   it("links the test itself", () =>
