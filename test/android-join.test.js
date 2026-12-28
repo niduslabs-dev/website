@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
 
 import { checkPlaySession, cleanEmail, limitKey, serveJoin } from "../src/android-join.js";
-import { ADD_TIME_MS, DAILY_CAP, MAX_FAILED_CHECKS, MAX_TESTERS, TesterList } from "../src/play-list.js";
+import { ADD_TIME_MS, MAX_FAILED_CHECKS, MAX_TESTERS, TesterList } from "../src/play-list.js";
 
 const NOW = Date.parse("2026-12-28T10:00:00Z");
 const HOUR = 60 * 60 * 1000;
@@ -368,7 +368,6 @@ describe("adding", () => {
     google.members[1] = "Two@Example.com";
     assert.deepEqual((await join("two@example.com")).body, ADDED);
     assert.equal(google.saves.length, 0);
-    assert.equal(storage.values.has("day"), false);
   });
 
   it("adds two people who join together", async () => {
@@ -388,7 +387,6 @@ describe("adding", () => {
     assert.deepEqual(body, { error: "refused" });
     assert.equal(google.saves.length, 2);
     assert.equal(google.saves[1].length, 4);
-    assert.equal(storage.values.get("day").added, 0);
     assert.deepEqual((await join("asha@example.com")).body, ADDED);
     assert.equal(sent.length, 0);
   });
@@ -481,15 +479,10 @@ describe("adding", () => {
     assert.deepEqual((await join("p7@example.com")).body, ADDED);
   });
 
-  it("adds at most the day's number of new people", async () => {
-    for (let i = 0; i < DAILY_CAP; i += 1) assert.deepEqual((await join(`p${i}@example.com`)).body, ADDED);
-    assert.deepEqual((await join("extra@example.com")).body, LATER);
-    assert.deepEqual((await join("p3@example.com")).body, ADDED);
-    assert.equal((await status()).state, "ok");
-    assert.equal(google.saves.length, DAILY_CAP);
-    now = Date.parse("2026-12-29T00:00:00Z");
-    assert.deepEqual((await join("extra@example.com")).body, ADDED);
-    assert.equal(sent.length, 0);
+  it("has no daily limit on new people", async () => {
+    const many = 30;
+    for (let i = 0; i < many; i += 1) assert.deepEqual((await join(`p${i}@example.com`)).body, ADDED);
+    assert.equal(google.saves.length, many);
   });
 
   it("starts no save when its time is nearly up", async () => {

@@ -8,8 +8,6 @@
  * stored, except the cookies, encrypted.
  */
 
-/** How many new people can be added in a day (UTC). */
-export const DAILY_CAP = 20;
 /** Google's limit for one tester list. */
 export const MAX_TESTERS = 2000;
 /** The time one add gets, waiting for its turn included. */
@@ -220,7 +218,6 @@ class Visit {
  * The Google session and the tester list. `storage` is a Durable Object's:
  * - `cookies`: the session, encrypted
  * - `state`: how the last read went, and the list's size then
- * - `day`: how many people were added today
  * - `alertedAt`: when the last alert was sent
  */
 export class TesterList {
@@ -388,19 +385,14 @@ export class TesterList {
     if (has(before, email)) return "added";
     if (before.members.length >= MAX_TESTERS) throw new Stop("list-full");
 
-    const today = Math.floor(this.#clock() / DAY_MS);
-    const day = await this.#storage.get("day");
-    const added = day?.day === today ? day.added : 0;
-    if (added >= DAILY_CAP || visit.timeLeft() < SAVE_NEEDS_MS) return "later";
+    if (visit.timeLeft() < SAVE_NEEDS_MS) return "later";
 
-    // Written before the save, so a save that is cut off still counts and is still checked.
-    await this.#storage.put("day", { day: today, added: added + 1 });
+    // Written before the save, so a save that is cut off is still checked.
     await this.#setState({ atLeast: before.members.length });
     let answer = "added";
     try {
       if (!(await visit.save(before, [...before.members, { emailAddress: email }]))) {
         answer = "refused";
-        await this.#storage.put("day", { day: today, added });
         // If the same list as before is refused too, the problem is the request, not this email.
         if (!(await visit.save(before, before.members))) throw new Stop("saves-refused");
       }
