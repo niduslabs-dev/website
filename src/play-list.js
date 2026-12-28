@@ -272,6 +272,8 @@ export class TesterList {
       await this.#storage.delete("state");
       const { problem } = await this.#visit(this.#clock() + ADD_TIME_MS, (visit) => this.#read(visit));
       const { status, people } = await this.#state();
+      // The next problem is a new one, so it may send an email at once.
+      if (!problem && status === "ok") await this.#storage.delete("alertedAt");
       return { outcome: problem === "failed" ? "failed" : status, people };
     });
   }
@@ -412,7 +414,7 @@ export class TesterList {
     return answer;
   }
 
-  /** Emails Jatin when adding is off, at most once a day. Doesn't hold up the answer. */
+  /** Emails Jatin when adding is off, at most once a day until a new session works. Doesn't hold up the answer. */
   #alertIfStopped() {
     this.#waitUntil(
       this.#alert().catch((error) =>

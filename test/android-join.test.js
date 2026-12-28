@@ -560,6 +560,23 @@ describe("the hourly check and the alert", () => {
     assert.match(sent[0].text, /scripts run play-session -- copy <email>/);
   });
 
+  it("alerts again the same day once a new session has worked", async () => {
+    const signedOut = "https://accounts.google.com/";
+    const working = google.redirect;
+    await load();
+    google.redirect = signedOut;
+    await check();
+    assert.equal(sent.length, 1);
+    await load();
+    await check();
+    assert.equal(sent.length, 1, "a session that doesn't work changes nothing");
+    google.redirect = working;
+    await load();
+    google.redirect = signedOut;
+    await check();
+    assert.equal(sent.length, 2);
+  });
+
   it("tries the alert again when sending failed", async () => {
     await load();
     google.redirect = "https://accounts.google.com/";
