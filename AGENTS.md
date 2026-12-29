@@ -92,7 +92,7 @@
 
 ## Design deviations
 
-The site doesn't read the studio's generated tokens yet (`tools/design/MIGRATION.md`, "Website"). Until it does, these differ from the source on purpose, recorded 2026-11-18:
+The site doesn't read the studio's generated tokens yet (`studio/design/token-adoption.md` in the workspace repo, "Website"). Until it does, these differ from the source on purpose, recorded 2026-11-18:
 
 | Token | The site's value | Why |
 |---|---|---|
