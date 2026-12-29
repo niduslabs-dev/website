@@ -16,6 +16,10 @@ export class PlaySession extends DurableObject {
     return this.#list.check();
   }
 
+  renew() {
+    return this.#list.renew();
+  }
+
   load(session) {
     return this.#list.load(session);
   }

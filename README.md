@@ -47,7 +47,7 @@ pnpm dev --port 8797              # then http://localhost:8797/splito/android
 
 - With no Google session loaded, Join answers "Couldn’t add you right now".
 - How the session is doing: `curl -H "Authorization: Bearer local-session-token" http://localhost:8797/api/android-join/session`
-- The hourly check doesn't run by itself locally: `curl http://localhost:8797/cdn-cgi/local/scheduled`
+- The two schedules don't run by themselves locally. Hourly check: `curl "http://localhost:8797/cdn-cgi/local/scheduled?cron=17+*+*+*+*"`. Renewal: the same with `cron=*/10+*+*+*+*`
 - A real session and list number would change the real tester list, even from a dev copy.
 
 ## Deploying

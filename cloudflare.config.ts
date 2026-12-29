@@ -28,9 +28,11 @@ export default defineConfig({
 				"/api/android-join/*",
 			],
 		},
-		// Reads Google Play's tester list once an hour, which keeps the session fresh.
+		// Reads Google Play's tester list once an hour, and renews the Google
+		// sign-in every 10 minutes. src/worker.js tells them apart by schedule.
 		triggers: [
 			triggers.scheduled({ schedule: "17 * * * *" }),
+			triggers.scheduled({ schedule: "*/10 * * * *" }),
 		],
 		// Holds the Google session and adds people one at a time (src/play-session.js).
 		exports: {

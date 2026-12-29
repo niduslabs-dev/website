@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
 
-import { checkPlaySession, cleanEmail, limitKey, serveJoin } from "../src/android-join.js";
+import { checkPlaySession, cleanEmail, limitKey, renewPlaySession, serveJoin } from "../src/android-join.js";
 import { ADD_TIME_MS, MAX_FAILED_CHECKS, MAX_TESTERS, TesterList } from "../src/play-list.js";
 
 const NOW = Date.parse("2026-12-28T10:00:00Z");
@@ -13,6 +13,7 @@ const APP_KEY = `AIza${"k".repeat(35)}`;
 const OTHER_KEY = `AIza${"x".repeat(35)}`;
 const PAGE = "https://play.google.com/console/u/0/developers/11/app/22/app-dashboard";
 const LISTS = "https://playconsoleapps-pa.clients6.google.com/v1/developers/11/emaillists";
+const RENEW = "https://accounts.google.com/RotateCookies";
 const SESSION = {
   page: { SAPISID: "page-secret", SIDTS: "old-page" },
   api: { SAPISID: "page-secret", SIDTS: "old-page", API: "api-secret" },
@@ -39,6 +40,7 @@ class FakeGoogle {
   cookies = [];
   pageStatus = 200;
   listStatus = 200;
+  renewStatus = 200;
   extraCount = 0;
   onSave = null;
   calls = [];
@@ -60,6 +62,10 @@ class FakeGoogle {
 
   async answer(url, init) {
     const headers = new Headers(this.cookies.map((line) => ["set-cookie", line]));
+    if (url === RENEW) {
+      assert.equal(init.method, "POST");
+      return new Response("[]", { status: this.renewStatus, headers });
+    }
     if (url === PAGE) {
       if (this.redirect) {
         headers.set("location", this.redirect);
@@ -532,6 +538,55 @@ describe("a sign-out", () => {
     google.redirect = null;
     await check();
     assert.equal((await status()).state, "ok");
+  });
+});
+
+describe("renewing the sign-in", () => {
+  const renew = () => renewPlaySession(sessions);
+  const renewals = () => google.calls.filter(({ url }) => url === RENEW);
+
+  it("keeps the fresh cookie and uses it from then on", async () => {
+    await load();
+    google.cookies = ["SIDTS=new-page; Path=/; Secure"];
+    await renew();
+    google.cookies = [];
+    await renew();
+    assert.deepEqual(logged, ["play-list renewal fresh", "play-list renewal nothing new"]);
+    assert.equal(renewals().length, 2);
+    restart();
+    await check();
+    assert.match(google.calls.at(-1).headers.cookie, /SIDTS=new-page/);
+  });
+
+  it("sends only the cookies Google's sites share", async () => {
+    await load({ ...SESSION, page: { ...SESSION.page, PLAY: "play-secret" } });
+    await renew();
+    assert.equal(renewals()[0].headers.cookie, "SAPISID=page-secret; SIDTS=old-page");
+  });
+
+  it("only logs a failure, and leaves the rest to the hourly check", async () => {
+    await load();
+    google.renewStatus = 401;
+    for (let i = 0; i <= MAX_FAILED_CHECKS; i += 1) await renew();
+    assert.ok(logged.some((line) => line.includes("renew 401")));
+    assert.equal((await status()).state, "ok");
+    assert.equal(sent.length, 0);
+  });
+
+  it("does nothing without a session or after a sign-out", async () => {
+    await renew();
+    await load();
+    google.redirect = "https://accounts.google.com/";
+    await check();
+    await renew();
+    assert.equal(renewals().length, 0);
+  });
+
+  it("runs on its own schedule", () => {
+    const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+    const [, hourly] = /HOURLY_CHECK = "([^"]+)"/.exec(read("../src/worker.js"));
+    const schedules = [...read("../cloudflare.config.ts").matchAll(/schedule: "([^"]+)"/g)].map(([, cron]) => cron);
+    assert.deepEqual(schedules, [hourly, "*/10 * * * *"]);
   });
 });
 

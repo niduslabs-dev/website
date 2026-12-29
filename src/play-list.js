@@ -26,6 +26,10 @@ const SAVE_NEEDS_MS = 8_000;
 const MAX_REDIRECTS = 5;
 const ORIGIN = "https://play.google.com";
 const API = "https://playconsoleapps-pa.clients6.google.com/v1/developers";
+/** Where a browser renews the short-lived cookies that go with a Google sign-in. */
+const RENEW = "https://accounts.google.com/RotateCookies";
+/** What Google expects there from a page without its own renewal token. */
+const RENEW_BODY = '[000,"-0000000000000000000"]';
 const ALERT_FROM = { email: "splito-alerts@niduslabs.dev", name: "Splito Android test" };
 
 /** What an alert says for each problem. */
@@ -137,6 +141,21 @@ class Visit {
         this.renewed = true;
       }
     }
+  }
+
+  /** Asks Google for fresh short-lived cookies and tells whether they came. Without this a session ends in about 2 hours. */
+  async renew() {
+    const { page, api } = this.#session;
+    // Both sites get Google's shared cookies, so these are the ones another Google site may see.
+    const shared = Object.fromEntries(Object.entries(page).filter(([name]) => Object.hasOwn(api, name)));
+    const reply = await this.#fetch(RENEW, shared, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: new URL(RENEW).origin },
+      body: RENEW_BODY,
+    });
+    await reply.body?.cancel();
+    if (!reply.ok) throw new Known(`renew ${reply.status}`);
+    return Object.keys(shared).some((name) => name.endsWith("SIDTS") && page[name] !== shared[name]);
   }
 
   /** Play Console's page, which holds the app keys its own calls use. */
@@ -262,6 +281,16 @@ export class TesterList {
         if (failures >= MAX_FAILED_CHECKS) await this.#stop("unreachable");
       }
       this.#alertIfStopped();
+    });
+  }
+
+  /** Renews the session's short-lived cookies. A failure is only logged: the hourly check decides what's wrong. */
+  renew() {
+    return this.#inTurn(undefined, async () => {
+      const { status } = await this.#state();
+      if (status === "none" || status === "signed-out") return;
+      const { answer } = await this.#visit(this.#clock() + ADD_TIME_MS, (visit) => visit.renew());
+      if (answer !== undefined) console.log("play-list renewal", answer ? "fresh" : "nothing new");
     });
   }
 

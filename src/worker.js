@@ -5,11 +5,13 @@
  * `UPDATES_ORIGIN` (unset in production; `.dev.vars` sets it for `pnpm dev`)
  * points Splito's page at another update server.
  */
-import { checkPlaySession, isJoinPath, serveJoin } from "./android-join.js";
+import { checkPlaySession, isJoinPath, renewPlaySession, serveJoin } from "./android-join.js";
 import { APPS, serveReleases } from "./releases.js";
 
 export { PlaySession } from "./play-session.js";
 
+/** The hourly read of the tester list. The other schedule in cloudflare.config.ts renews the sign-in. */
+const HOURLY_CHECK = "17 * * * *";
 const RELEASES_PATH = /^\/(drop|pane|splito)\/releases(\/?)$/;
 
 export default {
@@ -32,7 +34,8 @@ export default {
     });
   },
 
-  async scheduled(_controller, _env, ctx) {
-    await checkPlaySession(ctx.exports.PlaySession);
+  async scheduled({ cron }, _env, ctx) {
+    const job = cron === HOURLY_CHECK ? checkPlaySession : renewPlaySession;
+    await job(ctx.exports.PlaySession);
   },
 };

@@ -166,3 +166,12 @@ export async function checkPlaySession(sessions) {
     console.error("android-join check failed", error?.name ?? "unknown");
   }
 }
+
+/** The job every 10 minutes: keeps the Google sign-in from running out. */
+export async function renewPlaySession(sessions) {
+  try {
+    await playSession(sessions).renew();
+  } catch (error) {
+    console.error("android-join renewal failed", error?.name ?? "unknown");
+  }
+}
