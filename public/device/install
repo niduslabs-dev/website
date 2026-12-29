@@ -20,8 +20,16 @@ need() {
 	command -v "$1" >/dev/null 2>&1 || fail "$1 is needed and wasn't found."
 }
 
+# Some macOS versions' curl (8.14.1 on 27.3) exits 0 after a failed download when --retry
+# is set. So don't trust this status alone: download() also checks the file, and the
+# latest-version lookup checks the HTTP code.
 fetch() {
 	curl -fsSL --proto '=https' --retry 2 --connect-timeout 15 --max-time 300 "$@"
+}
+
+# download <url> <file>
+download() {
+	fetch -o "$2" "$1" && [ -s "$2" ]
 }
 
 sha256() {
@@ -65,8 +73,11 @@ main() {
 		dir=$HOME/.local/bin
 	fi
 
-	latest=$(fetch -I -o /dev/null -w '%{url_effective}' "$releases/latest") ||
-		fail "couldn't reach $releases. Check your connection and try again."
+	latest=$(fetch -I -o /dev/null -w '%{http_code} %{url_effective}' "$releases/latest") || latest=
+	case $latest in
+	200\ *) latest=${latest#200 } ;;
+	*) fail "couldn't reach $releases. Check your connection and try again." ;;
+	esac
 	version=${latest##*/v}
 	printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' ||
 		fail "couldn't tell the latest version from $latest"
@@ -85,8 +96,8 @@ main() {
 		asset=device_${version}_${os}_${arch}.tar.gz
 
 		printf 'Downloading device %s for %s %s\n' "$version" "$os" "$arch"
-		fetch -o "$tmp/$asset" "$releases/download/v$version/$asset" || fail "couldn't download $asset"
-		fetch -o "$tmp/checksums.txt" "$releases/download/v$version/checksums.txt" || fail "couldn't download checksums.txt"
+		download "$releases/download/v$version/$asset" "$tmp/$asset" || fail "couldn't download $asset"
+		download "$releases/download/v$version/checksums.txt" "$tmp/checksums.txt" || fail "couldn't download checksums.txt"
 
 		expected=$(awk -v name="$asset" '$2 == name || $2 == "*" name { print $1; exit }' "$tmp/checksums.txt")
 		[ -n "$expected" ] || fail "$asset isn't listed in checksums.txt. Nothing was installed."
