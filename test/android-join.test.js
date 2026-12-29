@@ -612,7 +612,7 @@ describe("the hourly check and the alert", () => {
     assert.equal(sent[0].to, "owner@example.org");
     assert.match(sent[0].from.email, /@niduslabs\.dev$/);
     assert.match(sent[0].text, /signed the tester account out/);
-    assert.match(sent[0].text, /scripts run play-session -- copy <email>/);
+    assert.match(sent[0].text, /play-session -- open\n[^]*Quit that Firefox[^]*play-session -- copy\n/);
   });
 
   it("alerts again the same day once a new session has worked", async () => {

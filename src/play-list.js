@@ -470,8 +470,11 @@ export class TesterList {
 
 The page tells people to try again later.
 
-To load a new session, run:
-scripts run play-session -- copy <email>
+To sign in again, on your Mac:
+1. Run: scripts run play-session -- open
+2. Sign in with the testers account and check Splito opens in Play Console.
+3. Quit that Firefox.
+4. Run: scripts run play-session -- copy
 `,
       });
     } catch (error) {
