@@ -12,35 +12,36 @@
 }
 
 :root {
-  --ink: #17161c;
-  --paper: #f4f4f6;
+  --ink: var(--color-brand-ink);
+  --paper: var(--color-brand-paper);
   --surface: #ffffff;
-  --moss: #4f7a4a;
-  --muted: #6b6a73;
+  --moss: var(--color-brand-moss);
+  --muted: var(--color-brand-muted);
   --rule: #e2e2e7;
   --text: var(--ink);
   --ground: var(--paper);
   --link: #3b5e37;
   color-scheme: light dark;
   /* Navigation sizes and timing (website navigation board, approved 2026-11-18). */
-  --hit: 44px;                              /* the minimum hit height for every link outside prose */
+  --hit: var(--size-touch-target);          /* the minimum hit height for every link outside prose */
   --nudge: -2px;                            /* how far the back link's chevron moves on hover */
-  --hover-ms: 120ms;                        /* motion.duration.hover */
-  --ease-out: cubic-bezier(0, 0, 0.58, 1);  /* motion.easing.easeOut */
-  --ring: 2px;                              /* border.focusRing */
-  --ring-gap: 2px;                          /* border.focusOffset */
-  --control-radius: 8px;                    /* radius.control */
+  --hover-ms: var(--motion-duration-hover);
+  --ease-out: var(--motion-easing-ease-out);
+  --ring: var(--border-focus-ring);
+  --ring-gap: var(--border-focus-offset);
+  --control-radius: var(--radius-control);
   --icon-radius: 25%;                       /* a phone app icon's corner, a quarter of its side */
+  --small: 15px;                            /* text a step under the body: navigation, dates, tables */
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #f4f4f6;
-    --ground: #17161c;
+    --text: var(--paper);
+    --ground: var(--ink);
     --surface: #212027;
-    --muted: #b9b8c2;
+    --muted: var(--color-brand-muted-on-dark);
     --rule: #33323b;
-    --moss: #8dbb82;
+    --moss: var(--color-brand-moss-on-dark);
     --link: #a9cf9f;
   }
 }
@@ -52,7 +53,7 @@ body {
   background: var(--ground);
   color: var(--text);
   font-family: Manrope, system-ui, -apple-system, sans-serif;
-  font-size: 17px;
+  font-size: var(--type-reading-size);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -94,7 +95,7 @@ header.site {
   .mark-dark { display: inline; }
 }
 
-nav.site { display: flex; gap: 4px; margin-right: -10px; font-weight: 600; font-size: 15px; }
+nav.site { display: flex; gap: var(--space-xxs); margin-right: -10px; font-weight: 600; font-size: var(--small); }
 nav.site a { display: inline-flex; align-items: center; min-height: var(--hit); padding: 0 10px; border-radius: var(--control-radius); color: var(--text); text-decoration: none; }
 nav.site a:hover { color: var(--moss); }
 
@@ -106,17 +107,17 @@ nav.site a:hover { color: var(--moss); }
   font-weight: 800;
   letter-spacing: -0.035em;
 }
-.hero p { margin: 16px 0 0; font-size: 19px; color: var(--muted); max-width: 520px; }
+.hero p { margin: var(--space-l) 0 0; font-size: 19px; color: var(--muted); max-width: 520px; }
 
-.doc { padding: 24px 0 72px; }
-.doc .back + h1 { margin-top: 8px; }
-.doc h1 { font-size: 40px; line-height: 1.1; letter-spacing: -0.03em; margin: 0 0 8px; }
-.doc .updated { color: var(--muted); margin: 0 0 32px; font-size: 15px; }
-.doc h2 { font-size: 22px; letter-spacing: -0.01em; margin: 40px 0 8px; }
+.doc { padding: var(--space-xl) 0 72px; }
+.doc .back + h1 { margin-top: var(--space-s); }
+.doc h1 { font-size: 40px; line-height: 1.1; letter-spacing: -0.03em; margin: 0 0 var(--space-s); }
+.doc .updated { color: var(--muted); margin: 0 0 var(--space-xxl); font-size: var(--small); }
+.doc h2 { font-size: 22px; letter-spacing: -0.01em; margin: 40px 0 var(--space-s); }
 .doc ul { padding-left: 22px; }
-.doc li { margin: 6px 0; }
-.doc table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 12px 0; }
-.doc th, .doc td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--rule); }
+.doc li { margin: var(--space-xs) 0; }
+.doc table { width: 100%; border-collapse: collapse; font-size: var(--small); margin: var(--space-m) 0; }
+.doc th, .doc td { text-align: left; vertical-align: top; padding: 10px var(--space-m) 10px 0; border-bottom: 1px solid var(--rule); }
 .doc th { font-weight: 700; }
 .table-scroll { overflow-x: auto; }
 
@@ -128,36 +129,36 @@ footer.site {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-m);
   font-size: 14px;
   color: var(--muted);
 }
-footer.site a { display: inline-flex; align-items: center; min-height: var(--hit); padding: 0 8px; margin-right: -8px; color: var(--muted); text-decoration: none; }
+footer.site a { display: inline-flex; align-items: center; min-height: var(--hit); padding: 0 var(--space-s); margin-right: calc(-1 * var(--space-s)); color: var(--muted); text-decoration: none; }
 footer.site a:hover { color: var(--text); }
-.foot-group { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0 4px; margin-left: -8px; }
+.foot-group { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0 var(--space-xxs); margin-left: calc(-1 * var(--space-s)); }
 .foot-group a { margin-right: 0; }
 .foot-group a[aria-current="page"] { color: var(--text); }
 
 /* Actions: the moss button is the one primary action; the links beside it never underline. */
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 24px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xxs) var(--space-s); margin-top: var(--space-xl); }
 .actions a { white-space: nowrap; }
-.actions a:not(.button) { display: inline-flex; align-items: center; min-height: var(--hit); padding: 0 8px; text-decoration: none; }
+.actions a:not(.button) { display: inline-flex; align-items: center; min-height: var(--hit); padding: 0 var(--space-s); text-decoration: none; }
 .actions a:not(.button):hover { color: var(--text); }
-.actions .button { margin-right: 8px; }
+.actions .button { margin-right: var(--space-s); }
 /* Moss with the surface colour on it: white on #4f7a4a in light, #212027 on #8dbb82 in dark. */
 .button {
   display: inline-flex;
   align-items: center;
   min-height: 46px;
-  padding: 0 24px;
-  border-radius: 999px;
+  padding: 0 var(--space-xl);
+  border-radius: var(--radius-pill);
   background: var(--moss);
   color: var(--surface);
   font-weight: 700;
   text-decoration: none;
 }
 .button:hover { background: var(--link); color: var(--surface); }
-.button:focus-visible { border-radius: 999px; }
+.button:focus-visible { border-radius: var(--radius-pill); }
 
 /* The 404's way out, one step down from its line. */
 .hero .actions { margin-top: 28px; }
@@ -166,12 +167,12 @@ footer.site a:hover { color: var(--text); }
 .back {
   display: inline-flex;
   align-items: center;
-  gap: 6px;              /* space.xs */
+  gap: var(--space-xs);
   min-height: var(--hit);
   margin-left: -6px;     /* the chevron's ink lines up with the title */
   padding: 0 10px 0 4px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--small);
   font-weight: 600;
   text-decoration: none;
   border-radius: var(--control-radius);

@@ -97,15 +97,15 @@
 
 ## Design deviations
 
-The site doesn't read the studio's generated tokens yet (`studio/design/token-adoption.md` in the workspace repo, "Website"). Until it does, these differ from the source on purpose, recorded 2026-11-18:
+The site reads the studio's tokens (**Tokens**, above) for brand colours, spacing, the focus ring, hit height and timing. These differ from the source on purpose, recorded 2026-11-18, so they stay the site's own `--variables`:
 
 | Token | The site's value | Why |
 |---|---|---|
 | `color.role.link` (#466E41 / #8DBB82) | `--link` #3B5E37 / #A9CF9F | The site's link colours predate the tokens; both pass 4.5:1 on every ground they sit on |
-| `color.role.textSecondary` (#64636C light) | `--muted` #6B6A73 (brand muted) | Measured 4.86:1 on the page ground, 5.34:1 on cards |
+| `color.role.textSecondary` (#64636C light) | `--muted` is `color.brand.muted` (#6B6A73) | Measured 4.86:1 on the page ground, 5.34:1 on cards |
 | `color.role.surfaceBaseSolid` dark (#232229) | `--surface` #212027 | Older value; no visible difference |
-| no role for a page ground | `--ground` dark is ink #17161C | The site is a brand surface, not an app window |
+| no role for a page ground | `--ground` is brand paper, and brand ink in dark | The site is a brand surface, not an app window |
 | `color.role.hairline` (12% ink / paper) | `--rule` #E2E2E7 / #33323B, solid | Older value |
-| system font, no web type scale | Manrope for everything, 17 px body, card radius 20 | The site is a brand surface |
+| system font, no web type scale | Manrope for everything, its own sizes (the body is `type.reading.size`, 17 px) | The site is a brand surface |
 
 Website pages for an app follow that app's page, not the studio site: `/splito/releases` uses `/splito`'s own design (above). Drop and Pane have their own designs on both their pages (above).
