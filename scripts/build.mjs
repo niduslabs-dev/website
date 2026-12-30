@@ -3,11 +3,12 @@
  *
  * 1. copies `public/` (hand-written pages keep linking plain names like `/styles.css`);
  * 2. builds Splito's legal pages (`build-legal.mjs`) and Device's docs (`build-docs.mjs`) into it;
- * 3. renames every CSS and JS file by its content hash (`styles.<hash>.css`) and
+ * 3. puts the design tokens each stylesheet reads at its top (`tokens.mjs`);
+ * 4. renames every CSS and JS file by its content hash (`styles.<hash>.css`) and
  *    points every page's links at the new names; the plain names aren't served;
- * 4. adds the Cloudflare Web Analytics tag to every page (`src/analytics.js`);
- * 5. marks the hashed files immutable in `_headers`;
- * 6. writes `dist/asset-manifest.json` (plain path → hashed path), which the
+ * 5. adds the Cloudflare Web Analytics tag to every page (`src/analytics.js`);
+ * 6. marks the hashed files immutable in `_headers`;
+ * 7. writes `dist/asset-manifest.json` (plain path → hashed path), which the
  *    Worker imports for the releases pages.
  *
  * It builds into a staging folder and swaps it in, so `cf dev` never serves a
@@ -28,6 +29,7 @@ import {
   rewriteReferences,
   unhashedReferences,
 } from "./fingerprint.mjs";
+import { readTokens, withTokens } from "./tokens.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const source = join(root, "public");
@@ -52,6 +54,11 @@ await buildLegal(staging);
 await buildDocs(staging);
 
 const all = await files(staging);
+const tokens = readTokens(await readFile(join(root, "tokens", "tokens.generated.css"), "utf8"));
+for (const file of all.filter((path) => path.endsWith(".css"))) {
+  await writeFile(file, withTokens(await readFile(file, "utf8"), tokens, sitePath(file)));
+}
+
 const manifest = {};
 for (const file of all.filter((path) => FINGERPRINTED.test(path)).sort()) {
   const path = sitePath(file);

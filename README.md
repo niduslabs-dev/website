@@ -17,6 +17,7 @@ The website of Nidus Labs, a one-person app studio. Live at [niduslabs.dev](http
 
 - HTML and CSS live in `public/`. The home page's script opens its rooms. Device's replays a simulator session and copies the Homebrew command. Its installer stays at `/device/install`
 - `pnpm build` makes the served site in `dist/public/` (gitignored): `public/`, plus the legal pages, with every CSS and JS file renamed by its content hash (`styles.<hash>.css`) so browsers can cache it for a year.
+- The studio's design tokens are in `tokens/tokens.generated.css`, copied from the [assets repo](https://github.com/niduslabs-dev/assets) and never edited here. The build adds to each stylesheet only the tokens it reads.
 - Served by a Cloudflare Worker with static assets.
 - Splito's privacy policy and terms are written in Markdown in `content/splito/`. The build turns them into the pages and also publishes the Markdown itself.
 - The three release-notes pages and the Android join page's API (`/api/android-join`) are the only paths that run Worker code (`src/`). Drop's and Pane's read their GitHub releases. Splito's reads Nidus Labs' update server. The API adds people to Google Play's tester list with a Google session kept, encrypted, in a Durable Object.
@@ -28,7 +29,7 @@ Needs Node and pnpm.
 ```sh
 pnpm install
 pnpm build    # dist/public: public/, the legal pages, CSS and JS renamed by content hash
-pnpm dev      # build, then http://localhost:8787 (rebuilds when public/ or content/ change)
+pnpm dev      # build, then http://localhost:8787 (rebuilds when public/, content/ or tokens/ change)
 pnpm check    # build, then cf's dry-run deploy: reads the config and dist/public, uploads nothing
 pnpm test     # build, then the tests (node --test)
 ```
