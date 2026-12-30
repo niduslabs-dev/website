@@ -13,12 +13,12 @@ html {
   scrollbar-gutter: stable;
 }
 :root {
-  --moss: #4f7a4a;
-  --glow: #8dbb82;
-  --ink: #17161c;
-  --paper: #f4f4f6;
-  --muted: #6b6a73;
-  --muted-on-dark: #b9b8c2;
+  --moss: var(--color-brand-moss);
+  --glow: var(--color-brand-moss-on-dark);
+  --ink: var(--color-brand-ink);
+  --paper: var(--color-brand-paper);
+  --muted: var(--color-brand-muted);
+  --muted-on-dark: var(--color-brand-muted-on-dark);
   --wall: var(--moss);
   --on-wall: var(--paper);
   --floor: var(--paper);
@@ -28,10 +28,13 @@ html {
   --rule: color-mix(in srgb, var(--ink) 16%, transparent);
   --shade: color-mix(in srgb, var(--ink) 34%, transparent);
   --gutter: max(1.25rem, 5vw);
+  --hit: 2.75rem; /* the least a link is tall to press */
+  --hairline: 0.0625rem;
   --lip: 4.25rem;
   --tile: 16rem;
   --spot: 6.5rem;
   --panel: 25rem;
+  --fade: 0.16s; /* a panel or a drawn window arriving */
   --fall: 46rem; /* how far above its slot the tile starts: off the screen */
 }
 @media (prefers-color-scheme: dark) {
@@ -155,7 +158,7 @@ nav {
 }
 nav a {
   white-space: nowrap;
-  min-height: 2.75rem;
+  min-height: var(--hit);
   display: inline-flex;
   align-items: center;
 }
@@ -196,7 +199,7 @@ nav a {
   justify-content: center;
   min-height: 3.5rem;
   padding: 0 1.75rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-weight: 700;
   font-size: 1.125rem;
   background: var(--paper);
@@ -226,7 +229,7 @@ nav a {
 }
 .panel picture {
   grid-area: 1 / 1;
-  transition: opacity 0.16s;
+  transition: opacity var(--fade);
 }
 .panel img {
   width: 100%;
@@ -241,7 +244,7 @@ nav a {
 }
 .press {
   position: absolute;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--link);
 }
 .stage[data-state="ready"] .undo,
@@ -273,8 +276,8 @@ nav a {
 @media (prefers-reduced-motion: no-preference) {
   .press {
     transition:
-      background-color 0.12s,
-      transform 0.12s;
+      background-color var(--motion-duration-hover),
+      transform var(--motion-duration-hover);
   }
   .button,
   .quiet {
@@ -493,7 +496,7 @@ h3 {
   min-width: 11rem;
   min-height: 3rem;
   padding: 0 1.4rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-weight: 650;
   box-shadow: inset 0 0 0 0.125rem currentColor;
 }
@@ -581,7 +584,7 @@ dd {
 }
 .links a,
 .links span {
-  min-height: 2.75rem;
+  min-height: var(--hit);
   display: inline-flex;
   align-items: center;
 }
@@ -662,7 +665,7 @@ dd {
     margin-bottom: 0.5rem;
   }
   .duo [data-tale="drop"] {
-    border-top: 0.0625rem solid var(--rule);
+    border-top: var(--hairline) solid var(--rule);
     padding-top: 1rem;
   }
   dl {
@@ -675,7 +678,7 @@ dd {
 @media (forced-colors: active) {
   .button,
   .quiet {
-    border: 0.0625rem solid;
+    border: var(--hairline) solid;
   }
 }
 
@@ -795,7 +798,7 @@ dd {
   }
   .scene [data-on].show {
     transition:
-      opacity 0.16s var(--wait, 0s),
+      opacity var(--fade) var(--wait, 0s),
       transform 0.34s var(--wait, 0s) cubic-bezier(0.2, 0.9, 0.25, 1.12);
   }
   .scene[data-side="drop"] [data-on]:not(.show) {
@@ -804,13 +807,14 @@ dd {
   .scene .move {
     transition:
       transform 0.4s cubic-bezier(0.45, 0, 0.15, 1),
-      opacity 0.16s;
+      opacity var(--fade);
   }
   .scene [data-on="1 2"]:not(.show) {
-    transition: opacity 0.12s 0.16s;
+    transition: opacity 0.12s var(--fade);
   }
   .scene[data-step="7"] [data-row] {
-    transition: opacity 0.16s 1.1s;
+    /* design-ok: 1.1s is the wait before it, not a duration. */
+    transition: opacity var(--fade) 1.1s;
   }
   .tale button {
     transition: background-color 0.16s;
@@ -832,7 +836,7 @@ dd {
   width: calc(100% + 1rem);
   margin-inline: -0.5rem;
   padding-inline: 0.5rem;
-  min-height: 2.75rem;
+  min-height: var(--hit);
   text-align: left;
   font-weight: 560;
   border-radius: 0.6rem;
@@ -893,7 +897,7 @@ dd {
   z-index: 5;
   display: inline-flex;
   align-items: center;
-  min-height: 2.75rem;
+  min-height: var(--hit);
   padding: 0 1rem;
   border-radius: 0.6rem;
   background: var(--paper);
@@ -1084,7 +1088,7 @@ nav [aria-current="page"]:not(.brand) {
   grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
   gap: 0.5rem 4vw;
   padding: 2rem 0;
-  border-bottom: 0.0625rem solid var(--rule);
+  border-bottom: var(--hairline) solid var(--rule);
 }
 .note {
   align-items: baseline;
@@ -1101,7 +1105,7 @@ nav [aria-current="page"]:not(.brand) {
   width: max-content;
   margin-top: 0.6rem;
   padding: 0.2rem 0.7rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--moss);
   color: var(--paper);
   font-size: 0.875rem;
