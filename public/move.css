@@ -20,7 +20,7 @@
 }
 
 /* Without a room in view, a short fade. */
-::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 200ms; }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--motion-duration-fade); }
 
 /* A page's own opening waits until the page has arrived. */
 [data-moving] :is(*, ::before, ::after) { animation-play-state: paused !important; }

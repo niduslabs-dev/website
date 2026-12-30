@@ -14,10 +14,10 @@
   --pill-width: 10.5rem;
   --move: 620ms;
   --glide: cubic-bezier(0.3, 1.15, 0.35, 1);     /* arrives a little past, then settles */
-  --ink: #17161c;
-  --paper: #f4f4f6;
-  --leaf: #8dbb82;
-  --forest: #4f7a4a;
+  --ink: var(--color-brand-ink);
+  --paper: var(--color-brand-paper);
+  --leaf: var(--color-brand-moss-on-dark);
+  --forest: var(--color-brand-moss);
   --lilac: #c9c3ff;
   font-weight: 500;
   font-size: 1rem;
@@ -254,7 +254,7 @@
   border-radius: 1rem;
   background: var(--ink);
   color: var(--paper);
-  font: 500 1rem / 1.4 ui-monospace, "SF Mono", Menlo, monospace;
+  font: 500 1rem / 1.4 var(--font-family-mono);
   letter-spacing: -0.02em;
   white-space: nowrap;
   box-shadow: 0 0 0 0.0625rem rgb(244 244 246 / 0.16), 0 1rem 2.5rem rgb(23 22 28 / 0.4);
