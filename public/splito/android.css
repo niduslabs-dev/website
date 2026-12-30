@@ -15,7 +15,16 @@
   --paid: #087f5b;
   --field: #ffffff;
   --danger: #b60e30;
-  --hit: 44px;
+  --hit: var(--size-touch-target);
+  /* The focus ring, and the corner it shares with the skip link. */
+  --ring: 3px;
+  --ring-gap: 3px;
+  --corner: 10px;
+  /* Text a step under the body. */
+  --small: 15px;
+  /* Where the bill is folded or torn. */
+  --tear: 2px dashed var(--perf);
+  --field-corner: 14px;
   --pad: clamp(20px, 4vw, 64px);
   /* The slip's top part keeps this height in every state, so nothing under it moves. */
   --top: 228px;
@@ -31,19 +40,19 @@ ol { list-style: none; }
 img, svg { display: block; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 10px; }
+:focus-visible { outline: var(--ring) solid currentColor; outline-offset: var(--ring-gap); border-radius: var(--corner); }
 [tabindex="-1"]:focus { outline: none; }
-.skip { position: absolute; left: 12px; top: -100px; z-index: 9; display: inline-flex; align-items: center; min-height: var(--hit); padding: 0 16px; border-radius: 10px; background: var(--paper); color: var(--print); font-weight: 700; }
+.skip { position: absolute; left: 12px; top: -100px; z-index: 9; display: inline-flex; align-items: center; min-height: var(--hit); padding: 0 var(--space-l); border-radius: var(--corner); background: var(--paper); color: var(--print); font-weight: 700; }
 .skip:focus { top: 12px; }
 
-.wrap { max-width: 1440px; margin: 0 auto; padding: 12px var(--pad) 0; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: var(--space-m) var(--pad) 0; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 28px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: var(--hit); font-weight: 800; font-size: 21px; letter-spacing: -0.03em; }
 .brand img { width: 36px; height: 36px; border-radius: 23%; box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.4); }
 .quiet { display: inline-flex; align-items: center; min-height: var(--hit); font-size: 16px; font-weight: 600; }
 h1 { padding-top: 28px; font-size: min(62px, 15.9vw); line-height: 0.9; font-weight: 800; letter-spacing: -0.055em; }
 .sub { padding-top: 20px; font-size: 19px; line-height: 1.45; text-wrap: balance; }
-.iphone { display: inline-flex; align-items: center; min-height: var(--hit); margin-top: 6px; font-size: 16px; font-weight: 600; }
+.iphone { display: inline-flex; align-items: center; min-height: var(--hit); margin-top: var(--space-xs); font-size: 16px; font-weight: 600; }
 .iphone u, .leave a { text-decoration: underline; text-underline-offset: 4px; }
 
 /* The slip */
@@ -56,12 +65,12 @@ h1 { padding-top: 28px; font-size: min(62px, 15.9vw); line-height: 0.9; font-wei
 
 .view-form { position: relative; }
 .label { display: block; font-size: 16px; line-height: 24px; font-weight: 700; }
-.field { display: block; width: 100%; height: 56px; margin: 8px 0 0; padding: 0 16px; border: 2px solid var(--faint); border-radius: 14px; appearance: none; background: var(--field); color: var(--print); color-scheme: light; font: 600 18px/1.5 var(--sans); }
+.field { display: block; width: 100%; height: 56px; margin: var(--space-s) 0 0; padding: 0 var(--space-l); border: 2px solid var(--faint); border-radius: var(--field-corner); appearance: none; background: var(--field); color: var(--print); color-scheme: light; font: 600 18px/1.5 var(--sans); }
 .field::placeholder { color: var(--faint); font-weight: 500; opacity: 1; }
 .field[aria-invalid="true"] { border-color: var(--danger); }
-.field:focus-visible { outline-color: var(--print); border-radius: 14px; }
+.field:focus-visible { outline-color: var(--print); border-radius: var(--field-corner); }
 /* Room for two lines, so a longer error never moves the button. */
-.line { display: flex; align-items: flex-start; gap: 6px; height: 44px; margin: 8px 0 12px; font-size: min(15px, 5.8cqw); line-height: 22px; color: var(--faint); }
+.line { display: flex; align-items: flex-start; gap: var(--space-xs); height: 44px; margin: var(--space-s) 0 var(--space-m); font-size: min(var(--small), 5.8cqw); line-height: 22px; color: var(--faint); }
 .line svg { display: none; width: 18px; height: 18px; margin-top: 2px; flex: none; }
 .line.is-bad { color: var(--danger); font-weight: 700; }
 .line.is-bad svg { display: block; }
@@ -83,26 +92,26 @@ h1 { padding-top: 28px; font-size: min(62px, 15.9vw); line-height: 0.9; font-wei
 h2 { display: flex; align-items: center; gap: 10px; font-size: min(29px, 10.7cqw); line-height: 40px; font-weight: 800; letter-spacing: -0.045em; white-space: nowrap; }
 h2 svg { width: 30px; height: 30px; flex: none; color: var(--paid); }
 .view p { font-size: 17px; line-height: 26px; }
-.view .line { font-size: min(15px, 5.8cqw); line-height: 22px; }
-h2 + p { margin-top: 12px; }
+.view .line { font-size: min(var(--small), 5.8cqw); line-height: 22px; }
+h2 + p { margin-top: var(--space-m); }
 /* An email takes two lines at most; a longer one ends in an ellipsis. */
-.view .mail { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 4px; font: 500 17px/26px var(--mono); overflow-wrap: anywhere; }
-.change { display: block; min-height: var(--hit); margin-top: 8px; font-size: 16px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
-.as { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 44px; }
+.view .mail { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: var(--space-xxs); font: 500 17px/26px var(--mono); overflow-wrap: anywhere; }
+.change { display: block; min-height: var(--hit); margin-top: var(--space-s); font-size: 16px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.as { display: flex; align-items: center; justify-content: space-between; gap: var(--space-m); height: var(--hit); }
 .as p { line-height: 24px; }
 .as .change { flex: none; margin: 0; }
 .view-added .mail { margin-top: 0; font-size: 16px; line-height: 22px; }
-.view-added .go { margin-top: 6px; }
-.view-added .next { margin-top: 8px; font-size: 15px; line-height: 24px; font-weight: 600; }
+.view-added .go { margin-top: var(--space-xs); }
+.view-added .next { margin-top: var(--space-s); font-size: var(--small); line-height: 24px; font-weight: 600; }
 
 /* A link's ring hugs its words, so it never crosses the line above. The tap area stays 44 high. */
-.text { border-radius: 4px; }
+.text { border-radius: var(--radius-xs); }
 .change:focus-visible, .policy:focus-visible { outline: none; }
-:focus-visible > .text { outline: 3px solid var(--print); outline-offset: 3px; }
+:focus-visible > .text { outline: var(--ring) solid var(--print); outline-offset: var(--ring-gap); }
 
-.steps { margin-top: 12px; border-top: 2px dashed var(--perf); }
-.steps li { display: grid; grid-template-columns: 30px 1fr; align-items: start; padding: 13px 0; border-bottom: 2px dashed var(--perf); font-size: 17px; line-height: 24px; font-weight: 600; }
-.steps small { display: block; font-size: 15px; line-height: 22px; font-weight: 500; color: var(--faint); }
+.steps { margin-top: var(--space-m); border-top: var(--tear); }
+.steps li { display: grid; grid-template-columns: 30px 1fr; align-items: start; padding: 13px 0; border-bottom: var(--tear); font-size: 17px; line-height: 24px; font-weight: 600; }
+.steps small { display: block; font-size: var(--small); line-height: 22px; font-weight: 500; color: var(--faint); }
 .mark { font: 500 17px/24px var(--mono); color: var(--faint); }
 .mark svg { display: none; width: 18px; height: 18px; translate: 0 3px; color: var(--paid); }
 [data-state="added"] :is(.step-join, .step-add) .number { display: none; }
@@ -114,21 +123,21 @@ h2 + p { margin-top: 12px; }
 .after, [data-state="added"] .before { visibility: hidden; }
 [data-state="added"] .after { visibility: visible; }
 
-.note { padding-top: 14px; font-size: 15px; line-height: 22px; color: var(--faint); text-wrap: pretty; }
-.policy { display: inline-flex; align-items: center; min-height: var(--hit); font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
-.leave { display: flex; align-items: center; min-height: var(--hit); font-size: 15px; line-height: 22px; }
+.note { padding-top: 14px; font-size: var(--small); line-height: 22px; color: var(--faint); text-wrap: pretty; }
+.policy { display: inline-flex; align-items: center; min-height: var(--hit); font-size: var(--small); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.leave { display: flex; align-items: center; min-height: var(--hit); font-size: var(--small); line-height: 22px; }
 .leave a { display: inline-block; padding-block: 11px; margin-block: -11px; font-weight: 700; }
-.leave a:focus-visible { border-radius: 4px; outline-offset: -5px; }
+.leave a:focus-visible { border-radius: var(--radius-xs); outline-offset: -5px; }
 
-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; padding: 48px 0 28px; font-size: 16px; font-weight: 600; }
+footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s) var(--space-xxl); padding: 48px 0 28px; font-size: 16px; font-weight: 600; }
 footer .brand { font-size: 18px; }
 footer .brand img { width: 24px; height: 24px; }
-footer nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
+footer nav { display: flex; flex-wrap: wrap; gap: 0 var(--space-xl); }
 footer nav a { display: inline-flex; align-items: center; min-height: var(--hit); }
 
 /* Words on the left, the slip hanging from the top on the right. */
 @media (min-width: 901px) {
-  .wrap { display: grid; grid-template-columns: minmax(0, 1fr) min(44vw, 560px); grid-template-rows: 1fr auto; column-gap: 4vw; min-height: min(100svh, 980px); padding-top: 24px; }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr) min(44vw, 560px); grid-template-rows: 1fr auto; column-gap: 4vw; min-height: min(100svh, 980px); padding-top: var(--space-xl); }
   .pitch { display: flex; flex-direction: column; }
   header { justify-content: flex-start; }
   .say { margin-block: auto; }
@@ -139,6 +148,6 @@ footer nav a { display: inline-flex; align-items: center; min-height: var(--hit)
   .table { width: 100%; margin-top: -36px; rotate: 1.2deg; transform-origin: 50% 0; }
   .paper { padding: 84px 36px 34px; }
   h2 { font-size: min(36px, 10.7cqw); }
-  footer { grid-column: 1 / -1; padding: 24px 0; }
+  footer { grid-column: 1 / -1; padding: var(--space-xl) 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
